@@ -369,9 +369,9 @@ describe("behaviour and golden: get_tax_calendar", () => {
     conforms(CALENDAR, s);
     expect(calls.filter((c) => c.path === "/tax-calendar")).toHaveLength(0);
     expect(s.countries).toHaveLength(COVERAGE.taxCalendar);
-    // The /countries capture is from API 1.10 on 2026-11-27 (0.5.0).
-    expect(s.asOf).toBe("2026-11-27");
-    expect(s.countries.find((c: { shortCode: string }) => c.shortCode === "us")).toMatchObject({ taxYear: "2026", daysRemaining: 34, nextTaxYearStart: "2027-01-01" });
+    // The /countries capture is from API 1.13 on 2026-12-26 (0.6.0).
+    expect(s.asOf).toBe("2026-12-26");
+    expect(s.countries.find((c: { shortCode: string }) => c.shortCode === "us")).toMatchObject({ taxYear: "2026", daysRemaining: 5, nextTaxYearStart: "2027-01-01" });
     expect((await taxCalendar(api, { region: "ca" })).isError).toBe(true);
     const bad = await taxCalendar(api, { country: "Narnia" });
     expect(text(bad)).toContain('CalcBloc does not cover "Narnia"');

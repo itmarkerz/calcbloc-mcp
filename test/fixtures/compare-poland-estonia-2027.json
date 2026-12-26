@@ -1,0 +1,107 @@
+{
+  "endpoint": "compare",
+  "inputs": {
+    "a": "poland",
+    "b": "estonia",
+    "salary": 120000,
+    "us_state": "ny",
+    "uk_region": "england",
+    "ca_province": "on",
+    "in_state": "mh",
+    "currency": "PLN"
+  },
+  "a": {
+    "country": "poland",
+    "place": "Poland",
+    "taxYear": "2027",
+    "currency": "PLN",
+    "gross": 120000,
+    "incomeTax": 8465.76,
+    "contributions": 25771.32,
+    "retained": 0,
+    "net": 85762.92,
+    "effectiveRate": 0.28530900000000003,
+    "grossInOtherCurrency": 27319.294251565167,
+    "netInOtherCurrency": 19524.85372794536,
+    "parts": [
+      {
+        "label": "Income tax (PIT, tax scale)",
+        "amount": 8465.76
+      },
+      {
+        "label": "Pension contribution (emerytalna)",
+        "amount": 11712
+      },
+      {
+        "label": "Disability contribution (rentowa)",
+        "amount": 1800
+      },
+      {
+        "label": "Sickness contribution (chorobowa)",
+        "amount": 2940
+      },
+      {
+        "label": "Health contribution (zdrowotna)",
+        "amount": 9319.32
+      }
+    ],
+    "assumptions": [
+      "Poland rates, 2027",
+      "Employment contract, tax scale, PIT-2 filed",
+      "Standard costs of earning income, no PPK"
+    ]
+  },
+  "b": {
+    "country": "estonia",
+    "place": "Estonia",
+    "taxYear": "2027",
+    "currency": "EUR",
+    "gross": 27319.294251565167,
+    "incomeTax": 3945.87,
+    "contributions": 983.5,
+    "retained": 0,
+    "net": 22389.92,
+    "effectiveRate": 0.1804356366666667,
+    "grossInOtherCurrency": 120000,
+    "netInOtherCurrency": 98347.7236,
+    "parts": [
+      {
+        "label": "Income tax (tulumaks)",
+        "amount": 3945.87
+      },
+      {
+        "label": "Funded pension contribution (II pillar)",
+        "amount": 546.39
+      },
+      {
+        "label": "Unemployment insurance (employee)",
+        "amount": 437.11
+      }
+    ],
+    "assumptions": [
+      "Estonia rates, 2027",
+      "2% funded pension, below pension age",
+      "One employer applying the basic exemption"
+    ]
+  },
+  "exchangeRate": {
+    "PLN_EUR": 0.22766078542970972,
+    "date": "2026-11-06",
+    "note": "rates as of 6 November 2026 (European Central Bank reference rates)"
+  },
+  "difference": {
+    "inACurrency": 12584.8036,
+    "inBCurrency": 2865.066272054639,
+    "percentOfA": 0.1467394487034723,
+    "deductionRateGapPoints": -0.10487336333333333
+  },
+  "interpretation": "zł 120,000 in Poland leaves zł 85,763 after tax (28.5% deducted); the same pay in Estonia, €27,319, leaves €22,390 (18%). Converted at 1 PLN = 0.2277 EUR, Estonia comes out zł 12,585 a year ahead (14.7% more take-home). Payroll contributions explain most of it: ZUS and health contributions at 21.5% of pay in Poland against unemployment insurance and the funded pension at 3.6% of pay in Estonia.",
+  "calculatorUrl": "https://calcbloc.com/compare/salary",
+  "warnings": [],
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/compare/salary",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

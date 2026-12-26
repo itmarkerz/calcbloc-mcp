@@ -44,7 +44,7 @@ describe("calculate_take_home_pay", () => {
     expect(s.taxTablesUrl).toContain("/uk/tax-tables/2026-27/scotland");
     expect(s.sources.some((x: { url: string }) => /gov\.scot|revenue\.scot|gov\.uk/.test(x.url))).toBe(true);
     const ns = calls.find((c) => c.path === "/net-salary")!;
-    expect(ns.query).toMatchObject({ country: "uk", salary: "50000", region: "scotland", year: "2026-27" });
+    expect(ns.query).toMatchObject({ country: "uk", salary: "50000", region: "scotland", year: "latest" });
     expect(text(r)).toContain("GBP 38,024.07");
   });
 
@@ -73,10 +73,10 @@ describe("calculate_take_home_pay", () => {
 
   it("explains tables-only countries without calling the calculation endpoint", async () => {
     const { api, calls } = client();
-    const r = await takeHomePay(api, { country: "Austria", gross_salary: 50000 });
+    const r = await takeHomePay(api, { country: "Italy", gross_salary: 50000 });
     expect(r.isError).toBe(true);
-    expect(text(r)).toContain("not available for Austria yet");
-    expect(text(r)).toContain("https://calcbloc.com/austria/tax-tables/2026");
+    expect(text(r)).toContain("not available for Italy yet");
+    expect(text(r)).toContain("https://calcbloc.com/italy/tax-tables/2026");
     expect(text(r)).toContain("get_tax_tables");
     expect(calls.some((c) => c.path === "/net-salary")).toBe(false);
   });
@@ -85,7 +85,7 @@ describe("calculate_take_home_pay", () => {
     const { api } = client();
     const r = await takeHomePay(api, { country: "uk", gross_salary: 50000, year: "2025/26" });
     expect(r.isError).toBe(true);
-    expect(text(r)).toContain("current tax year (2026-27)");
+    expect(text(r)).toContain("the tax year 2026-27 only");
     expect(text(r)).toContain("https://calcbloc.com/uk/tax-tables/2025-26");
   });
 
@@ -204,8 +204,8 @@ describe("compare_countries", () => {
     expect((await compareCountries(api, { country_a: "uk", country_b: "gb", gross_salary: 1 })).isError).toBe(true);
     const cur = await compareCountries(api, { country_a: "uk", country_b: "germany", gross_salary: 1, currency: "USD" });
     expect(text(cur)).toContain("GBP");
-    const tables = await compareCountries(api, { country_a: "uk", country_b: "norway", gross_salary: 1 });
-    expect(text(tables)).toContain("https://calcbloc.com/norway/tax-tables/2026");
+    const tables = await compareCountries(api, { country_a: "uk", country_b: "italy", gross_salary: 1 });
+    expect(text(tables)).toContain("https://calcbloc.com/italy/tax-tables/2026");
   });
 });
 
@@ -277,7 +277,7 @@ describe("list_countries", () => {
     const s = r.structuredContent as Record<string, any>;
     expect(s.countries.length).toBe((JSON.parse(readFileSync(new URL("./fixtures/countries.json", import.meta.url), "utf8")) as { countries: unknown[] }).countries.length);
     expect(s.countries.length).toBeGreaterThan(41);
-    expect(s.countries.find((c: { code: string }) => c.code === "austria")).toMatchObject({ shortCode: "at", takeHomePay: false, taxTables: true });
+    expect(s.countries.find((c: { code: string }) => c.code === "italy")).toMatchObject({ shortCode: "it", takeHomePay: false, taxTables: true });
     expect(s.countries.find((c: { code: string }) => c.code === "new-zealand")).toMatchObject({ shortCode: "nz", takeHomePay: true, employerCost: true });
     expect(text(r)).toContain("- nz: New Zealand");
     expect(text(r)).toContain("Data by CalcBloc");

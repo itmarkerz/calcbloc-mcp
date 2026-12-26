@@ -163,15 +163,24 @@ export function normalizeYear(year: string | undefined): string {
 }
 
 /** Calculations run on the current tax year only; earlier years exist as tax tables. */
+/** The tax years a country's calculations can use: calculation_years (API 1.11+), else the current year only. */
+export const calcYearsOf = (country: CountryInfo): string[] => (country.calculation_years?.length ? country.calculation_years : [country.current_year]);
+
+/**
+ * The year to send to a calculation endpoint. Without a year it is "latest": the API picks the calculator's own default,
+ * which can move to a new tax year before the country's tax tables do. The year used is in the API's answer.
+ */
 export function resolveCalcYear(country: CountryInfo, year: string | undefined): string {
   const y = normalizeYear(year);
-  if (y === "latest" || y === country.current_year) return country.current_year;
+  const years = calcYearsOf(country);
+  if (y === "latest" || years.includes(y)) return y;
+  const list = years.join(", ");
   const tables = country.endpoints["tax-tables"];
   if (country.years_available.includes(y))
     throw new ToolInputError(
-      `Calculations for ${country.name} use the current tax year (${country.current_year}) only. The ${y} rates are available as tax tables: call get_tax_tables with year "${y}" (page: ${tables.pageUrl.replace(country.current_year, y)}).`,
+      `Calculations for ${country.name} are available for ${years.length > 1 ? `the tax years ${list}` : `the tax year ${list} only`}. The ${y} rates are available as tax tables: call get_tax_tables with year "${y}" (page: ${tables.pageUrl.replace(country.current_year, y)}).`,
     );
-  throw new ToolInputError(`${country.name} tax year "${year}" is not available. Years: ${country.years_available.join(", ")} (calculations: ${country.current_year}).`);
+  throw new ToolInputError(`${country.name} tax year "${year}" is not available. Years: ${country.years_available.join(", ")} (calculations: ${list}).`);
 }
 
 export function resolveTableYear(country: CountryInfo, year: string | undefined): string {

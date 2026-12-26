@@ -44,6 +44,7 @@ import {
   resolveEnumArg,
   supportsExtra,
   resolveCalcRegion,
+  calcYearsOf,
   resolveCalcYear,
   resolveCountry,
   resolveOptions,
@@ -271,6 +272,7 @@ const CountrySummarySchema = z.object({
   currency: z.string(),
   currentYear: z.string(),
   yearsAvailable: z.array(z.string()),
+  calculationYears: z.array(z.string()).describe("Tax years the take-home pay and employer cost tools can calculate (empty for tables only)."),
   takeHomePay: z.boolean(),
   employerCost: z.boolean(),
   compare: z.boolean(),
@@ -690,15 +692,18 @@ async function calcSources(
   kind: CalcKind | "compare",
   tableRegion: string | undefined,
   warnings: string[],
+  calcYear: string | undefined,
 ): Promise<{ sources: Source[]; taxTablesUrl: string }> {
   const groups = SOURCE_GROUPS[kind];
   const pick = (t: TaxTable) => {
     const fromSections = sectionSources(t.sections.filter((s) => groups.includes(s.group)));
     return fromSections.length ? fromSections : tableSources(t);
   };
-  const jobs = [client.taxTable(country.code, country.current_year), ...(tableRegion ? [client.taxTable(country.code, country.current_year, tableRegion)] : [])];
+  // The tables of the year that was calculated, which need not be the country's current table year.
+  const year = calcYear && country.years_available.includes(calcYear) ? calcYear : country.current_year;
+  const jobs = [client.taxTable(country.code, year), ...(tableRegion ? [client.taxTable(country.code, year, tableRegion)] : [])];
   const settled = await Promise.allSettled(jobs);
-  let taxTablesUrl = country.endpoints["tax-tables"].pageUrl;
+  let taxTablesUrl = country.endpoints["tax-tables"].pageUrl.replace(country.current_year, year);
   const sources: Source[] = [];
   // Regional table first (most specific), then the national one; both filtered to the groups the calculation uses.
   for (const r of [...settled].reverse()) {
@@ -797,7 +802,8 @@ async function prepareCalc(client: CalcBlocClient, kind: CalcKind, args: CalcArg
 export async function takeHomePay(client: CalcBlocClient, args: CalcArgs): Promise<ToolResult> {
   return guarded(async () => {
     const p = await prepareCalc(client, "net-salary", args);
-    const [r, src] = await Promise.all([client.netSalary(p.query), calcSources(client, p.country, "net-salary", tableRegionFor(p.country, p.region), p.warnings)]);
+    const r = await client.netSalary(p.query);
+    const src = await calcSources(client, p.country, "net-salary", tableRegionFor(p.country, p.region), p.warnings, r.year);
     const warnings = [...p.warnings, ...(r.warnings ?? [])];
     const s = r.summary;
     const gross = s.grossAnnual ?? args.gross_salary;
@@ -841,7 +847,8 @@ export async function takeHomePay(client: CalcBlocClient, args: CalcArgs): Promi
 export async function employerCost(client: CalcBlocClient, args: CalcArgs): Promise<ToolResult> {
   return guarded(async () => {
     const p = await prepareCalc(client, "employer-cost", args);
-    const [r, src] = await Promise.all([client.employerCost(p.query), calcSources(client, p.country, "employer-cost", tableRegionFor(p.country, p.region), p.warnings)]);
+    const r = await client.employerCost(p.query);
+    const src = await calcSources(client, p.country, "employer-cost", tableRegionFor(p.country, p.region), p.warnings, r.year);
     const warnings = [...p.warnings, ...(r.warnings ?? [])];
     const s = r.summary;
     const place = p.region ? `${r.countryName} (${regionName(p.country, p.region)})` : r.countryName;
@@ -923,10 +930,10 @@ export async function compareCountries(client: CalcBlocClient, args: CompareArgs
         regionOf[c.code] = region;
       }
     }
-    const [r, srcA, srcB] = await Promise.all([
-      client.compare(query),
-      calcSources(client, a, "compare", tableRegionFor(a, regionOf[a.code]), warnings),
-      calcSources(client, b, "compare", tableRegionFor(b, regionOf[b.code]), warnings),
+    const r = await client.compare(query);
+    const [srcA, srcB] = await Promise.all([
+      calcSources(client, a, "compare", tableRegionFor(a, regionOf[a.code]), warnings, r.a.taxYear),
+      calcSources(client, b, "compare", tableRegionFor(b, regionOf[b.code]), warnings, r.b.taxYear),
     ]);
     warnings.push(...(r.warnings ?? []));
     const pairKey = Object.keys(r.exchangeRate).find((k) => /^[A-Z]{3}_[A-Z]{3}$/.test(k));
@@ -935,7 +942,7 @@ export async function compareCountries(client: CalcBlocClient, args: CompareArgs
       country: s.country,
       countryName: c.name,
       place: s.place,
-      taxYear: c.current_year,
+      taxYear: s.taxYear ?? c.current_year,
       currency: s.currency,
       gross: s.gross,
       incomeTax: s.incomeTax,
@@ -950,7 +957,7 @@ export async function compareCountries(client: CalcBlocClient, args: CompareArgs
     });
     const sa = side(r.a, a, srcA.taxTablesUrl);
     const sb = side(r.b, b, srcB.taxTablesUrl);
-    const taxYear = `${a.current_year} (${a.name}) / ${b.current_year} (${b.name})`;
+    const taxYear = `${sa.taxYear} (${a.name}) / ${sb.taxYear} (${b.name})`;
     const sideLines = (s: typeof sa) => [
       `${s.place === s.countryName || s.place === s.country ? s.countryName : `${s.place}, ${s.countryName}`} (tax year ${s.taxYear}):`,
       `- Gross: ${money(s.gross, s.currency)}`,
@@ -1242,6 +1249,7 @@ export async function taxTables(client: CalcBlocClient, args: TaxTablesArgs): Pr
     if (warning) warnings.push(warning);
     const { table: t, origin } = await client.taxTable(country.code, year, region);
     const underReview = t.underReview ?? [];
+    if (t.notice) warnings.push(t.notice);
 
     let sections = t.sections;
     if (args.group) sections = sections.filter((s) => s.group === args.group);
@@ -1315,6 +1323,7 @@ export async function listCountries(client: CalcBlocClient, args: { country?: st
       currency: c.currency,
       currentYear: c.current_year,
       yearsAvailable: c.years_available,
+      calculationYears: c.endpoints["net-salary"] || c.endpoints["employer-cost"] ? calcYearsOf(c) : [],
       takeHomePay: !!c.endpoints["net-salary"],
       employerCost: !!c.endpoints["employer-cost"],
       compare: c.available_endpoints.includes("compare"),
@@ -1341,7 +1350,7 @@ export async function listCountries(client: CalcBlocClient, args: { country?: st
           ]
             .filter(Boolean)
             .join(", ");
-          return `- ${c.shortCode}: ${c.name} (${c.currency}), tax year ${c.currentYear}${c.yearsAvailable.length > 1 ? ` (tables also ${c.yearsAvailable.slice(1).join(", ")})` : ""}: ${what}`;
+          return `- ${c.shortCode}: ${c.name} (${c.currency}), tax year ${c.currentYear}${c.yearsAvailable.length > 1 ? ` (tables also ${c.yearsAvailable.slice(1).join(", ")})` : ""}${c.calculationYears.length > 1 ? `, calculations for ${c.calculationYears.join(", ")}` : ""}: ${what}`;
         }),
         "",
         "Call list_countries with a country code for its regions and calculation options.",
@@ -1373,7 +1382,7 @@ export async function listCountries(client: CalcBlocClient, args: { country?: st
       supplementalWithholding: extra("supplemental-withholding"),
       equityTax: extra("equity-tax"),
     };
-    const lines = [`${c.name} (${shortCodeOf(c)}), currency ${c.currency}, current tax year ${c.current_year}; tax-table years: ${c.years_available.join(", ")}.`, `Tax tables: ${c.endpoints["tax-tables"].pageUrl}`];
+    const lines = [`${c.name} (${shortCodeOf(c)}), currency ${c.currency}, current tax year ${c.current_year}; tax-table years: ${c.years_available.join(", ")}${c.endpoints["net-salary"] || c.endpoints["employer-cost"] ? `; calculation years: ${calcYearsOf(c).join(", ")}` : ""}.`, `Tax tables: ${c.endpoints["tax-tables"].pageUrl}`];
     lines.push(details.taxTableRegions.length ? `Regional tax tables: ${details.taxTableRegions.map((r) => `${r.code} (${r.name})`).join(", ")}` : "No regional tax tables.");
     for (const [label, kind, d] of [["Take-home pay", "net-salary", details.takeHomePay], ["Employer cost", "employer-cost", details.employerCost]] as const) {
       if (!d) {
@@ -2331,7 +2340,7 @@ function instrumentList(): string {
     .join(", ");
 }
 
-const yearArg = z.string().max(10).optional().describe('Tax year, e.g. "2026" or "2026-27". Default: the current year. Calculations use the current year only.');
+const yearArg = z.string().max(10).optional().describe('Tax year, e.g. "2026" or "2026-27". Default: the latest year the calculator has started using. Some countries can be calculated for more than one year (e.g. 2026 and 2027): list_countries shows calculation years.');
 
 export function registerTools(server: McpServer, client: CalcBlocClient): void {
   server.registerTool(
@@ -2339,7 +2348,7 @@ export function registerTools(server: McpServer, client: CalcBlocClient): void {
     {
       title: "Calculate take-home pay",
       description:
-        `Net (take-home) pay after income tax and employee social security for a gross salary, with a line-by-line breakdown, using official rates for the current tax year. Countries: ${COVERAGE.netSalaryCountries.join(", ")} (${COVERAGE.summary}) region is REQUIRED for: ${COVERAGE.regionRequired["net-salary"].join(", ")}; optional for: ${COVERAGE.regionOptional["net-salary"].join(", ")}; a missing or unknown region returns the valid codes. Returns the tax year, official source URLs and the calcbloc.com page. ${NOT_SUPPORTED}`,
+        `Net (take-home) pay after income tax and employee social security for a gross salary, with a line-by-line breakdown, using official rates for the chosen tax year (default: the current one). Countries: ${COVERAGE.netSalaryCountries.join(", ")} (${COVERAGE.summary}) region is REQUIRED for: ${COVERAGE.regionRequired["net-salary"].join(", ")}; optional for: ${COVERAGE.regionOptional["net-salary"].join(", ")}; a missing or unknown region returns the valid codes. Returns the tax year, official source URLs and the calcbloc.com page. ${NOT_SUPPORTED}`,
       inputSchema: z.object({
         country: countryArg,
         gross_salary: salaryArg,
@@ -2362,7 +2371,7 @@ export function registerTools(server: McpServer, client: CalcBlocClient): void {
     {
       title: "Calculate employer cost",
       description:
-        `Total cost of employing someone on a gross salary: the salary plus employer social security, payroll taxes, pension and other on-costs, with a breakdown, for the current tax year. Countries: ${COVERAGE.employerCostCountries.join(", ")}. region is REQUIRED for: ${COVERAGE.regionRequired["employer-cost"].join(", ")}; optional for: ${COVERAGE.regionOptional["employer-cost"].join(", ")}; a missing or unknown region returns the valid codes. Returns the tax year, official source URLs and the calcbloc.com page. ${NOT_SUPPORTED}`,
+        `Total cost of employing someone on a gross salary: the salary plus employer social security, payroll taxes, pension and other on-costs, with a breakdown, for the chosen tax year (default: the current one). Countries: ${COVERAGE.employerCostCountries.join(", ")}. region is REQUIRED for: ${COVERAGE.regionRequired["employer-cost"].join(", ")}; optional for: ${COVERAGE.regionOptional["employer-cost"].join(", ")}; a missing or unknown region returns the valid codes. Returns the tax year, official source URLs and the calcbloc.com page. ${NOT_SUPPORTED}`,
       inputSchema: z.object({
         country: countryArg,
         gross_salary: salaryArg,

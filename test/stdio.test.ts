@@ -191,9 +191,9 @@ describe("stdio server", () => {
   });
 
   it("returns a tool error (not a crash) for countries without calculations", async () => {
-    const r = await call("calculate_take_home_pay", { country: "austria", gross_salary: 50000 });
+    const r = await call("calculate_take_home_pay", { country: "italy", gross_salary: 50000 });
     expect(r.isError).toBe(true);
-    expect(textOf(r)).toContain("https://calcbloc.com/austria/tax-tables/2026");
+    expect(textOf(r)).toContain("https://calcbloc.com/italy/tax-tables/2026");
   });
 
   it("rejects invalid arguments through schema validation", async () => {

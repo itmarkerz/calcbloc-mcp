@@ -2,6 +2,17 @@
 
 All notable changes to this package are listed here. The package follows [semantic versioning](https://semver.org/).
 
+## 0.6.0 (2026-12-26)
+
+Tax year 2027 next to 2026, and take-home pay for many more countries (CalcBloc API 1.13). Every input that worked in 0.5.0 still works.
+
+- **Choose the tax year.** `calculate_take_home_pay` and `calculate_employer_cost` accept any year the country's calculator has (`calculation_years` in the API), for example `2026` or `2027` for Poland. Each year uses its own stored figures. A year the calculator does not have returns the years it does have and points to the tax tables.
+- **The default year follows the calculator.** Without `year`, the tools now ask the API for the latest year instead of naming the tax-table year. A calculator can move to 2027 on 1 January while its country's 2027 tax tables are still being completed; version 0.5.0 would have kept calculating 2026.
+- **Sources match the year.** The official sources and the tax-table link of a calculation are those of the year that was calculated. `compare_countries` shows the tax year the API used on each side.
+- **Incomplete 2027 tables say so.** `get_tax_tables` passes on the API's notice for a year that is still being completed: which figures are not published or not checked yet.
+- **`list_countries`** shows `calculationYears` for each country.
+- **Coverage.** Generated from the live API 1.13.
+
 ## 0.5.0 (2026-11-27)
 
 One new tool on CalcBloc API 1.10 (fourteen in all, every one read-only), the verification marker on take-home pay and employer cost, and Denmark, Estonia and Poland. Every input that worked in 0.4.0 still works. Against an API older than 1.10, `get_tax_treaties` answers that the API does not offer treaties yet, and the other tools work as before.

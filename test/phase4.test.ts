@@ -83,7 +83,7 @@ describe("schema: the 0.5.0 changes (API 1.10)", () => {
       expect(COVERAGE.compareCountries).toContain(c);
     }
     expect(COVERAGE.netSalaryCountries).toEqual(fixture.coverage.net_salary_countries);
-    expect(tool(TAKE_HOME).description).toContain("ee, pl, dk");
+    expect(tool(TAKE_HOME).description).toMatch(/Countries: .*\bee\b.*\bpl\b.*\bdk\b/);
     expect(NOT_YET_SUPPORTED).toContain("get_tax_treaties");
     for (const f of ["../package.json", "../server.json"]) expect(readFileSync(new URL(f, import.meta.url), "utf8")).toContain("217 countries");
   });
@@ -96,16 +96,16 @@ describe("schema: the 0.5.0 changes (API 1.10)", () => {
     }
   });
 
-  it("version 0.5.0 everywhere it is written", () => {
+  it("version 0.6.0 everywhere it is written", () => {
     const pkg = load("../../package.json");
     const server = load("../../server.json");
     const lock = load("../../package-lock.json");
-    expect(pkg.version).toBe("0.5.0");
-    expect(server.version).toBe("0.5.0");
-    expect(server.packages[0].version).toBe("0.5.0");
-    expect(lock.version).toBe("0.5.0");
-    expect(lock.packages[""].version).toBe("0.5.0");
-    expect(readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8")).toContain("## 0.5.0");
+    expect(pkg.version).toBe("0.6.0");
+    expect(server.version).toBe("0.6.0");
+    expect(server.packages[0].version).toBe("0.6.0");
+    expect(lock.version).toBe("0.6.0");
+    expect(lock.packages[""].version).toBe("0.6.0");
+    expect(readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8")).toContain("## 0.6.0");
   });
 });
 
@@ -132,7 +132,7 @@ describe("behaviour and golden: the verification marker", () => {
     expect(r.isError, text(r)).toBeFalsy();
     const s = sc(r);
     conforms(TAKE_HOME, s);
-    expect(calls.find((c) => c.path === "/net-salary")!.query).toEqual({ country: "estonia", salary: "36000", year: "2026", funded_pension: "2" });
+    expect(calls.find((c) => c.path === "/net-salary")!.query).toEqual({ country: "estonia", salary: "36000", year: "latest", funded_pension: "2" });
     expect(s).toMatchObject({ country: "estonia", taxYear: "2026", currency: "EUR", netAnnual: 27793.92, totalDeductions: 8206.08 });
     expect(s.verification).toMatchObject({ status: "official-example", label: "checked against an official worked example" });
     const t = text(r);

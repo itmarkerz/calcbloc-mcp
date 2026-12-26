@@ -56,6 +56,8 @@ export interface CountryInfo {
   currency: string;
   current_year: string;
   years_available: string[];
+  /** API 1.11+: the tax years the calculation endpoints can compute, newest first (tax tables may cover more). */
+  calculation_years?: string[];
   available_endpoints: string[];
   tables_only: boolean;
   /** API 1.8+: /supplemental-withholding is available (its parameters are in endpoints["supplemental-withholding"]). */
@@ -129,6 +131,8 @@ export interface TaxTable {
   year: string;
   yearLabel?: string;
   isCurrent?: boolean;
+  /** API 1.11+: on a table still being completed, what is not published or not checked yet. */
+  notice?: string | null;
   region: { code: string; slug?: string; name: string } | null;
   currency: string;
   effectiveFrom?: string;
@@ -166,6 +170,8 @@ export interface CalcResponse {
 
 export interface CompareSide {
   country: string;
+  /** The tax year this side was calculated for. */
+  taxYear?: string;
   place: string;
   currency: string;
   gross: number;
