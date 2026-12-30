@@ -2,7 +2,7 @@
 
 All notable changes to this package are listed here. The package follows [semantic versioning](https://semver.org/).
 
-## 0.7.0 (unreleased)
+## 0.7.0 (2026-12-30)
 
 Two new US tools on CalcBloc API 1.14 (sixteen in all, every one read-only). Every input that worked in 0.6.0 still works. Against an API older than 1.14, the two tools answer that the API does not offer them yet, and the other tools work as before.
 
