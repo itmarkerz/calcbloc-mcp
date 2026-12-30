@@ -753,7 +753,8 @@ export interface HmrcRateRange {
 export interface HmrcInterestRatesResponse {
   table: "main" | "ct-instalments";
   ranges: HmrcRateRange[];
-  current: { effective_from: string; late_payment: number; repayment: number };
+  /** The rate in force now, from the table asked for (API 1.15: the instalment table gives underpaid/overpaid). */
+  current: { effective_from: string; late_payment?: number; repayment?: number; underpaid_instalments?: number; overpaid_instalments?: number };
   tax_years_available: string[];
   source: ApiSourceRef;
   rules: Record<string, ApiSourceRef & { notes?: string }>;

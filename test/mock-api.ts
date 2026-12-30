@@ -50,6 +50,7 @@ export function route(url: URL): MockReply {
   // 1.15.0 release): interest rates and late payment interest of HMRC, India, Inland Revenue, SARS, the CRA and the ATO.
   if (path === "/hmrc-interest-rates") {
     if (q.get("tax_year") === "2025") return { status: 400, body: fixture("hmrc-interest-rates-bad-year.json") };
+    if (q.get("table") === "ct-instalments") return { status: 200, body: fixture("hmrc-interest-rates-ct-2026-27.json") };
     return { status: 200, body: fixture("hmrc-interest-rates-2026-27.json") };
   }
   if (path === "/hmrc-late-payment-interest") {

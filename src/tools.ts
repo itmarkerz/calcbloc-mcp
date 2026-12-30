@@ -2641,7 +2641,7 @@ const HmrcRangeSchema = z.object({
 const HmrcRatesOutput = z.object({
   table: z.string().describe("main (late payment and repayment interest) or ct-instalments (Corporation Tax quarterly instalments)."),
   ranges: z.array(HmrcRangeSchema),
-  current: z.object({ effectiveFrom: z.string(), latePayment: z.number(), repayment: z.number() }).describe("The latest late payment and repayment rates."),
+  current: z.object({ effectiveFrom: z.string(), latePayment: z.number().optional(), repayment: z.number().optional(), underpaidInstalments: z.number().optional(), overpaidInstalments: z.number().optional() }).describe("The rates in force now from the table asked for: late payment and repayment (main table), or underpaid and overpaid instalments (Corporation Tax instalment table)."),
   taxYearsAvailable: z.array(z.string()),
   rules: z.array(RuleSchema),
   notes: z.string().nullable(),
@@ -2722,7 +2722,7 @@ export async function hmrcInterestRates(client: CalcBlocClient, args: HmrcRatesA
     const scope = [args.tax_year ? `tax year ${args.tax_year}` : "", args.from || args.to ? `${args.from ?? "start"} to ${args.to ?? "latest"}` : ""].filter(Boolean).join(", ");
     const lines = [
       `${main ? "HMRC late payment and repayment interest rates (Income Tax, National Insurance, CGT, SDLT, VAT and other main taxes)" : "HMRC Corporation Tax quarterly instalment interest rates"}${scope ? `, ${scope}` : ""}`,
-      `Current late payment rate ${pct(r.current.late_payment)} and repayment rate ${pct(r.current.repayment)}, from ${r.current.effective_from}. Simple interest; each rate applies until HMRC publishes the next change. Nothing is projected.`,
+      `${main ? `Current late payment rate ${pct(r.current.late_payment)} and repayment rate ${pct(r.current.repayment)}` : `Current rate on underpaid instalments ${pct(r.current.underpaid_instalments)} and on overpaid instalments ${pct(r.current.overpaid_instalments)}`}, from ${r.current.effective_from}. Simple interest; each rate applies until HMRC publishes the next change. Nothing is projected.`,
       "",
       main ? "Period | Late payment | Repayment" : "Period | Underpaid instalments | Overpaid instalments",
       ...[...r.ranges].reverse().map((x) => `${spanText(x.effective_from, x.effective_to)} | ${main ? `${pct(x.late_payment)} | ${pct(x.repayment)}` : `${pct(x.underpaid_instalments)} | ${pct(x.overpaid_instalments)}`}`),
@@ -2732,7 +2732,7 @@ export async function hmrcInterestRates(client: CalcBlocClient, args: HmrcRatesA
     return ok(lines.join("\n"), {
       table: r.table,
       ranges,
-      current: { effectiveFrom: r.current.effective_from, latePayment: r.current.late_payment, repayment: r.current.repayment },
+      current: main ? { effectiveFrom: r.current.effective_from, latePayment: r.current.late_payment, repayment: r.current.repayment } : { effectiveFrom: r.current.effective_from, underpaidInstalments: r.current.underpaid_instalments, overpaidInstalments: r.current.overpaid_instalments },
       taxYearsAvailable: r.tax_years_available,
       rules,
       notes: r.notes ?? null,

@@ -193,6 +193,18 @@ describe("behaviour and golden: United Kingdom (HMRC)", () => {
     credited(r, GOV_UK, "/uk/hmrc-interest-rates/2026-27");
   });
 
+  it("get_hmrc_interest_rates: the Corporation Tax instalment table states its own current rates (API 1.15)", async () => {
+    const { api } = client();
+    const r = await hmrcInterestRates(api, { tax_year: "2026-27", table: "ct-instalments" });
+    expect(r.isError, text(r)).toBeFalsy();
+    const s = sc(r);
+    conforms("get_hmrc_interest_rates", s);
+    expect(s.current).toEqual({ effectiveFrom: "2026-11-16", underpaidInstalments: 0.065, overpaidInstalments: 0.0375 });
+    const t = text(r);
+    expect(t).toContain("Current rate on underpaid instalments 6.5% and on overpaid instalments 3.75%, from 2026-11-16.");
+    expect(t).not.toMatch(/undefined|NaN/);
+  });
+
   it("get_hmrc_interest_rates passes the filters and reports a bad tax year", async () => {
     const { api, calls } = client();
     await hmrcInterestRates(api, { from: "2026-01-01", to: "2026-12-31", table: "ct-instalments" });

@@ -1,0 +1,95 @@
+{
+  "table": "ct-instalments",
+  "ranges": [
+    {
+      "effective_from": "2025-12-29",
+      "effective_to": "2026-11-15",
+      "underpaid_instalments": 0.0625,
+      "overpaid_instalments": 0.035,
+      "source_url": "https://www.gov.uk/government/publications/rates-and-allowances-hmrc-interest-rates-for-late-and-early-payments/rates-and-allowances-hmrc-interest-rates#other-corporation-tax-self-assessment-interest-rates",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "effective_from": "2026-11-16",
+      "effective_to": null,
+      "underpaid_instalments": 0.065,
+      "overpaid_instalments": 0.0375,
+      "source_url": "https://www.gov.uk/government/publications/rates-and-allowances-hmrc-interest-rates-for-late-and-early-payments/rates-and-allowances-hmrc-interest-rates#other-corporation-tax-self-assessment-interest-rates",
+      "retrieved_at": "2026-12-30"
+    }
+  ],
+  "current": {
+    "effective_from": "2026-11-16",
+    "underpaid_instalments": 0.065,
+    "overpaid_instalments": 0.0375
+  },
+  "tax_years_available": [
+    "2019-20",
+    "2020-21",
+    "2021-22",
+    "2022-23",
+    "2023-24",
+    "2024-25",
+    "2025-26",
+    "2026-27"
+  ],
+  "source": {
+    "title": "HMRC interest rates for late and early payments: Other Corporation Tax Self Assessment interest rates",
+    "url": "https://www.gov.uk/government/publications/rates-and-allowances-hmrc-interest-rates-for-late-and-early-payments/rates-and-allowances-hmrc-interest-rates#other-corporation-tax-self-assessment-interest-rates",
+    "retrieved_at": "2026-12-30"
+  },
+  "rules": {
+    "late_payment_rate": {
+      "title": "HMRC interest rates for late and early payments: How interest rates are set",
+      "url": "https://www.gov.uk/government/publications/rates-and-allowances-hmrc-interest-rates-for-late-and-early-payments/rates-and-allowances-hmrc-interest-rates#how-interest-rates-are-set",
+      "retrieved_at": "2026-12-30",
+      "quote": "HMRC interest rates are set in legislation and are linked to the Bank of England base rate. There are 2 rates: late payment interest set at base rate plus 4% from 6 April 2025 (was plus 2.5% on or before 5 April 2025)",
+      "notes": "Bank Rate plus 4 percentage points from 6 April 2025; plus 2.5 points up to 5 April 2025. The published rates are stored; the rule is shown for context only."
+    },
+    "late_payment_increase_2025": {
+      "title": "HMRC policy paper: Changing late payment interest rates on unpaid tax liabilities (26 March 2025)",
+      "url": "https://www.gov.uk/government/publications/changing-the-late-payment-interest-rate-for-unpaid-tax/changing-late-payment-interest-rates-on-unpaid-tax-liabilities",
+      "retrieved_at": "2026-12-30",
+      "quote": "The government will increase the rates charged by HMRC on unpaid tax liabilities by 1.5 percentage points (ppts) from 6 April 2025. … late paid tax at Bank of England rate (BR) + 2.5 ppts, increasing to BR + 4 ppts … This change will apply from 6 April 2025 to any outstanding and future amounts from that date.",
+      "notes": "Announced at Autumn Budget 2024. The paper names the instruments amended: The Taxes (Interest Rate) Regulations 1989 (SI 1989/1297), regulations 3, 3AA, 3AC, 3A, 3ZA, 3ZB, 3ZC and 4; The Air Passenger Duty and Other Indirect Taxes (Interest Rate) Regulations 1998 (SI 1998/451), regulation 4; The Taxes and Duties, etc (Interest Rate) Regulations 2011 (SI 2011/2446), regulation 3; The Customs (Import Duty) (EU Exit) Regulations 2018 (SI 2018/1248), regulation 45. Corporation Tax quarterly instalments: Bank Rate plus 1 point, increasing to plus 2.5 points."
+    },
+    "repayment_rate": {
+      "title": "HMRC interest rates for late and early payments: How interest rates are set",
+      "url": "https://www.gov.uk/government/publications/rates-and-allowances-hmrc-interest-rates-for-late-and-early-payments/rates-and-allowances-hmrc-interest-rates#how-interest-rates-are-set",
+      "retrieved_at": "2026-12-30",
+      "quote": "repayment interest, set at base rate minus 1%, with a lower limit of 0.5% (known as the ‘minimum floor’)",
+      "notes": "Unchanged by the April 2025 increase (HMRC news story, 27 March 2025: \"Repayment interest is set at base rate minus 1%, with a lower limit - or ‘minimum floor’ - of 0.5% and remains unchanged.\")."
+    },
+    "simple_interest": {
+      "title": "HMRC Compliance Handbook CH140260: Interest: Simple interest, not compound",
+      "url": "https://www.gov.uk/hmrc-internal-manuals/compliance-handbook/ch140260",
+      "retrieved_at": "2026-12-30",
+      "quote": "Late payment interest and repayment interest are simple interest, not compound interest. Payments of interest do not themselves attract interest under FA 2009, so late payment interest does not apply to any late payment interest already charged",
+      "notes": "FA 2009 s101(8) and s102(7). Income Tax Self Assessment is under the FA 2009 interest rules from 31 October 2011 (HMRC Self Assessment Legal Framework manual SALF305)."
+    },
+    "day_count": {
+      "title": "HMRC Compliance Handbook CH141120: Interest: Late Payment Interest: General rule (with CH140220 and CH141140)",
+      "url": "https://www.gov.uk/hmrc-internal-manuals/compliance-handbook/ch141120",
+      "retrieved_at": "2026-12-30",
+      "quote": "When counting the number of days for which a person is liable to late payment interest, you count the days from the late payment interest start date until the late payment interest end date. This means that an amount that is due and payable on 31 January 2023 (late payment interest start date) and paid on 1 February 2023 (late payment interest end date) attracts 1 day of late payment interest.",
+      "notes": "Interest starts on the due date even when it is not a business day (CH140190), and runs to the day of payment. CH140220 counts 31 January to 1 March 2021 as 29 days and 31 January to 1 March 2020 (leap year) as 30 days; CH141140 counts 31 January to 1 May 2023 as 90 days and to 24 May 2023 as 113 days."
+    },
+    "daily_formula": {
+      "title": "HMRC: Late payment interest if you do not pay VAT or penalties on time (updated 6 February 2026), worked example",
+      "url": "https://www.gov.uk/guidance/late-payment-interest-if-you-do-not-pay-vat-or-penalties-on-time",
+      "retrieved_at": "2026-12-30",
+      "quote": "D is charged late payment interest on £8,340 for 7 days, from 8 May 2025 up to and including 14 May 2025. For this example, the Bank of England base rate is 4.5% making the late payment interest rate 8.5%. Late payment interest for 7 days is £13.60 £8,340 × 8.5% × 7 ÷ 365 days = £13.60",
+      "notes": "HMRC's worked example of FA 2009 late payment interest (the same interest rules as Income Tax Self Assessment): amount × annual rate × days ÷ 365. HMRC's interest calculation formula in the VAT Default Interest manual (VDIM5070, https://www.gov.uk/hmrc-internal-manuals/vat-default-interest/vdim5070) divides by the number of days in the year and starts a new calculation line for a change of rate or a leap year; CalcBloc applies that to days in a leap year (÷ 366). No HMRC page states the leap-year divisor for Income Tax Self Assessment itself."
+    }
+  },
+  "notes": "Two tables on the same page: \"Interest charged on underpaid quarterly instalment payments\" and \"Interest paid on overpaid quarterly instalment payments and on early payments of Corporation Tax not due by instalments\". Both list the same start dates from 13 August 2018, so they are stored as one range list from the row in force on 1 January 2020. Older rows are not stored: in the published tables they are out of date order (a 23 March 2020 row appears among the 2000–2004 rows and 19 February 2001 repeats 19 March 2001). Bank Rate plus 1 point, increasing to plus 2.5 points from 6 April 2025 (policy paper, 26 March 2025).",
+  "last_verified": "2026-12-30",
+  "page_url": "https://calcbloc.com/uk/hmrc-interest-rates/2026-27",
+  "calculator_url": "https://calcbloc.com/uk/hmrc-late-payment-interest-calculator",
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/uk/hmrc-interest-rates/2026-27",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

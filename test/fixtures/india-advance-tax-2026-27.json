@@ -171,8 +171,8 @@
       "rounding": {
         "amount_multiple": 100,
         "part_month_is_full_month": true,
-        "section": "Income-tax Rules, 2026, section 269",
-        "corresponding_section": "Income-tax Rules, 1962, section 119A",
+        "section": "Income-tax Rules, 2026, rule 269",
+        "corresponding_section": "Income-tax Rules, 1962, rule 119A",
         "source": {
           "title": "Income-tax Rules, 2026 (G.S.R. 198(E), 20 March 2026), rule 269",
           "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf",
