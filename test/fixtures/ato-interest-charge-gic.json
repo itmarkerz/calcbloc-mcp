@@ -1,0 +1,115 @@
+{
+  "charge": "gic",
+  "amount": 10000,
+  "due_date": "2025-12-01",
+  "end_date": "2026-12-01",
+  "last_day_charged": "2026-11-30",
+  "days": 365,
+  "interest": 1169.76,
+  "payments_total": 0,
+  "overpaid": 0,
+  "balance": 11169.76,
+  "periods": [
+    {
+      "quarter": "2025-Q4",
+      "label": "October – December 2025",
+      "from": "2025-12-01",
+      "to": "2025-12-31",
+      "days": 31,
+      "annual_rate": 0.1061,
+      "daily_rate": 0.0002906849,
+      "opening_balance": 10000,
+      "payments": 0,
+      "charge": 90.51,
+      "closing_balance": 10090.51
+    },
+    {
+      "quarter": "2026-Q1",
+      "label": "January – March 2026",
+      "from": "2026-01-01",
+      "to": "2026-03-31",
+      "days": 90,
+      "annual_rate": 0.1065,
+      "daily_rate": 0.0002917808,
+      "opening_balance": 10090.51,
+      "payments": 0,
+      "charge": 268.45,
+      "closing_balance": 10358.96
+    },
+    {
+      "quarter": "2026-Q2",
+      "label": "April – June 2026",
+      "from": "2026-04-01",
+      "to": "2026-06-30",
+      "days": 91,
+      "annual_rate": 0.1096,
+      "daily_rate": 0.000300274,
+      "opening_balance": 10358.96,
+      "payments": 0,
+      "charge": 286.92,
+      "closing_balance": 10645.87
+    },
+    {
+      "quarter": "2026-Q3",
+      "label": "July – September 2026",
+      "from": "2026-07-01",
+      "to": "2026-09-30",
+      "days": 92,
+      "annual_rate": 0.1143,
+      "daily_rate": 0.0003131507,
+      "opening_balance": 10645.87,
+      "payments": 0,
+      "charge": 311.12,
+      "closing_balance": 10956.99
+    },
+    {
+      "quarter": "2026-Q4",
+      "label": "October – December 2026",
+      "from": "2026-10-01",
+      "to": "2026-11-30",
+      "days": 61,
+      "annual_rate": 0.1151,
+      "daily_rate": 0.0003153425,
+      "opening_balance": 10956.99,
+      "payments": 0,
+      "charge": 212.77,
+      "closing_balance": 11169.76
+    }
+  ],
+  "method": "Daily compounding at the ATO's published daily GIC rate for each day's quarter, on the unpaid amount plus unpaid GIC at the end of the day, from the due date to the day before end_date (TAA 1953 s 8AAC(3); ITAA 1997 s 5-15).",
+  "notes": [
+    "GIC and SIC cannot be deducted in assessments for income years starting on or after 1 July 2025 (ITAA 1997 s 26-5(1A)).",
+    "Remission (TAA 1953 s 8AAG; Sch 1 s 280-160) is at the ATO's discretion and is not modelled. The ATO may round GIC down to a multiple of 5 cents (s 8AAGA).",
+    "An estimate, not tax advice."
+  ],
+  "sources": [
+    {
+      "title": "ATO: General interest charge (GIC) rates (QC16145, last updated 7 December 2026)",
+      "url": "https://www.ato.gov.au/tax-rates-and-codes/general-interest-charge-rates",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Taxation Administration Act 1953, s 8AAC(3) (compilation No. 228, 27 November 2026, Federal Register of Legislation)",
+      "url": "https://www.legislation.gov.au/C1953A00001/latest/text",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Income Tax Assessment Act 1997, s 5-15 (compilation No. 269, 1 December 2026, Federal Register of Legislation)",
+      "url": "https://www.legislation.gov.au/C2004A05138/latest/text",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Income Tax Assessment Act 1997, s 26-5(1A) (compilation No. 269, 1 December 2026, Federal Register of Legislation)",
+      "url": "https://www.legislation.gov.au/C2004A05138/latest/text",
+      "retrieved_at": "2026-12-30"
+    }
+  ],
+  "page_url": "https://calcbloc.com/australia/ato-interest-calculator",
+  "rates_url": "https://calcbloc.com/australia/ato-interest-rates",
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/australia/ato-interest-calculator",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

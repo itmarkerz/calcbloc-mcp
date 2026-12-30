@@ -1,0 +1,147 @@
+{
+  "year_of_assessment": 2026,
+  "period": {
+    "start": "2025-03-01",
+    "end": "2026-02-28"
+  },
+  "total": 10742.2,
+  "penalties": 10027.2,
+  "interest": 715,
+  "taxable_income": 520000,
+  "normal_tax": 106832,
+  "periods": [
+    {
+      "period": "first",
+      "period_ends": "2025-08-31",
+      "pay_by": "2025-08-29",
+      "due": 34636,
+      "paid_on_time": 34636,
+      "unpaid": 0,
+      "late_payment_penalty": 0,
+      "interest": 0,
+      "late_payments": []
+    },
+    {
+      "period": "second",
+      "period_ends": "2026-02-28",
+      "pay_by": "2026-02-27",
+      "due": 34636,
+      "paid_on_time": 0,
+      "unpaid": 0,
+      "late_payment_penalty": 3463.6,
+      "interest": 194.53,
+      "late_payments": [
+        {
+          "date": "2026-03-20",
+          "amount": 34636,
+          "days": 20,
+          "interest": 194.53,
+          "periods": [
+            {
+              "from": "2026-03-01",
+              "to": "2026-03-20",
+              "days": 20,
+              "rate": 0.1025,
+              "interest": 194.53
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "period": "top_up",
+      "period_ends": "2026-09-30",
+      "pay_by": "2026-09-30",
+      "due": 0,
+      "paid_on_time": 20000,
+      "unpaid": 0,
+      "late_payment_penalty": 0,
+      "interest": 0,
+      "late_payments": []
+    }
+  ],
+  "underestimation_penalty": {
+    "applies": true,
+    "test": "1-million-or-less",
+    "estimate": 400000,
+    "share_of_income": 468000,
+    "tax_on_share": 90352,
+    "tax_on_basic_amount": 84772,
+    "tax_base": 84772,
+    "paid_by_year_end": 34636,
+    "gross": 10027.2,
+    "reduction": 3463.6,
+    "penalty": 6563.6
+  },
+  "underpayment_interest": {
+    "applies": true,
+    "normal_tax": 113395.6,
+    "credit_amount": 89272,
+    "shortfall": 24123.6,
+    "from": "2026-10-01",
+    "to": "2026-12-14",
+    "days": 75,
+    "interest": 520.47,
+    "periods": [
+      {
+        "from": "2026-10-01",
+        "to": "2026-12-14",
+        "days": 75,
+        "rate": 0.105,
+        "interest": 520.47
+      }
+    ]
+  },
+  "key_dates": {
+    "first_period_ends": "2025-08-31",
+    "first_pay_by": "2025-08-29",
+    "second_period_ends": "2026-02-28",
+    "second_pay_by": "2026-02-27",
+    "second_estimate_deadline": "2026-06-30",
+    "effective_date": "2026-09-30"
+  },
+  "notes": [
+    "Interest is simple interest at the SARS prescribed rate (Table 1) for each day: amount × rate × days ÷ 365 (Interpretation Note 1, Example 7). Tax Administration Act s187(2) compounding has not commenced for income tax.",
+    "An estimate, not tax advice. Not covered: companies and trusts, non-February year ends, s6B and s6quat credits, interest on provisional tax never paid before the assessment, increases of an estimate by SARS (paragraph 19(3)), remission of penalties or interest."
+  ],
+  "sources": [
+    {
+      "title": "SARS GEN-PT-01-G01 Guide for Provisional Tax, revision 28 (effective date 16 October 2026)",
+      "url": "https://www.sars.gov.za/wp-content/uploads/Ops/Guides/GEN-PT-01-G01-Guide-for-Provisional-Tax-External-Guide.pdf",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "SARS Interpretation Note 1 (Issue 3), Provisional tax estimates, 20 February 2019: Annexure – The law, paragraph 27 of the Fourth Schedule; and 4.3.2(a)",
+      "url": "https://www.sars.gov.za/wp-content/uploads/Legal/Notes/LAPD-IntR-IN-2012-01-Provisional-Tax-Estimates.pdf",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "SARS Interpretation Note 1 (Issue 3): Annexure – The law, paragraph 20(1) of the Fourth Schedule; and 4.4.2(b)",
+      "url": "https://www.sars.gov.za/wp-content/uploads/Legal/Notes/LAPD-IntR-IN-2012-01-Provisional-Tax-Estimates.pdf",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "SARS Interpretation Note 68 (Issue 3), Provisions of the Tax Administration Act that did not commence on 1 October 2012, 8 December 2020, 4.2.1 and 4.3.3 of Interpretation Note 1",
+      "url": "https://www.sars.gov.za/wp-content/uploads/Legal/Notes/LAPD-IntR-IN-2013-01-IN68-Provisions-Tax-Administration-Act-Not-Commenced.pdf",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "SARS: Rates of Tax for Individuals (2026 tax year table, tax rebates and tax thresholds; last updated 28/10/2026)",
+      "url": "https://www.sars.gov.za/tax-rates/income-tax/rates-of-tax-for-individuals/",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "SARS Interest Rates – Table 1, Relevant Taxes (September 2026)",
+      "url": "https://www.sars.gov.za/legal-pub-irt-01-interest-rates-table-1/",
+      "retrieved_at": "2026-12-30"
+    }
+  ],
+  "page_url": "https://calcbloc.com/south-africa/sars-provisional-tax-penalty-calculator",
+  "rates_url": "https://calcbloc.com/south-africa/sars-interest-rates",
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/south-africa/sars-provisional-tax-penalty-calculator",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

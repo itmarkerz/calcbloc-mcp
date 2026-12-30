@@ -46,6 +46,41 @@ export function route(url: URL): MockReply {
     if (q.get("year") === "2025") return { status: 200, body: fixture("estimated-tax-penalty-2025-safe-harbor.json") };
     return { status: 200, body: fixture("estimated-tax-penalty-2026.json") };
   }
+  // API 1.15 (captured from the site's branch feat/interest-all with handleApiRequest and an in-memory key, before the
+  // 1.15.0 release): interest rates and late payment interest of HMRC, India, Inland Revenue, SARS, the CRA and the ATO.
+  if (path === "/hmrc-interest-rates") {
+    if (q.get("tax_year") === "2025") return { status: 400, body: fixture("hmrc-interest-rates-bad-year.json") };
+    return { status: 200, body: fixture("hmrc-interest-rates-2026-27.json") };
+  }
+  if (path === "/hmrc-late-payment-interest") {
+    if (q.get("tax_year") === "2023-24") return { status: 400, body: fixture("hmrc-late-payment-interest-mtd-2023-24.json") };
+    return { status: 200, body: fixture("hmrc-late-payment-interest-2025-26.json") };
+  }
+  if (path === "/india-advance-tax") return { status: 200, body: fixture("india-advance-tax-2026-27.json") };
+  if (path === "/india-advance-tax-interest") {
+    if (q.get("payment_1_date") === "2027-04-15") return { status: 400, body: fixture("india-advance-tax-interest-bad-date.json") };
+    return { status: 200, body: fixture("india-advance-tax-interest-2026-27.json") };
+  }
+  if (path === "/ird-uomi-rates") return { status: 200, body: fixture("ird-uomi-rates-2026.json") };
+  if (path === "/nz-provisional-tax-interest") {
+    if (q.get("year") === "2024") return { status: 400, body: fixture("nz-provisional-tax-interest-2024.json") };
+    return { status: 200, body: fixture("nz-provisional-tax-interest-2026.json") };
+  }
+  if (path === "/sars-interest-rates") return { status: 200, body: fixture("sars-interest-rates-2027.json") };
+  if (path === "/sars-provisional-tax-penalty") {
+    if (q.get("year") === "2024") return { status: 400, body: fixture("sars-provisional-tax-penalty-2024.json") };
+    return { status: 200, body: fixture("sars-provisional-tax-penalty-2026.json") };
+  }
+  if (path === "/cra-interest-rates") return { status: 200, body: fixture("cra-interest-rates-2026.json") };
+  if (path === "/canada-instalment-interest") {
+    if (q.get("year") === "2023") return { status: 400, body: fixture("canada-instalment-interest-2023.json") };
+    return { status: 200, body: fixture("canada-instalment-interest-2025.json") };
+  }
+  if (path === "/ato-interest-rates") return { status: 200, body: fixture("ato-interest-rates-2026-27.json") };
+  if (path === "/ato-interest-charge") {
+    if (q.get("end_date") === "2027-05-01") return { status: 400, body: fixture("ato-interest-charge-unpublished.json") };
+    return { status: 200, body: fixture("ato-interest-charge-gic.json") };
+  }
   if (path === "/tax-treaties") {
     const c = q.get("country");
     const p = q.get("partner");

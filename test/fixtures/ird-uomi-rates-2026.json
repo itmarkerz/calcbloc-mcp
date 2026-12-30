@@ -1,0 +1,83 @@
+{
+  "periods": [
+    {
+      "effective_from": "2025-05-08",
+      "effective_to": "2026-01-15",
+      "underpayment": 0.0989,
+      "overpayment": 0.0327,
+      "instrument": "Taxation (Use of Money Interest Rates) Amendment Regulations 2025",
+      "instrument_ref": "SL 2025/65",
+      "made_on": "2025-04-07",
+      "source_url": "https://www.taxpolicy.ird.govt.nz/publications/2025/oic-sl-2025-65",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "effective_from": "2026-01-16",
+      "effective_to": null,
+      "underpayment": 0.0897,
+      "overpayment": 0.0225,
+      "instrument": "Taxation (Use of Money Interest Rates) Amendment Regulations (No 2) 2025",
+      "instrument_ref": "SL 2025/310",
+      "made_on": "2025-12-08",
+      "source_url": "https://www.taxpolicy.ird.govt.nz/publications/2025/oic-sl-2025-310",
+      "retrieved_at": "2026-12-30"
+    }
+  ],
+  "current": {
+    "effective_from": "2026-01-16",
+    "underpayment": 0.0897,
+    "overpayment": 0.0225,
+    "instrument": "Taxation (Use of Money Interest Rates) Amendment Regulations (No 2) 2025"
+  },
+  "years_available": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "source": {
+    "title": "Inland Revenue: Interest on overpayments and underpayments (UOMI), table 'Interest rates on overpayments or underpayments' (last updated 08 Jul 2026)",
+    "url": "https://www.ird.govt.nz/managing-my-tax/penalties-and-interest/interest-on-overpayments-and-underpayments",
+    "retrieved_at": "2026-12-30"
+  },
+  "rules": {
+    "daily": {
+      "title": "Inland Revenue: Interest on overpayments and underpayments (UOMI)",
+      "url": "https://www.ird.govt.nz/managing-my-tax/penalties-and-interest/interest-on-overpayments-and-underpayments",
+      "retrieved_at": "2026-12-30",
+      "quote": "We calculate interest daily on your overpaid or underpaid tax. It does not compound and is not included when we calculate penalties."
+    },
+    "formula": {
+      "title": "Inland Revenue: Provisional tax IR289 (April 2025), 'How we calculate interest', printed pages 24-25",
+      "url": "https://www.ird.govt.nz/-/media/project/ir/home/documents/forms-and-guides/ir200---ir299/ir289/ir289.pdf",
+      "retrieved_at": "2026-12-30",
+      "quote": "We use this formula to calculate interest on provisional tax: t × r × d / 365 ... We count both the first day that interest starts and the last day interest is payable when we calculate the number of days interest applies.",
+      "divisor": 365
+    },
+    "threshold": {
+      "title": "Inland Revenue: Interest on provisional tax (last updated 26 Nov 2026); IR289 (April 2025) printed page 23",
+      "url": "https://www.ird.govt.nz/income-tax/provisional-tax/interest-on-provisional-tax",
+      "retrieved_at": "2026-12-30",
+      "quote": "We'll work out the interest charges once you've filed your income tax return. We will not charge or pay interest if you under or overpay by $100 or less.",
+      "amount": 100
+    },
+    "rate_setting": {
+      "title": "Inland Revenue Policy: Taxation (Annual Rates for 2025–26, Compliance Simplification, and Remedial Measures) Act 2026, commentary item 2026/08-0019 'Powers for Commissioner to set certain rates' (pages 128-130)",
+      "url": "https://www.taxpolicy.ird.govt.nz/-/media/project/ir/tp/publications/2026/compliance-simplification-bill-act-commentary.pdf",
+      "retrieved_at": "2026-12-30",
+      "quote": "The taxpayer's paying rate is required to be set at the Reserve Bank of New Zealand's floating first mortgage new customer housing interest rate plus 250 basis points. The Commissioner's paying rate is required to be set at the higher of: the Reserve Bank of New Zealand 90-day bank bill rate less 100 basis points, and 0%."
+    }
+  },
+  "last_verified": "2026-12-30",
+  "page_url": "https://calcbloc.com/new-zealand/ird-use-of-money-interest-rates/2026",
+  "calculator_url": "https://calcbloc.com/new-zealand/nz-provisional-tax-interest-calculator",
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/new-zealand/ird-use-of-money-interest-rates/2026",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

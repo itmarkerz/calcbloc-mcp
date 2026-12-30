@@ -82,7 +82,7 @@ const usUkRsu = {
 };
 
 describe("schema: the 0.4.0 tools (API 1.9)", () => {
-  it("registers sixteen read-only tools in order (get_tax_treaties added in 0.5.0, the IRS tools in 0.7.0)", () => {
+  it("registers twenty-eight read-only tools in order (get_tax_treaties added in 0.5.0, the IRS tools in 0.7.0, the interest tools in 0.8.0)", () => {
     const all = tools();
     expect(all.map((t) => t.name)).toEqual([
       "calculate_take_home_pay",
@@ -100,6 +100,18 @@ describe("schema: the 0.4.0 tools (API 1.9)", () => {
       "get_tax_treaties",
       "get_irs_interest_rates",
       "calculate_estimated_tax_penalty",
+      "get_hmrc_interest_rates",
+      "calculate_hmrc_late_payment_interest",
+      "get_india_advance_tax_rules",
+      "calculate_india_advance_tax_interest",
+      "get_ird_uomi_rates",
+      "calculate_nz_provisional_tax_interest",
+      "get_sars_interest_rates",
+      "calculate_sars_provisional_tax_penalty",
+      "get_cra_interest_rates",
+      "calculate_cra_instalment_interest",
+      "get_ato_interest_rates",
+      "calculate_ato_interest_charge",
       "list_countries",
     ]);
     for (const t of all) expect(t.annotations?.readOnlyHint).toBe(true);

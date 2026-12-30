@@ -23,6 +23,19 @@ import {
   type EstimatedTaxPenaltyResponse,
   type IrsInterestRatesResponse,
   type IrsQuarter,
+  type ApiSourceRef,
+  type AtoInterestChargeResponse,
+  type AtoInterestRatesResponse,
+  type CanadaInstalmentInterestResponse,
+  type CraInterestRatesResponse,
+  type HmrcInterestRatesResponse,
+  type HmrcLatePaymentResponse,
+  type IndiaAdvanceTaxInterestResponse,
+  type IndiaAdvanceTaxResponse,
+  type IrdUomiRatesResponse,
+  type NzProvisionalInterestResponse,
+  type SarsInterestRatesResponse,
+  type SarsProvisionalPenaltyResponse,
   type TradeAgreement,
   type TradeMeasure,
   type Treaty,
@@ -2568,6 +2581,1425 @@ export async function estimatedTaxPenalty(client: CalcBlocClient, args: PenaltyA
   });
 }
 
+/* ------------------------- API 1.15: tax authority interest rates and late payment interest (UK, India, New Zealand, South Africa, Canada, Australia) ------------------------- */
+
+/** A 404 from an API older than 1.15 becomes a plain answer. */
+function needsApi115(e: unknown, what: string): never {
+  if (e instanceof CalcBlocApiError && e.status === 404 && e.code === "not_found") throw new ToolInputError(`${what} is not offered by the CalcBloc API in use (it needs API 1.15 or later).`);
+  throw e;
+}
+
+export const INTEREST_MAX_PAYMENTS = 8;
+
+const apiSource = (s: ApiSourceRef): Source => ({ url: s.url, title: s.title, ...(s.retrieved_at ? { retrievedAt: s.retrieved_at } : {}) });
+
+const RuleSchema = z.object({ id: z.string(), title: z.string(), url: z.string(), quote: z.string().nullable() });
+
+/** The rules of a rates answer (each an official source with its quoted text), as a list. */
+function ruleList(rules: Record<string, ApiSourceRef | undefined> | undefined) {
+  return Object.entries(rules ?? {})
+    .filter((e): e is [string, ApiSourceRef] => !!e[1])
+    .map(([id, r]) => ({ id, title: r.title, url: r.url, quote: r.quote ?? null }));
+}
+
+/** The arguments that are set, copied to the query under the same names. */
+function setArgs<T extends object>(args: T, names: (keyof T & string)[]): Record<string, QueryValue> {
+  const out: Record<string, QueryValue> = {};
+  for (const n of names) {
+    const v = args[n];
+    if (v !== undefined && v !== null) out[n] = v as QueryValue;
+  }
+  return out;
+}
+
+/** Up to INTEREST_MAX_PAYMENTS payments as payment_N_date, payment_N_amount (and payment_N_period). */
+function paymentParams(params: Record<string, QueryValue>, payments: { date: string; amount: number; period?: string }[] | undefined): void {
+  const list = payments ?? [];
+  if (list.length > INTEREST_MAX_PAYMENTS) throw new ToolInputError(`At most ${INTEREST_MAX_PAYMENTS} payments; add up payments made on the same day.`);
+  list.forEach((p, i) => {
+    if (p.period) params[`payment_${i + 1}_period`] = p.period;
+    params[`payment_${i + 1}_date`] = p.date;
+    params[`payment_${i + 1}_amount`] = p.amount;
+  });
+}
+
+const spanText = (from: string, to: string | null) => (to ? `${from} to ${to}` : `${from} onwards`);
+
+/* ---- United Kingdom (HMRC) ---- */
+
+const HmrcRangeSchema = z.object({
+  effectiveFrom: z.string(),
+  effectiveTo: z.string().nullable().describe("null: in force until HMRC publishes the next change."),
+  latePayment: z.number().optional().describe("Late payment interest rate (table main), as a decimal (0.08 = 8%)."),
+  repayment: z.number().optional().describe("Repayment interest rate (table main)."),
+  underpaidInstalments: z.number().optional().describe("Corporation Tax: rate on underpaid quarterly instalment payments (table ct-instalments)."),
+  overpaidInstalments: z.number().optional().describe("Corporation Tax: rate on overpaid quarterly instalment payments (table ct-instalments)."),
+  sourceUrl: z.string(),
+  retrievedAt: z.string(),
+});
+
+const HmrcRatesOutput = z.object({
+  table: z.string().describe("main (late payment and repayment interest) or ct-instalments (Corporation Tax quarterly instalments)."),
+  ranges: z.array(HmrcRangeSchema),
+  current: z.object({ effectiveFrom: z.string(), latePayment: z.number(), repayment: z.number() }).describe("The latest late payment and repayment rates."),
+  taxYearsAvailable: z.array(z.string()),
+  rules: z.array(RuleSchema),
+  notes: z.string().nullable(),
+  lastVerified: z.string(),
+  calculatorUrl: z.string(),
+  ...CREDIT,
+});
+
+const HmrcLatePaymentOutput = z.object({
+  taxYear: z.string(),
+  penaltyRegime: z.string().describe("standard (Schedule 56) or mtd (Making Tax Digital for Income Tax)."),
+  mtdFirstYear: z.boolean(),
+  total: z.number().describe("GBP: interest plus penalties."),
+  totalInterest: z.number(),
+  totalPenalties: z.number(),
+  projected: z.boolean().describe("true when some interest days fall after the rates were last checked (the rate then in force is used)."),
+  ratesCheckedAt: z.string(),
+  charges: z.array(
+    z.object({
+      charge: z.string().describe("poa1, poa2 or balancing."),
+      label: z.string(),
+      amount: z.number(),
+      dueDate: z.string(),
+      paidOn: z.string(),
+      daysLate: z.number(),
+      interest: z.number(),
+      lines: z.array(z.object({ from: z.string(), to: z.string(), days: z.number(), rate: z.number(), daysInYear: z.number(), interest: z.number(), rateFrom: z.string(), projected: z.boolean() })),
+    }),
+  ),
+  penalties: z.array(
+    z.object({
+      id: z.string(),
+      label: z.string(),
+      date: z.string(),
+      base: z.number(),
+      rate: z.number(),
+      amount: z.number(),
+      lines: z.array(z.object({ from: z.string(), to: z.string(), days: z.number(), daysInYear: z.number(), amount: z.number() })).optional(),
+    }),
+  ),
+  dueDates: z.object({ paymentOnAccount1: z.string(), paymentOnAccount2: z.string(), balancingPayment: z.string() }),
+  notes: z.array(z.string()),
+  ratesUrl: z.string(),
+  ...CREDIT,
+});
+
+export interface HmrcRatesArgs {
+  tax_year?: string;
+  from?: string;
+  to?: string;
+  table?: "main" | "ct-instalments";
+}
+
+export async function hmrcInterestRates(client: CalcBlocClient, args: HmrcRatesArgs): Promise<ToolResult> {
+  return guarded(async () => {
+    let r: HmrcInterestRatesResponse;
+    try {
+      r = await client.hmrcInterestRates(setArgs(args, ["tax_year", "from", "to", "table"]));
+    } catch (e) {
+      needsApi115(e, "The HMRC interest rate table");
+    }
+    const warnings: string[] = [];
+    const main = r.table !== "ct-instalments";
+    const pageUrl = r.attribution?.url ?? r.page_url;
+    const ranges = r.ranges.map((x) => ({
+      effectiveFrom: x.effective_from,
+      effectiveTo: x.effective_to,
+      ...(x.late_payment !== undefined ? { latePayment: x.late_payment } : {}),
+      ...(x.repayment !== undefined ? { repayment: x.repayment } : {}),
+      ...(x.underpaid_instalments !== undefined ? { underpaidInstalments: x.underpaid_instalments } : {}),
+      ...(x.overpaid_instalments !== undefined ? { overpaidInstalments: x.overpaid_instalments } : {}),
+      sourceUrl: x.source_url,
+      retrievedAt: x.retrieved_at,
+    }));
+    if (!ranges.length) warnings.push(`No rates stored for that period. Tax years with pages: ${r.tax_years_available.join(", ")}.`);
+    const rules = ruleList(r.rules);
+    const sources = capSources(uniqueSources([apiSource(r.source), ...Object.values(r.rules ?? {}).map(apiSource), ...ranges.map((x) => ({ url: x.sourceUrl, retrievedAt: x.retrievedAt }))]), pageUrl, warnings);
+    const scope = [args.tax_year ? `tax year ${args.tax_year}` : "", args.from || args.to ? `${args.from ?? "start"} to ${args.to ?? "latest"}` : ""].filter(Boolean).join(", ");
+    const lines = [
+      `${main ? "HMRC late payment and repayment interest rates (Income Tax, National Insurance, CGT, SDLT, VAT and other main taxes)" : "HMRC Corporation Tax quarterly instalment interest rates"}${scope ? `, ${scope}` : ""}`,
+      `Current late payment rate ${pct(r.current.late_payment)} and repayment rate ${pct(r.current.repayment)}, from ${r.current.effective_from}. Simple interest; each rate applies until HMRC publishes the next change. Nothing is projected.`,
+      "",
+      main ? "Period | Late payment | Repayment" : "Period | Underpaid instalments | Overpaid instalments",
+      ...[...r.ranges].reverse().map((x) => `${spanText(x.effective_from, x.effective_to)} | ${main ? `${pct(x.late_payment)} | ${pct(x.repayment)}` : `${pct(x.underpaid_instalments)} | ${pct(x.overpaid_instalments)}`}`),
+    ];
+    if (r.notes) lines.push("", r.notes);
+    lines.push("", `Last verified: ${r.last_verified}`, `Page: ${r.page_url}`, `Late payment interest calculator: ${r.calculator_url}`, ...creditFooter(sources, pageUrl, warnings));
+    return ok(lines.join("\n"), {
+      table: r.table,
+      ranges,
+      current: { effectiveFrom: r.current.effective_from, latePayment: r.current.late_payment, repayment: r.current.repayment },
+      taxYearsAvailable: r.tax_years_available,
+      rules,
+      notes: r.notes ?? null,
+      lastVerified: r.last_verified,
+      calculatorUrl: r.calculator_url,
+      ...creditFields(sources, pageUrl, warnings),
+    });
+  });
+}
+
+export interface HmrcLatePaymentArgs {
+  tax_year?: string;
+  penalty_regime?: "standard" | "mtd";
+  mtd_first_year?: boolean;
+  poa1_amount?: number;
+  poa1_paid_on?: string;
+  poa2_amount?: number;
+  poa2_paid_on?: string;
+  balancing_amount?: number;
+  balancing_paid_on?: string;
+}
+
+export async function hmrcLatePaymentInterest(client: CalcBlocClient, args: HmrcLatePaymentArgs): Promise<ToolResult> {
+  return guarded(async () => {
+    const pairs = [
+      ["poa1_amount", "poa1_paid_on"],
+      ["poa2_amount", "poa2_paid_on"],
+      ["balancing_amount", "balancing_paid_on"],
+    ] as const;
+    for (const [a, d] of pairs) if ((args[a] === undefined) !== (args[d] === undefined)) throw new ToolInputError(`Give both ${a} and ${d}.`);
+    if (pairs.every(([a]) => args[a] === undefined))
+      throw new ToolInputError("Give at least one payment: poa1_amount and poa1_paid_on, poa2_amount and poa2_paid_on, or balancing_amount and balancing_paid_on.");
+    let r: HmrcLatePaymentResponse;
+    try {
+      r = await client.hmrcLatePaymentInterest(setArgs(args, ["tax_year", "penalty_regime", "mtd_first_year", "poa1_amount", "poa1_paid_on", "poa2_amount", "poa2_paid_on", "balancing_amount", "balancing_paid_on"]));
+    } catch (e) {
+      needsApi115(e, "The HMRC late payment interest calculation");
+    }
+    const warnings: string[] = [];
+    const pageUrl = r.attribution?.url ?? r.page_url;
+    const sources = capSources(uniqueSources(r.sources.map(apiSource)), pageUrl, warnings);
+    const gbp = (n: number) => money(n, "GBP");
+    const lines = [
+      `UK Self Assessment late payment interest and penalties, tax year ${r.tax_year} (${r.penalty_regime === "mtd" ? `Making Tax Digital penalties${r.mtd_first_year ? ", first year" : ""}` : "standard penalties"}): ${gbp(r.total)}`,
+      `Interest ${gbp(r.total_interest)}, penalties ${gbp(r.total_penalties)}. Due dates: ${r.due_dates.payment_on_account_1} and ${r.due_dates.payment_on_account_2} (payments on account), ${r.due_dates.balancing_payment} (balancing payment).`,
+      "",
+      "Payments:",
+    ];
+    for (const c of r.charges) {
+      lines.push(`- ${c.label}: ${gbp(c.amount)} due ${c.due_date}, paid ${c.paid_on}${c.days_late > 0 ? `, ${c.days_late} days late: interest ${gbp(c.interest)}` : " (on time)"}`);
+      for (const l of c.lines) lines.push(`   - ${l.from} to ${l.to}: ${gbp(c.amount)} × ${l.days} days ÷ ${l.days_in_year} × ${pct(l.rate)} = ${gbp(l.interest)}${l.projected ? " (rate in force when last checked)" : ""}`);
+    }
+    lines.push("", r.penalties.length ? "Penalties:" : "Penalties: none.", ...r.penalties.map((p) => `- ${p.label} (${p.date}): ${pct(p.rate)} of ${gbp(p.base)} = ${gbp(p.amount)}`));
+    lines.push("", ...r.notes.map((n) => `Note: ${n}`), "", `Calculator: ${r.page_url}`, `HMRC interest rates: ${r.rates_url}`, ...creditFooter(sources, pageUrl, warnings));
+    return ok(lines.join("\n"), {
+      taxYear: r.tax_year,
+      penaltyRegime: r.penalty_regime,
+      mtdFirstYear: r.mtd_first_year,
+      total: r.total,
+      totalInterest: r.total_interest,
+      totalPenalties: r.total_penalties,
+      projected: r.projected,
+      ratesCheckedAt: r.rates_checked_at,
+      charges: r.charges.map((c) => ({
+        charge: c.charge,
+        label: c.label,
+        amount: c.amount,
+        dueDate: c.due_date,
+        paidOn: c.paid_on,
+        daysLate: c.days_late,
+        interest: c.interest,
+        lines: c.lines.map((l) => ({ from: l.from, to: l.to, days: l.days, rate: l.rate, daysInYear: l.days_in_year, interest: l.interest, rateFrom: l.rate_from, projected: l.projected })),
+      })),
+      penalties: r.penalties.map((p) => ({
+        id: p.id,
+        label: p.label,
+        date: p.date,
+        base: p.base,
+        rate: p.rate,
+        amount: p.amount,
+        ...(p.lines ? { lines: p.lines.map((l) => ({ from: l.from, to: l.to, days: l.days, daysInYear: l.days_in_year, amount: l.amount })) } : {}),
+      })),
+      dueDates: { paymentOnAccount1: r.due_dates.payment_on_account_1, paymentOnAccount2: r.due_dates.payment_on_account_2, balancingPayment: r.due_dates.balancing_payment },
+      notes: r.notes,
+      ratesUrl: r.rates_url,
+      ...creditFields(sources, pageUrl, warnings),
+    });
+  });
+}
+
+/* ---- India (advance tax) ---- */
+
+const IndiaRuleSectionSchema = z.object({ rule: z.string(), section: z.string(), correspondingSection: z.string(), sourceUrl: z.string() });
+
+const IndiaRulesOutput = z.object({
+  years: z.array(
+    z.object({
+      year: z.string(),
+      act: z.string().describe("Income-tax Act, 1961 (to 2025-26) or Income-tax Act, 2025 (from 2026-27)."),
+      label: z.string(),
+      yearStart: z.string(),
+      yearEnd: z.string(),
+      sections: z.object({ lateReturn: z.string(), shortfall: z.string(), deferral: z.string() }).describe("Interest sections in the year's Act: 234A/234B/234C or 423/424/425."),
+      threshold: z.number().describe("INR: no advance tax below this tax for the year."),
+      seniorAge: z.number(),
+      instalments: z.array(z.object({ dueDate: z.string(), requiredShare: z.number(), noInterestIfPaidShare: z.number().nullable(), rate: z.number(), rateText: z.string() })),
+      presumptiveDueDate: z.string(),
+      presumptiveRate: z.number(),
+      countsIfPaidBy: z.string(),
+      shortfallInterest: z.object({ monthlyRate: z.number(), freeIfPaidShare: z.number(), startsOn: z.string() }),
+      lateReturnInterest: z.object({
+        monthlyRate: z.number(),
+        computed: z.boolean().describe("false when CalcBloc does not compute it for the year (see notes)."),
+        dueDates: z.object({ other: z.string(), businessNoAudit: z.string(), audit: z.string(), transferPricing: z.string() }).nullable(),
+        notes: z.string().nullable(),
+      }),
+      reliefIncomes: z.array(z.object({ id: z.string(), label: z.string(), reference: z.string() })),
+      rounding: z.object({ amountMultiple: z.number(), partMonthIsFullMonth: z.boolean() }),
+      ruleSections: z.array(IndiaRuleSectionSchema).describe("Each rule's section in the year's Act and the corresponding section in the other Act."),
+      notes: z.string().nullable(),
+      lastVerified: z.string(),
+      pageUrl: z.string(),
+    }),
+  ),
+  latestYear: z.string(),
+  yearsAvailable: z.array(z.string()),
+  calculatorUrl: z.string(),
+  ...CREDIT,
+});
+
+const IndiaMonthSchema = z.object({ month: z.string(), from: z.string(), to: z.string(), amount: z.number(), rate: z.number(), interest: z.number() });
+
+const IndiaInterestOutput = z.object({
+  year: z.string(),
+  act: z.string(),
+  totalInterest: z.number().describe("INR."),
+  netTax: z.number(),
+  advanceTaxPaid: z.number(),
+  liableToAdvanceTax: z.boolean(),
+  notLiableReason: z.string().nullable().describe("senior, below-threshold, or null when advance tax is payable."),
+  presumptive: z.boolean(),
+  deferralInterest: z.object({
+    section: z.string(),
+    interest: z.number(),
+    reliefApplied: z.boolean(),
+    reliefRefused: z.boolean(),
+    instalments: z.array(
+      z.object({
+        number: z.number(),
+        dueDate: z.string(),
+        requiredShare: z.number(),
+        taxDue: z.number(),
+        required: z.number(),
+        paidByDueDate: z.number(),
+        noInterestIfPaidShare: z.number().nullable(),
+        noInterestRuleMet: z.boolean(),
+        shortfall: z.number(),
+        amountForInterest: z.number(),
+        rate: z.number(),
+        interest: z.number(),
+        reliefExcluded: z.number(),
+      }),
+    ),
+  }),
+  shortfallInterest: z.object({
+    section: z.string(),
+    applies: z.boolean(),
+    paidShare: z.number(),
+    shortfall: z.number(),
+    amountForInterest: z.number(),
+    from: z.string().nullable(),
+    to: z.string().nullable(),
+    months: z.number(),
+    interest: z.number(),
+    byMonth: z.array(IndiaMonthSchema),
+  }),
+  lateReturnInterest: z.object({
+    section: z.string(),
+    computed: z.boolean(),
+    dueDate: z.string().nullable(),
+    filedOn: z.string().nullable(),
+    late: z.boolean(),
+    amountForInterest: z.number(),
+    months: z.number(),
+    interest: z.number().nullable().describe("null when not computed for the year."),
+    byMonth: z.array(IndiaMonthSchema),
+    notComputedReason: z.string().nullable(),
+  }),
+  notes: z.array(z.string()),
+  rulesUrl: z.string(),
+  ...CREDIT,
+});
+
+export interface IndiaRulesArgs {
+  year?: string;
+}
+
+export async function indiaAdvanceTax(client: CalcBlocClient, args: IndiaRulesArgs): Promise<ToolResult> {
+  return guarded(async () => {
+    let r: IndiaAdvanceTaxResponse;
+    try {
+      r = await client.indiaAdvanceTax(setArgs(args, ["year"]));
+    } catch (e) {
+      needsApi115(e, "India's advance tax rules");
+    }
+    const warnings: string[] = [];
+    const pageUrl = r.attribution?.url ?? r.page_url;
+    const inr = (n: number) => money(n, "INR");
+    const ruleKeys = ["liability", "instalments", "deferral_interest", "deferral_relief", "shortfall_interest", "late_return_interest", "rounding"] as const;
+    const sources = capSources(
+      uniqueSources(r.years.flatMap((y) => [apiSource(y.source), ...ruleKeys.map((k) => apiSource(y[k].source)), ...(y.late_return_interest.due_dates ? [apiSource(y.late_return_interest.due_dates.source)] : [])])),
+      pageUrl,
+      warnings,
+    );
+    const lines: string[] = [`India advance tax: instalments and interest${args.year ? ` for ${args.year}` : ` (latest year ${r.latest_year})`}`];
+    for (const y of r.years) {
+      const d = y.deferral_interest;
+      const s = y.shortfall_interest;
+      const lr = y.late_return_interest;
+      lines.push(
+        "",
+        `${y.label} (${y.year_start} to ${y.year_end}), ${y.act}: interest under sections ${y.sections.late_return} (late return), ${y.sections.shortfall} (shortfall) and ${y.sections.deferral} (deferment of instalments)`,
+        `Who pays: anyone whose tax for the year (after TDS/TCS) is ${inr(y.liability.threshold)} or more; not a resident individual aged ${y.liability.senior_age} or more with no business or professional income (${y.liability.section}; ${y.liability.corresponding_section}).`,
+        `Instalments (${y.instalments.section}) and interest for deferment (${d.section}; ${d.corresponding_section}):`,
+        ...d.regular.map((i) => `- By ${i.due_date}: ${pct(i.required_share, 0)} of the tax${i.no_interest_if_paid_share !== null ? ` (no interest when ${pct(i.no_interest_if_paid_share, 0)} is paid)` : ""}; interest ${i.rate_text} of the shortfall`),
+        `- Presumptive business or professional income: all by ${d.presumptive.due_date}; interest ${d.presumptive.rate_text} of the shortfall. Tax paid by ${y.instalments.counts_if_paid_by} counts as advance tax.`,
+        `Interest for default (${s.section}; ${s.corresponding_section}): ${pct(s.monthly_rate, 0)} a month from ${s.starts_on} when less than ${pct(s.free_if_paid_share, 0)} of the tax was paid in advance.`,
+        `Interest for a late return (${lr.section}; ${lr.corresponding_section}): ${pct(lr.monthly_rate, 0)} a month${lr.computed_by_calculator ? "" : "; not computed by CalcBloc for this year"}.${lr.due_dates ? ` Return due dates: ${lr.due_dates.other} (most people), ${lr.due_dates.business_no_audit} (business without audit), ${lr.due_dates.audit} (audit), ${lr.due_dates.transfer_pricing} (transfer pricing).` : ""}`,
+        `No deferment interest on the tax on income that could not be estimated earlier (${y.deferral_relief.section}): ${y.deferral_relief.incomes.map((x) => x.label).join("; ")}.`,
+        `Rounding (${y.rounding.section}; ${y.rounding.corresponding_section}): the amount is rounded down to a multiple of ${inr(y.rounding.amount_multiple)}${y.rounding.part_month_is_full_month ? " and part of a month counts as a full month" : ""}.`,
+      );
+      if (!lr.computed_by_calculator && lr.notes) lines.push(`Late return interest note: ${lr.notes}`);
+      lines.push(`Last verified: ${y.last_verified}`, `Page: ${y.page_url}`);
+    }
+    lines.push("", `Interest calculator: ${r.calculator_url}`, ...creditFooter(sources, pageUrl, warnings));
+    return ok(lines.join("\n"), {
+      years: r.years.map((y) => ({
+        year: y.year,
+        act: y.act,
+        label: y.label,
+        yearStart: y.year_start,
+        yearEnd: y.year_end,
+        sections: { lateReturn: y.sections.late_return, shortfall: y.sections.shortfall, deferral: y.sections.deferral },
+        threshold: y.liability.threshold,
+        seniorAge: y.liability.senior_age,
+        instalments: y.deferral_interest.regular.map((i) => ({ dueDate: i.due_date, requiredShare: i.required_share, noInterestIfPaidShare: i.no_interest_if_paid_share, rate: i.rate, rateText: i.rate_text })),
+        presumptiveDueDate: y.deferral_interest.presumptive.due_date,
+        presumptiveRate: y.deferral_interest.presumptive.rate,
+        countsIfPaidBy: y.instalments.counts_if_paid_by,
+        shortfallInterest: { monthlyRate: y.shortfall_interest.monthly_rate, freeIfPaidShare: y.shortfall_interest.free_if_paid_share, startsOn: y.shortfall_interest.starts_on },
+        lateReturnInterest: {
+          monthlyRate: y.late_return_interest.monthly_rate,
+          computed: y.late_return_interest.computed_by_calculator,
+          dueDates: y.late_return_interest.due_dates
+            ? { other: y.late_return_interest.due_dates.other, businessNoAudit: y.late_return_interest.due_dates.business_no_audit, audit: y.late_return_interest.due_dates.audit, transferPricing: y.late_return_interest.due_dates.transfer_pricing }
+            : null,
+          notes: y.late_return_interest.notes ?? null,
+        },
+        reliefIncomes: y.deferral_relief.incomes.map((x) => ({ id: x.id, label: x.label, reference: x.reference })),
+        rounding: { amountMultiple: y.rounding.amount_multiple, partMonthIsFullMonth: y.rounding.part_month_is_full_month },
+        ruleSections: ruleKeys.map((k) => ({ rule: k, section: y[k].section, correspondingSection: y[k].corresponding_section, sourceUrl: y[k].source.url })),
+        notes: y.notes ?? null,
+        lastVerified: y.last_verified,
+        pageUrl: y.page_url,
+      })),
+      latestYear: r.latest_year,
+      yearsAvailable: r.years_available ?? r.years.map((y) => y.year),
+      calculatorUrl: r.calculator_url,
+      ...creditFields(sources, pageUrl, warnings),
+    });
+  });
+}
+
+export interface IndiaInterestArgs {
+  year?: string;
+  net_tax: number;
+  payments?: { date: string; amount: number }[];
+  presumptive?: boolean;
+  senior_no_business?: boolean;
+  balance_paid_on?: string;
+  return_filed_on?: string;
+  due_date_kind?: "other" | "businessNoAudit" | "audit" | "transferPricing";
+  special_income_tax?: number;
+  special_income_arose?: string;
+}
+
+const NOT_LIABLE: Record<string, string> = {
+  senior: "a resident individual aged 60 or more with no business or professional income pays no advance tax",
+  "below-threshold": "the tax for the year is below the advance tax threshold",
+};
+
+export async function indiaAdvanceTaxInterest(client: CalcBlocClient, args: IndiaInterestArgs): Promise<ToolResult> {
+  return guarded(async () => {
+    const params = setArgs(args, ["year", "net_tax", "presumptive", "senior_no_business", "balance_paid_on", "return_filed_on", "due_date_kind", "special_income_tax", "special_income_arose"]);
+    paymentParams(params, args.payments);
+    let r: IndiaAdvanceTaxInterestResponse;
+    try {
+      r = await client.indiaAdvanceTaxInterest(params);
+    } catch (e) {
+      needsApi115(e, "The India advance tax interest calculation");
+    }
+    const warnings: string[] = [];
+    const pageUrl = r.attribution?.url ?? r.page_url;
+    const sources = capSources(uniqueSources(r.sources.map(apiSource)), pageUrl, warnings);
+    const inr = (n: number) => money(n, "INR");
+    const d = r.deferral_interest;
+    const s = r.shortfall_interest;
+    const lr = r.late_return_interest;
+    const lines = [
+      `India interest on advance tax, ${r.year} (${r.act}): ${inr(r.total_interest)}`,
+      r.liable_to_advance_tax
+        ? `Tax for the year ${inr(r.net_tax)}; advance tax paid ${inr(r.advance_tax_paid)}${r.presumptive ? " (presumptive income: one instalment)" : ""}.`
+        : `No advance tax was payable: ${NOT_LIABLE[r.not_liable_reason ?? ""] ?? r.not_liable_reason}.`,
+      "",
+      `Deferment of instalments (section ${d.section}): ${inr(d.interest)}${d.relief_applied ? " (relief applied for income that could not be estimated earlier)" : ""}${d.relief_refused ? " (relief not applied: see the notes)" : ""}`,
+      ...d.instalments.map(
+        (i) =>
+          `- ${i.number}. Due ${i.due_date}: ${pct(i.required_share, 0)} of ${inr(i.tax_due)} = ${inr(i.required)}, paid ${inr(i.paid_by_due_date)}${i.no_interest_rule_met ? " (enough to owe no interest)" : i.shortfall > 0 ? `, short ${inr(i.shortfall)}: ${i.rate_text} of ${inr(i.amount_for_interest)} = ${inr(i.interest)}` : ""}`,
+      ),
+      "",
+      s.applies
+        ? `Default in advance tax (section ${s.section}): ${pct(s.paid_share, 0)} of the tax paid in advance, so ${s.months} month(s) at ${pct(s.by_month[0]?.rate ?? 0.01, 0)} on ${inr(s.amount_for_interest)} from ${s.from} to ${s.to} = ${inr(s.interest)}`
+        : `Default in advance tax (section ${s.section}): none (${pct(s.paid_share, 0)} of the tax paid in advance).`,
+      !lr.computed
+        ? `Late return (section ${lr.section}): not computed. ${lr.not_computed_reason ?? ""}`.trim()
+        : lr.late
+          ? `Late return (section ${lr.section}): filed ${lr.filed_on}, due ${lr.due_date}: ${lr.months} month(s) on ${inr(lr.amount_for_interest)} = ${inr(lr.interest ?? 0)}`
+          : `Late return (section ${lr.section}): none${lr.filed_on ? ` (filed ${lr.filed_on}, due ${lr.due_date})` : " (no filing date given)"}.`,
+      "",
+      ...r.notes.map((n) => `Note: ${n}`),
+      "",
+      `Calculator: ${r.page_url}`,
+      `Rules and due dates: ${r.rules_url}`,
+      ...creditFooter(sources, pageUrl, warnings),
+    ];
+    const month = (m: { month: string; from: string; to: string; amount: number; rate: number; interest: number }) => ({ month: m.month, from: m.from, to: m.to, amount: m.amount, rate: m.rate, interest: m.interest });
+    return ok(lines.join("\n"), {
+      year: r.year,
+      act: r.act,
+      totalInterest: r.total_interest,
+      netTax: r.net_tax,
+      advanceTaxPaid: r.advance_tax_paid,
+      liableToAdvanceTax: r.liable_to_advance_tax,
+      notLiableReason: r.not_liable_reason,
+      presumptive: r.presumptive,
+      deferralInterest: {
+        section: d.section,
+        interest: d.interest,
+        reliefApplied: d.relief_applied,
+        reliefRefused: d.relief_refused,
+        instalments: d.instalments.map((i) => ({
+          number: i.number,
+          dueDate: i.due_date,
+          requiredShare: i.required_share,
+          taxDue: i.tax_due,
+          required: i.required,
+          paidByDueDate: i.paid_by_due_date,
+          noInterestIfPaidShare: i.no_interest_if_paid_share,
+          noInterestRuleMet: i.no_interest_rule_met,
+          shortfall: i.shortfall,
+          amountForInterest: i.amount_for_interest,
+          rate: i.rate,
+          interest: i.interest,
+          reliefExcluded: i.relief_excluded,
+        })),
+      },
+      shortfallInterest: {
+        section: s.section,
+        applies: s.applies,
+        paidShare: s.paid_share,
+        shortfall: s.shortfall,
+        amountForInterest: s.amount_for_interest,
+        from: s.from ?? null,
+        to: s.to ?? null,
+        months: s.months,
+        interest: s.interest,
+        byMonth: s.by_month.map(month),
+      },
+      lateReturnInterest: {
+        section: lr.section,
+        computed: lr.computed,
+        dueDate: lr.due_date,
+        filedOn: lr.filed_on,
+        late: lr.late,
+        amountForInterest: lr.amount_for_interest,
+        months: lr.months,
+        interest: lr.interest,
+        byMonth: lr.by_month.map(month),
+        notComputedReason: lr.not_computed_reason ?? null,
+      },
+      notes: r.notes,
+      rulesUrl: r.rules_url,
+      ...creditFields(sources, pageUrl, warnings),
+    });
+  });
+}
+
+/* ---- New Zealand (Inland Revenue) ---- */
+
+const UomiPeriodSchema = z.object({
+  effectiveFrom: z.string(),
+  effectiveTo: z.string().nullable().describe("null: still in force."),
+  underpayment: z.number().describe("Rate charged on unpaid tax, as a decimal."),
+  overpayment: z.number().describe("Rate paid on overpaid tax, as a decimal."),
+  instrument: z.string().describe("The regulations that set the rates."),
+  instrumentRef: z.string(),
+  madeOn: z.string(),
+  sourceUrl: z.string(),
+  retrievedAt: z.string(),
+});
+
+const UomiRatesOutput = z.object({
+  periods: z.array(UomiPeriodSchema),
+  current: z.object({ effectiveFrom: z.string(), underpayment: z.number(), overpayment: z.number() }),
+  dayCountDivisor: z.number().nullable().describe("Interest = tax × rate × days ÷ this (365)."),
+  thresholdAmount: z.number().nullable().describe("NZD: no interest on this amount or less."),
+  yearsAvailable: z.array(z.number()),
+  rules: z.array(RuleSchema),
+  lastVerified: z.string(),
+  calculatorUrl: z.string(),
+  ...CREDIT,
+});
+
+const NzProvisionalOutput = z.object({
+  taxYear: z.number().describe("The tax year ending 31 March of this year."),
+  period: z.object({ start: z.string(), end: z.string() }),
+  method: z.string(),
+  rit: z.number().describe("NZD: residual income tax for the year."),
+  priorRit: z.number(),
+  provisionalTaxpayer: z.boolean(),
+  provisionalTax: z.number(),
+  interestRule: z.string().describe("under-60000, 60000-or-more or not-provisional."),
+  outcomeText: z.string(),
+  interestFrom: z.string(),
+  interestTo: z.string(),
+  creditInterestAllowed: z.boolean(),
+  debitInterest: z.number(),
+  creditInterest: z.number(),
+  netInterest: z.number(),
+  latePaymentPenalties: z.number(),
+  totalInterestAndPenalties: z.number(),
+  totalPaid: z.number(),
+  balanceAtEnd: z.number(),
+  instalments: z.array(
+    z.object({ number: z.number(), dueDate: z.string(), payableBy: z.string(), amount: z.number(), basis: z.string(), dueForInterest: z.number(), paidOnTime: z.number(), unpaidAfterDueDate: z.number(), onTime: z.boolean() }),
+  ),
+  endOfYearTax: z.object({ dueDate: z.string(), payableBy: z.string(), amount: z.number(), unpaidAfterDueDate: z.number() }),
+  interestPeriods: z.array(z.object({ from: z.string(), to: z.string(), days: z.number(), kind: z.string(), amount: z.number(), rate: z.number(), interest: z.number(), instrumentRef: z.string(), sourceUrl: z.string() })),
+  penalties: z.array(z.object({ on: z.string(), dueDate: z.string(), stage: z.string(), imposedOn: z.string(), base: z.number(), rate: z.number(), penalty: z.number() })),
+  ratesProjectedAfter: z.string().nullable(),
+  holidaysUnchecked: z.array(z.string()),
+  notes: z.array(z.string()),
+  ratesUrl: z.string(),
+  ...CREDIT,
+});
+
+export interface UomiRatesArgs {
+  year?: number;
+  from?: string;
+  to?: string;
+}
+
+export async function irdUomiRates(client: CalcBlocClient, args: UomiRatesArgs): Promise<ToolResult> {
+  return guarded(async () => {
+    let r: IrdUomiRatesResponse;
+    try {
+      r = await client.irdUomiRates(setArgs(args, ["year", "from", "to"]));
+    } catch (e) {
+      needsApi115(e, "The Inland Revenue use of money interest rate table");
+    }
+    const warnings: string[] = [];
+    const pageUrl = r.attribution?.url ?? r.page_url;
+    const periods = r.periods.map((p) => ({
+      effectiveFrom: p.effective_from,
+      effectiveTo: p.effective_to,
+      underpayment: p.underpayment,
+      overpayment: p.overpayment,
+      instrument: p.instrument,
+      instrumentRef: p.instrument_ref,
+      madeOn: p.made_on,
+      sourceUrl: p.source_url,
+      retrievedAt: p.retrieved_at,
+    }));
+    if (!periods.length) warnings.push(`No rates stored for that period${r.years_available?.length ? `; years with pages: ${r.years_available.join(", ")}` : ""}.`);
+    const divisor = r.rules?.formula?.divisor ?? null;
+    const threshold = r.rules?.threshold?.amount ?? null;
+    const sources = capSources(
+      uniqueSources([apiSource(r.source), ...Object.values(r.rules ?? {}).filter((x): x is ApiSourceRef => !!x).map(apiSource), ...periods.map((p) => ({ url: p.sourceUrl, title: `${p.instrument} (${p.instrumentRef})`, retrievedAt: p.retrievedAt }))]),
+      pageUrl,
+      warnings,
+    );
+    const lines = [
+      `Inland Revenue (New Zealand) use of money interest rates${args.year !== undefined ? ` in force in ${args.year}` : ""}`,
+      `Current: underpayment ${pct(r.current.underpayment)} (charged on unpaid tax), overpayment ${pct(r.current.overpayment)} (paid on overpaid tax), from ${r.current.effective_from}. Interest is daily and simple: tax × rate × days ÷ ${divisor ?? 365}${threshold !== null ? `; none on NZD ${threshold} or less` : ""}. Nothing is projected.`,
+      "",
+      "Period | Underpayment | Overpayment | Regulations",
+      ...[...periods].reverse().map((p) => `${spanText(p.effectiveFrom, p.effectiveTo)} | ${pct(p.underpayment)} | ${pct(p.overpayment)} | ${p.instrument} (${p.instrumentRef}, made ${p.madeOn})`),
+      "",
+      `Last verified: ${r.last_verified}`,
+      `Page: ${r.page_url}`,
+      ...(r.calculator_url ? [`Provisional tax interest calculator: ${r.calculator_url}`] : []),
+      ...creditFooter(sources, pageUrl, warnings),
+    ];
+    return ok(lines.join("\n"), {
+      periods,
+      current: { effectiveFrom: r.current.effective_from, underpayment: r.current.underpayment, overpayment: r.current.overpayment },
+      dayCountDivisor: divisor,
+      thresholdAmount: threshold,
+      yearsAvailable: r.years_available ?? [],
+      rules: ruleList(r.rules),
+      lastVerified: r.last_verified,
+      calculatorUrl: r.calculator_url ?? pageUrl,
+      ...creditFields(sources, pageUrl, warnings),
+    });
+  });
+}
+
+export interface NzProvisionalArgs {
+  year?: number;
+  rit: number;
+  prior_rit: number;
+  agent_extension?: boolean;
+  prior_return_filed?: "by-p1" | "by-p2" | "by-p3" | "after-p3";
+  rit_two_years_ago?: number;
+  interest_to?: string;
+  payments?: { date: string; amount: number }[];
+}
+
+export async function nzProvisionalTaxInterest(client: CalcBlocClient, args: NzProvisionalArgs): Promise<ToolResult> {
+  return guarded(async () => {
+    const params = setArgs(args, ["year", "rit", "prior_rit", "agent_extension", "prior_return_filed", "rit_two_years_ago", "interest_to"]);
+    paymentParams(params, args.payments);
+    let r: NzProvisionalInterestResponse;
+    try {
+      r = await client.nzProvisionalTaxInterest(params);
+    } catch (e) {
+      needsApi115(e, "The New Zealand provisional tax interest calculation");
+    }
+    const warnings: string[] = [];
+    const pageUrl = r.attribution?.url ?? r.page_url;
+    const sources = capSources(uniqueSources([...r.sources.map(apiSource), ...r.interest_periods.map((p) => ({ url: p.source_url, title: p.instrument_ref }))]), pageUrl, warnings);
+    if (r.holidays_unchecked.length) warnings.push(`Public holidays were not checked for the due dates ${r.holidays_unchecked.join(", ")}.`);
+    if (r.rates_projected_after) warnings.push(`Days after ${r.rates_projected_after} (when the rates were last checked) use the rate then in force.`);
+    const nzd = (n: number) => money(n, "NZD");
+    const lines = [
+      `New Zealand provisional tax interest and penalties, tax year ${r.tax_year} (${r.period.start} to ${r.period.end}; ${r.method}): ${nzd(r.total_interest_and_penalties)}`,
+      r.outcome_text,
+      `RIT ${nzd(r.rit)}; last year's RIT ${nzd(r.prior_rit)}; provisional tax ${nzd(r.provisional_tax)}. Debit interest ${nzd(r.debit_interest)}, credit interest ${nzd(r.credit_interest)} (net ${nzd(r.net_interest)}), late payment penalties ${nzd(r.late_payment_penalties)}.`,
+      "",
+      r.instalments.length ? "Instalments:" : "Instalments: none.",
+      ...r.instalments.map(
+        (i) =>
+          `- ${i.number}. Due ${i.due_date}${i.payable_by !== i.due_date ? ` (payable by ${i.payable_by})` : ""}: ${nzd(i.amount)} (${i.basis}); paid on time ${nzd(i.paid_on_time)}${i.unpaid_after_due_date > 0 ? `, unpaid after the due date ${nzd(i.unpaid_after_due_date)}` : ""}`,
+      ),
+      `End-of-year tax: due ${r.end_of_year_tax.due_date}${r.end_of_year_tax.payable_by !== r.end_of_year_tax.due_date ? ` (payable by ${r.end_of_year_tax.payable_by})` : ""}: ${nzd(r.end_of_year_tax.amount)}${r.end_of_year_tax.unpaid_after_due_date > 0 ? `, unpaid after the due date ${nzd(r.end_of_year_tax.unpaid_after_due_date)}` : ""}`,
+      "",
+      r.interest_periods.length ? `Use of money interest (${r.interest_from} to ${r.interest_to}):` : "Use of money interest: none.",
+      ...r.interest_periods.map((p) => `- ${p.from} to ${p.to}: ${p.kind} ${nzd(p.amount)} × ${p.days} days ÷ 365 × ${pct(p.rate)} = ${nzd(p.interest)} (${p.instrument_ref})`),
+    ];
+    if (r.penalties.length) lines.push("", "Late payment penalties:", ...r.penalties.map((p) => `- ${p.stage} penalty on ${p.on} (due ${p.due_date}), imposed ${p.imposed_on}: ${pct(p.rate)} of ${nzd(p.base)} = ${nzd(p.penalty)}`));
+    lines.push("", ...r.notes.map((n) => `Note: ${n}`), "", `Calculator: ${r.page_url}`, `Inland Revenue interest rates: ${r.rates_url}`, ...creditFooter(sources, pageUrl, warnings));
+    return ok(lines.join("\n"), {
+      taxYear: r.tax_year,
+      period: { start: r.period.start, end: r.period.end },
+      method: r.method,
+      rit: r.rit,
+      priorRit: r.prior_rit,
+      provisionalTaxpayer: r.provisional_taxpayer,
+      provisionalTax: r.provisional_tax,
+      interestRule: r.interest_rule,
+      outcomeText: r.outcome_text,
+      interestFrom: r.interest_from,
+      interestTo: r.interest_to,
+      creditInterestAllowed: r.credit_interest_allowed,
+      debitInterest: r.debit_interest,
+      creditInterest: r.credit_interest,
+      netInterest: r.net_interest,
+      latePaymentPenalties: r.late_payment_penalties,
+      totalInterestAndPenalties: r.total_interest_and_penalties,
+      totalPaid: r.total_paid,
+      balanceAtEnd: r.balance_at_end,
+      instalments: r.instalments.map((i) => ({
+        number: i.number,
+        dueDate: i.due_date,
+        payableBy: i.payable_by,
+        amount: i.amount,
+        basis: i.basis,
+        dueForInterest: i.due_for_interest,
+        paidOnTime: i.paid_on_time,
+        unpaidAfterDueDate: i.unpaid_after_due_date,
+        onTime: i.on_time,
+      })),
+      endOfYearTax: { dueDate: r.end_of_year_tax.due_date, payableBy: r.end_of_year_tax.payable_by, amount: r.end_of_year_tax.amount, unpaidAfterDueDate: r.end_of_year_tax.unpaid_after_due_date },
+      interestPeriods: r.interest_periods.map((p) => ({ from: p.from, to: p.to, days: p.days, kind: p.kind, amount: p.amount, rate: p.rate, interest: p.interest, instrumentRef: p.instrument_ref, sourceUrl: p.source_url })),
+      penalties: r.penalties.map((p) => ({ on: p.on, dueDate: p.due_date, stage: p.stage, imposedOn: p.imposed_on, base: p.base, rate: p.rate, penalty: p.penalty })),
+      ratesProjectedAfter: r.rates_projected_after,
+      holidaysUnchecked: r.holidays_unchecked,
+      notes: r.notes,
+      ratesUrl: r.rates_url,
+      ...creditFields(sources, pageUrl, warnings),
+    });
+  });
+}
+
+/* ---- South Africa (SARS) ---- */
+
+const SarsRowSchema = z.object({ effectiveFrom: z.string(), effectiveTo: z.string().nullable().describe("null: until SARS publishes a change."), rate: z.number(), sourceTitle: z.string(), sourceUrl: z.string(), retrievedAt: z.string() });
+
+const SarsRatesOutput = z.object({
+  tables: z.array(
+    z.object({
+      id: z.string().describe("table1 (prescribed rate), table2 (credit amounts) or table3 (official rate)."),
+      title: z.string(),
+      appliesTo: z.string(),
+      legalBasis: z.string(),
+      currentRate: z.number(),
+      rule: z.object({ title: z.string(), url: z.string(), quote: z.string().nullable() }),
+      rows: z.array(SarsRowSchema),
+    }),
+  ),
+  yearOfAssessment: z.object({ year: z.number(), start: z.string(), end: z.string() }).nullable(),
+  yearsAvailable: z.array(z.number()),
+  notes: z.string().nullable(),
+  lastVerified: z.string(),
+  calculatorUrl: z.string(),
+  ...CREDIT,
+});
+
+const SarsSegmentSchema = z.object({ from: z.string(), to: z.string(), days: z.number(), rate: z.number(), interest: z.number() });
+
+const SarsPenaltyOutput = z.object({
+  yearOfAssessment: z.number().describe("The year of assessment ending in February of this year."),
+  period: z.object({ start: z.string(), end: z.string() }),
+  total: z.number().describe("ZAR: penalties plus interest."),
+  penalties: z.number(),
+  interest: z.number(),
+  taxableIncome: z.number(),
+  normalTax: z.number(),
+  periods: z.array(
+    z.object({
+      period: z.string().describe("first, second or top_up."),
+      periodEnds: z.string(),
+      payBy: z.string(),
+      due: z.number(),
+      paidOnTime: z.number(),
+      unpaid: z.number(),
+      latePaymentPenalty: z.number(),
+      interest: z.number(),
+      latePayments: z.array(z.object({ date: z.string(), amount: z.number(), days: z.number(), interest: z.number(), periods: z.array(SarsSegmentSchema) })),
+    }),
+  ),
+  underestimationPenalty: z.object({
+    applies: z.boolean(),
+    test: z.string().describe("over-1-million (80% test) or 1-million-or-less (90% and basic amount test)."),
+    estimate: z.number(),
+    shareOfIncome: z.number(),
+    taxOnShare: z.number(),
+    taxOnBasicAmount: z.number(),
+    taxBase: z.number(),
+    paidByYearEnd: z.number(),
+    gross: z.number(),
+    reduction: z.number(),
+    penalty: z.number(),
+  }),
+  underpaymentInterest: z.object({
+    applies: z.boolean(),
+    normalTax: z.number(),
+    creditAmount: z.number(),
+    shortfall: z.number(),
+    from: z.string().nullable(),
+    to: z.string().nullable(),
+    days: z.number(),
+    interest: z.number(),
+    periods: z.array(SarsSegmentSchema),
+  }),
+  keyDates: z.object({ firstPeriodEnds: z.string(), firstPayBy: z.string(), secondPeriodEnds: z.string(), secondPayBy: z.string(), secondEstimateDeadline: z.string(), effectiveDate: z.string() }),
+  notes: z.array(z.string()),
+  ratesUrl: z.string(),
+  ...CREDIT,
+});
+
+export interface SarsRatesArgs {
+  table?: "table1" | "table2" | "table3";
+  year?: number;
+  from?: string;
+  to?: string;
+}
+
+export async function sarsInterestRates(client: CalcBlocClient, args: SarsRatesArgs): Promise<ToolResult> {
+  return guarded(async () => {
+    let r: SarsInterestRatesResponse;
+    try {
+      r = await client.sarsInterestRates(setArgs(args, ["table", "year", "from", "to"]));
+    } catch (e) {
+      needsApi115(e, "The SARS interest rate tables");
+    }
+    const warnings: string[] = [];
+    const pageUrl = r.attribution?.url ?? r.page_url;
+    if (r.tables.every((t) => !t.rows.length)) warnings.push(`No rates stored for that period${r.years_available?.length ? `; years of assessment with pages: ${r.years_available.join(", ")}` : ""}.`);
+    const sources = capSources(uniqueSources([apiSource(r.source), ...r.tables.flatMap((t) => [apiSource(t.source), apiSource(t.rule), ...t.rows.map((x) => ({ url: x.source_url, title: x.source_title, retrievedAt: x.retrieved_at }))])]), pageUrl, warnings);
+    const y = r.year_of_assessment;
+    const lines = [`SARS interest rates (Tables of Interest Rates)${y ? ` for the ${y.year} year of assessment (${y.start} to ${y.end})` : ""}`, "Rates are as SARS publishes them; nothing is projected."];
+    for (const t of r.tables) {
+      lines.push("", `${t.title}: current rate ${pct(t.current_rate)}`, `Applies to: ${t.applies_to}`, ...[...t.rows].reverse().map((x) => `- ${spanText(x.effective_from, x.effective_to)}: ${pct(x.rate)}`));
+    }
+    if (r.notes) lines.push("", r.notes);
+    lines.push("", `Last verified: ${r.last_verified}`, `Page: ${r.page_url}`, ...(r.calculator_url ? [`Provisional tax penalty calculator: ${r.calculator_url}`] : []), ...creditFooter(sources, pageUrl, warnings));
+    return ok(lines.join("\n"), {
+      tables: r.tables.map((t) => ({
+        id: t.id,
+        title: t.title,
+        appliesTo: t.applies_to,
+        legalBasis: t.legal_basis,
+        currentRate: t.current_rate,
+        rule: { title: t.rule.title, url: t.rule.url, quote: t.rule.quote ?? null },
+        rows: t.rows.map((x) => ({ effectiveFrom: x.effective_from, effectiveTo: x.effective_to, rate: x.rate, sourceTitle: x.source_title, sourceUrl: x.source_url, retrievedAt: x.retrieved_at })),
+      })),
+      yearOfAssessment: y ? { year: y.year, start: y.start, end: y.end } : null,
+      yearsAvailable: r.years_available ?? [],
+      notes: r.notes ?? null,
+      lastVerified: r.last_verified,
+      calculatorUrl: r.calculator_url ?? pageUrl,
+      ...creditFields(sources, pageUrl, warnings),
+    });
+  });
+}
+
+export interface SarsPenaltyArgs {
+  year?: number;
+  age_group?: "under65" | "65to74" | "75plus";
+  taxable_income: number;
+  basic_amount?: number;
+  first_estimate: number;
+  second_estimate: number;
+  second_estimate_on_time?: boolean;
+  paye_first_period?: number;
+  paye_year?: number;
+  medical_credit?: number;
+  first_due?: number;
+  second_due?: number;
+  assessment_date: string;
+  payments?: { period: "first" | "second" | "top_up"; date: string; amount: number }[];
+}
+
+const SARS_PERIOD: Record<string, string> = { first: "First period", second: "Second period", top_up: "Top-up (voluntary third payment)" };
+
+export async function sarsProvisionalTaxPenalty(client: CalcBlocClient, args: SarsPenaltyArgs): Promise<ToolResult> {
+  return guarded(async () => {
+    const params = setArgs(args, [
+      "year",
+      "age_group",
+      "taxable_income",
+      "basic_amount",
+      "first_estimate",
+      "second_estimate",
+      "second_estimate_on_time",
+      "paye_first_period",
+      "paye_year",
+      "medical_credit",
+      "first_due",
+      "second_due",
+      "assessment_date",
+    ]);
+    paymentParams(params, args.payments);
+    let r: SarsProvisionalPenaltyResponse;
+    try {
+      r = await client.sarsProvisionalTaxPenalty(params);
+    } catch (e) {
+      needsApi115(e, "The SARS provisional tax penalty calculation");
+    }
+    const warnings: string[] = [];
+    const pageUrl = r.attribution?.url ?? r.page_url;
+    const sources = capSources(uniqueSources(r.sources.map(apiSource)), pageUrl, warnings);
+    const zar = (n: number) => money(n, "ZAR");
+    const u = r.underestimation_penalty;
+    const q = r.underpayment_interest;
+    const lines = [
+      `South Africa provisional tax penalties and interest, ${r.year_of_assessment} year of assessment (${r.period.start} to ${r.period.end}): ${zar(r.total)}`,
+      `Penalties ${zar(r.penalties)}, interest ${zar(r.interest)}. Taxable income ${zar(r.taxable_income)}; normal tax ${zar(r.normal_tax)}.`,
+      "",
+      "Payments by period:",
+    ];
+    for (const p of r.periods) {
+      lines.push(
+        `- ${SARS_PERIOD[p.period] ?? p.period} (period ends ${p.period_ends}, pay by ${p.pay_by}): due ${zar(p.due)}, paid on time ${zar(p.paid_on_time)}${p.unpaid > 0 ? `, unpaid ${zar(p.unpaid)}` : ""}; late payment penalty ${zar(p.late_payment_penalty)}, interest ${zar(p.interest)}`,
+      );
+      for (const l of p.late_payments) lines.push(`   - Paid ${l.date}: ${zar(l.amount)}, ${l.days} days late, interest ${zar(l.interest)}${l.periods.length ? ` (${l.periods.map((x) => `${x.from} to ${x.to} at ${pct(x.rate)}`).join("; ")})` : ""}`);
+    }
+    lines.push(
+      "",
+      u.applies
+        ? `Underestimation penalty (Fourth Schedule paragraph 20, ${u.test === "over-1-million" ? "80% test" : "90% and basic amount test"}): 20% of ${zar(u.tax_base)} less what was paid by the year end (${zar(u.paid_by_year_end)}) = ${zar(u.gross)}, reduced by ${zar(u.reduction)} = ${zar(u.penalty)}`
+        : "Underestimation penalty (paragraph 20): none.",
+      q.applies ? `Interest on underpayment (s89quat(2)): ${zar(q.shortfall)} from ${q.from} to ${q.to} (${q.days} days) = ${zar(q.interest)}` : "Interest on underpayment (s89quat(2)): none.",
+      `Key dates: first period pay by ${r.key_dates.first_pay_by}; second period pay by ${r.key_dates.second_pay_by}; second estimate by ${r.key_dates.second_estimate_deadline}; effective date ${r.key_dates.effective_date}.`,
+      "",
+      ...r.notes.map((n) => `Note: ${n}`),
+      "",
+      `Calculator: ${r.page_url}`,
+      `SARS interest rates: ${r.rates_url}`,
+      ...creditFooter(sources, pageUrl, warnings),
+    );
+    const seg = (x: { from: string; to: string; days: number; rate: number; interest: number }) => ({ from: x.from, to: x.to, days: x.days, rate: x.rate, interest: x.interest });
+    return ok(lines.join("\n"), {
+      yearOfAssessment: r.year_of_assessment,
+      period: { start: r.period.start, end: r.period.end },
+      total: r.total,
+      penalties: r.penalties,
+      interest: r.interest,
+      taxableIncome: r.taxable_income,
+      normalTax: r.normal_tax,
+      periods: r.periods.map((p) => ({
+        period: p.period,
+        periodEnds: p.period_ends,
+        payBy: p.pay_by,
+        due: p.due,
+        paidOnTime: p.paid_on_time,
+        unpaid: p.unpaid,
+        latePaymentPenalty: p.late_payment_penalty,
+        interest: p.interest,
+        latePayments: p.late_payments.map((l) => ({ date: l.date, amount: l.amount, days: l.days, interest: l.interest, periods: l.periods.map(seg) })),
+      })),
+      underestimationPenalty: {
+        applies: u.applies,
+        test: u.test,
+        estimate: u.estimate,
+        shareOfIncome: u.share_of_income,
+        taxOnShare: u.tax_on_share,
+        taxOnBasicAmount: u.tax_on_basic_amount,
+        taxBase: u.tax_base,
+        paidByYearEnd: u.paid_by_year_end,
+        gross: u.gross,
+        reduction: u.reduction,
+        penalty: u.penalty,
+      },
+      underpaymentInterest: { applies: q.applies, normalTax: q.normal_tax, creditAmount: q.credit_amount, shortfall: q.shortfall, from: q.from ?? null, to: q.to ?? null, days: q.days, interest: q.interest, periods: q.periods.map(seg) },
+      keyDates: {
+        firstPeriodEnds: r.key_dates.first_period_ends,
+        firstPayBy: r.key_dates.first_pay_by,
+        secondPeriodEnds: r.key_dates.second_period_ends,
+        secondPayBy: r.key_dates.second_pay_by,
+        secondEstimateDeadline: r.key_dates.second_estimate_deadline,
+        effectiveDate: r.key_dates.effective_date,
+      },
+      notes: r.notes,
+      ratesUrl: r.rates_url,
+      ...creditFields(sources, pageUrl, warnings),
+    });
+  });
+}
+
+/* ---- Canada (CRA) ---- */
+
+const CraQuarterSchema = z.object({
+  quarter: z.string(),
+  effectiveFrom: z.string(),
+  effectiveTo: z.string(),
+  overdueTaxes: z.number().describe("Rate on overdue taxes, CPP contributions and EI premiums; also the instalment interest rate (compounded daily)."),
+  overpaymentNonCorporate: z.number(),
+  overpaymentCorporate: z.number(),
+  taxableBenefit: z.number().describe("Rate for taxable benefits on employee and shareholder loans."),
+  pertinentLoans: z.number().describe("Rate for corporate pertinent loans or indebtedness (PLOI)."),
+  sourceUrl: z.string(),
+  retrievedAt: z.string(),
+});
+
+const CraRatesOutput = z.object({
+  quarters: z.array(CraQuarterSchema),
+  latestQuarter: z.string().describe("The latest quarter the CRA has published; later quarters are not projected."),
+  yearsAvailable: z.array(z.number()),
+  rules: z.array(RuleSchema),
+  notes: z.string().nullable(),
+  lastVerified: z.string(),
+  calculatorUrl: z.string(),
+  ...CREDIT,
+});
+
+const CraRowSchema = z.object({ from: z.string(), to: z.string(), due: z.number(), paid: z.number(), balance: z.number(), days: z.number(), rate: z.number(), interest: z.number(), quarter: z.string().nullable() });
+
+const CraInstalmentOutput = z.object({
+  taxYear: z.number(),
+  method: z.string(),
+  complete: z.boolean().describe("false when the CRA has not published the rate for every day to the balance-due day (interest is then computed to computedThrough)."),
+  computedThrough: z.string(),
+  balanceDueDay: z.string(),
+  total: z.number().describe("CAD: instalment interest, instalment penalty and interest on the balance owing."),
+  instalmentInterest: z.number(),
+  instalmentPenalty: z.number(),
+  balanceOwingInterest: z.number(),
+  outcome: z.string().describe("not-required, no-reminder, paid-on-time, under-minimum or interest."),
+  outcomeText: z.string(),
+  instalmentsRequired: z.boolean(),
+  requirementText: z.string(),
+  threshold: z.number(),
+  option: z.string().describe("current-year, prior-year or no-calculation: the option with the least interest."),
+  optionLabel: z.string(),
+  interestA: z.number(),
+  creditB: z.number(),
+  netInterest: z.number(),
+  penaltyThreshold: z.number(),
+  instalments: z.array(z.object({ number: z.number(), dueDate: z.string(), payableBy: z.string(), required: z.number() })),
+  options: z.array(z.object({ option: z.string(), amounts: z.array(z.number()), total: z.number(), interestIfNoPayments: z.number() })),
+  runningBalance: z.array(CraRowSchema),
+  balanceOwing: z.object({ amount: z.number(), paidOn: z.string(), interest: z.number(), periods: z.array(CraRowSchema) }).nullable(),
+  ignoredPayments: z.array(z.object({ date: z.string(), amount: z.number() })),
+  notes: z.array(z.string()),
+  ratesUrl: z.string(),
+  ...CREDIT,
+});
+
+export interface CraRatesArgs {
+  year?: number;
+  from?: string;
+  to?: string;
+}
+
+export async function craInterestRates(client: CalcBlocClient, args: CraRatesArgs): Promise<ToolResult> {
+  return guarded(async () => {
+    let r: CraInterestRatesResponse;
+    try {
+      r = await client.craInterestRates(setArgs(args, ["year", "from", "to"]));
+    } catch (e) {
+      needsApi115(e, "The CRA prescribed interest rate table");
+    }
+    const warnings: string[] = [];
+    const pageUrl = r.attribution?.url ?? r.page_url;
+    const quarters = r.quarters.map((q) => ({
+      quarter: q.quarter,
+      effectiveFrom: q.effective_from,
+      effectiveTo: q.effective_to,
+      overdueTaxes: q.overdue_taxes,
+      overpaymentNonCorporate: q.overpayment_non_corporate,
+      overpaymentCorporate: q.overpayment_corporate,
+      taxableBenefit: q.taxable_benefit,
+      pertinentLoans: q.pertinent_loans,
+      sourceUrl: q.source_url,
+      retrievedAt: q.retrieved_at,
+    }));
+    if (!quarters.length) warnings.push(`No quarters stored for that period (latest published quarter: ${r.latest_quarter})${r.years_available?.length ? `; years: ${r.years_available.join(", ")}` : ""}.`);
+    const sources = capSources(
+      uniqueSources([apiSource(r.source), ...Object.values(r.rules ?? {}).map(apiSource), ...quarters.map((q) => ({ url: q.sourceUrl, title: `CRA prescribed interest rates, ${q.quarter}`, retrievedAt: q.retrievedAt }))]),
+      pageUrl,
+      warnings,
+    );
+    const lines = [
+      `CRA prescribed interest rates${args.year !== undefined ? ` for ${args.year}` : ""} (Canada)`,
+      `Latest published quarter: ${r.latest_quarter}. The overdue taxes rate is also the instalment interest rate and is compounded daily. Nothing is projected.`,
+      "",
+      "Quarter | Overdue taxes | Overpayment (non-corporate) | Overpayment (corporate) | Taxable benefit | Pertinent loans (PLOI)",
+      ...[...quarters].reverse().map((q) => `${q.quarter} (${q.effectiveFrom} to ${q.effectiveTo}) | ${pct(q.overdueTaxes)} | ${pct(q.overpaymentNonCorporate)} | ${pct(q.overpaymentCorporate)} | ${pct(q.taxableBenefit)} | ${pct(q.pertinentLoans)}`),
+    ];
+    if (r.notes) lines.push("", r.notes);
+    lines.push("", `Last verified: ${r.last_verified}`, `Page: ${r.page_url}`, ...(r.calculator_url ? [`Instalment interest calculator: ${r.calculator_url}`] : []), ...creditFooter(sources, pageUrl, warnings));
+    return ok(lines.join("\n"), {
+      quarters,
+      latestQuarter: r.latest_quarter,
+      yearsAvailable: r.years_available ?? [],
+      rules: ruleList(r.rules),
+      notes: r.notes ?? null,
+      lastVerified: r.last_verified,
+      calculatorUrl: r.calculator_url ?? pageUrl,
+      ...creditFields(sources, pageUrl, warnings),
+    });
+  });
+}
+
+export interface CraInstalmentArgs {
+  year?: number;
+  quebec?: boolean;
+  net_tax_owing: number;
+  cpp_ei?: number;
+  prior_net_tax_owing: number;
+  prior_cpp_ei?: number;
+  second_prior_net_tax_owing: number;
+  second_prior_cpp_ei?: number;
+  received_reminder?: boolean;
+  payments?: { date: string; amount: number }[];
+  balance_owing?: number;
+  balance_paid_on?: string;
+}
+
+export async function craInstalmentInterest(client: CalcBlocClient, args: CraInstalmentArgs): Promise<ToolResult> {
+  return guarded(async () => {
+    if ((args.balance_owing ?? 0) > 0 && !args.balance_paid_on) throw new ToolInputError("balance_owing needs balance_paid_on.");
+    const params = setArgs(args, [
+      "year",
+      "quebec",
+      "net_tax_owing",
+      "cpp_ei",
+      "prior_net_tax_owing",
+      "prior_cpp_ei",
+      "second_prior_net_tax_owing",
+      "second_prior_cpp_ei",
+      "received_reminder",
+      "balance_owing",
+      "balance_paid_on",
+    ]);
+    paymentParams(params, args.payments);
+    let r: CanadaInstalmentInterestResponse;
+    try {
+      r = await client.canadaInstalmentInterest(params);
+    } catch (e) {
+      needsApi115(e, "The Canada instalment interest calculation");
+    }
+    const warnings: string[] = [];
+    const pageUrl = r.attribution?.url ?? r.page_url;
+    const sources = capSources(uniqueSources(r.sources.map(apiSource)), pageUrl, warnings);
+    if (!r.complete) warnings.push(`Interest is computed to ${r.computed_through}, the last day with a published CRA rate; the rest of the period to ${r.balance_due_day} is added when the CRA publishes the next quarter.`);
+    if (r.ignored_payments.length) warnings.push(`Payments not counted (after the balance-due day or the last published rate): ${r.ignored_payments.map((p) => `${p.date} (${money(p.amount, "CAD")})`).join(", ")}.`);
+    const cad = (n: number) => money(n, "CAD");
+    const row = (x: { from: string; to: string; due: number; paid: number; balance: number; days: number; rate: number; interest: number; quarter: string | null }) =>
+      `- ${x.from} to ${x.to}${x.due ? `, due ${cad(x.due)}` : ""}${x.paid ? `, paid ${cad(x.paid)}` : ""}: balance ${cad(x.balance)} × ${x.days} days at ${pct(x.rate)} = ${cad(x.interest)}`;
+    const lines = [
+      `Canada instalment interest, tax year ${r.tax_year}: ${cad(r.total)}`,
+      r.outcome_text,
+      r.requirement_text,
+      `Instalment interest ${cad(r.instalment_interest)}, instalment penalty ${cad(r.instalment_penalty)}, interest on the balance owing ${cad(r.balance_owing_interest)}.`,
+      `Option used: ${r.option_label} (the one with the least interest). A (interest on the required instalments) ${cad(r.interest_a)} − B (credit for payments) ${cad(r.credit_b)} = ${cad(r.net_interest)}; balance-due day ${r.balance_due_day}.`,
+      "",
+      "Required instalments:",
+      ...r.instalments.map((i) => `- ${i.number}. Due ${i.due_date}${i.payable_by !== i.due_date ? ` (payable by ${i.payable_by})` : ""}: ${cad(i.required)}`),
+      "",
+      `Running balance (${r.method}):`,
+      ...r.running_balance.map(row),
+    ];
+    if (r.balance_owing) lines.push("", `Balance owing ${cad(r.balance_owing.amount)} paid ${r.balance_owing.paid_on}: interest ${cad(r.balance_owing.interest)}`, ...r.balance_owing.periods.map(row));
+    lines.push("", ...r.notes.map((n) => `Note: ${n}`), "", `Calculator: ${r.page_url}`, `CRA interest rates: ${r.rates_url}`, ...creditFooter(sources, pageUrl, warnings));
+    const rowOut = (x: { from: string; to: string; due: number; paid: number; balance: number; days: number; rate: number; interest: number; quarter: string | null }) => ({
+      from: x.from,
+      to: x.to,
+      due: x.due,
+      paid: x.paid,
+      balance: x.balance,
+      days: x.days,
+      rate: x.rate,
+      interest: x.interest,
+      quarter: x.quarter,
+    });
+    return ok(lines.join("\n"), {
+      taxYear: r.tax_year,
+      method: r.method,
+      complete: r.complete,
+      computedThrough: r.computed_through,
+      balanceDueDay: r.balance_due_day,
+      total: r.total,
+      instalmentInterest: r.instalment_interest,
+      instalmentPenalty: r.instalment_penalty,
+      balanceOwingInterest: r.balance_owing_interest,
+      outcome: r.outcome,
+      outcomeText: r.outcome_text,
+      instalmentsRequired: r.instalments_required,
+      requirementText: r.requirement_text,
+      threshold: r.threshold,
+      option: r.option,
+      optionLabel: r.option_label,
+      interestA: r.interest_a,
+      creditB: r.credit_b,
+      netInterest: r.net_interest,
+      penaltyThreshold: r.penalty_threshold,
+      instalments: r.instalments.map((i) => ({ number: i.number, dueDate: i.due_date, payableBy: i.payable_by, required: i.required })),
+      options: r.options.map((o) => ({ option: o.option, amounts: o.amounts, total: o.total, interestIfNoPayments: o.interest_if_no_payments })),
+      runningBalance: r.running_balance.map(rowOut),
+      balanceOwing: r.balance_owing ? { amount: r.balance_owing.amount, paidOn: r.balance_owing.paid_on, interest: r.balance_owing.interest, periods: r.balance_owing.periods.map(rowOut) } : null,
+      ignoredPayments: r.ignored_payments.map((p) => ({ date: p.date, amount: p.amount })),
+      notes: r.notes,
+      ratesUrl: r.rates_url,
+      ...creditFields(sources, pageUrl, warnings),
+    });
+  });
+}
+
+/* ---- Australia (ATO) ---- */
+
+const ATO_CHARGE_LABEL: Record<string, string> = { gic: "general interest charge (GIC)", sic: "shortfall interest charge (SIC)" };
+
+const AtoQuarterSchema = z.object({
+  charge: z.string().describe("gic or sic."),
+  quarter: z.string(),
+  label: z.string(),
+  incomeYear: z.string(),
+  effectiveFrom: z.string(),
+  effectiveTo: z.string(),
+  annualRate: z.number(),
+  dailyRate: z.number().describe("The daily rate as the ATO publishes it (not recomputed), as a decimal."),
+  annualRatePublished: z.string(),
+  dailyRatePublished: z.string(),
+  sourceUrl: z.string(),
+  retrievedAt: z.string(),
+});
+
+const AtoRatesOutput = z.object({
+  quarters: z.array(AtoQuarterSchema),
+  latestQuarter: z.string().describe("The latest quarter the ATO has published; later quarters are not projected."),
+  incomeYearsAvailable: z.array(z.string()),
+  rules: z.array(RuleSchema),
+  pageLastUpdated: z.string().nullable(),
+  lastVerified: z.string(),
+  calculatorUrl: z.string(),
+  ...CREDIT,
+});
+
+const AtoChargeOutput = z.object({
+  charge: z.string().describe("gic or sic."),
+  amount: z.number().describe("AUD."),
+  dueDate: z.string(),
+  endDate: z.string(),
+  lastDayCharged: z.string().nullable(),
+  days: z.number(),
+  interest: z.number().describe("AUD: the charge."),
+  paymentsTotal: z.number(),
+  overpaid: z.number(),
+  balance: z.number(),
+  periods: z.array(
+    z.object({
+      quarter: z.string(),
+      label: z.string(),
+      from: z.string(),
+      to: z.string(),
+      days: z.number(),
+      annualRate: z.number(),
+      dailyRate: z.number(),
+      openingBalance: z.number(),
+      payments: z.number(),
+      charge: z.number(),
+      closingBalance: z.number(),
+    }),
+  ),
+  method: z.string(),
+  notes: z.array(z.string()),
+  ratesUrl: z.string(),
+  ...CREDIT,
+});
+
+export interface AtoRatesArgs {
+  charge?: "gic" | "sic";
+  income_year?: string;
+  from?: string;
+  to?: string;
+}
+
+export async function atoInterestRates(client: CalcBlocClient, args: AtoRatesArgs): Promise<ToolResult> {
+  return guarded(async () => {
+    let r: AtoInterestRatesResponse;
+    try {
+      r = await client.atoInterestRates(setArgs(args, ["charge", "income_year", "from", "to"]));
+    } catch (e) {
+      needsApi115(e, "The ATO interest charge rate table");
+    }
+    const warnings: string[] = [];
+    const pageUrl = r.attribution?.url ?? r.page_url;
+    const quarters = r.quarters.map((q) => ({
+      charge: q.charge,
+      quarter: q.quarter,
+      label: q.label,
+      incomeYear: q.income_year,
+      effectiveFrom: q.effective_from,
+      effectiveTo: q.effective_to,
+      annualRate: q.annual_rate,
+      dailyRate: q.daily_rate,
+      annualRatePublished: q.annual_rate_published,
+      dailyRatePublished: q.daily_rate_published,
+      sourceUrl: q.source_url,
+      retrievedAt: q.retrieved_at,
+    }));
+    if (!quarters.length) warnings.push(`No quarters stored for that period (latest published quarter: ${r.latest_quarter}).`);
+    const sources = capSources(uniqueSources([...r.sources.map(apiSource), ...Object.values(r.rules ?? {}).map(apiSource)]), pageUrl, warnings);
+    const lines = [
+      `ATO general interest charge (GIC) and shortfall interest charge (SIC) rates${args.income_year ? ` for the ${args.income_year} income year` : ""} (Australia)`,
+      `Latest published quarter: ${r.latest_quarter}. Both charges compound daily at the daily rate the ATO publishes; GIC is the base interest rate plus 7 percentage points, SIC plus 3. Nothing is projected.`,
+    ];
+    for (const c of ["gic", "sic"]) {
+      const list = quarters.filter((q) => q.charge === c);
+      if (!list.length) continue;
+      lines.push("", `${ATO_CHARGE_LABEL[c]}:`, "Quarter | Annual rate | Daily rate", ...[...list].reverse().map((q) => `${q.quarter} (${q.label}) | ${q.annualRatePublished} | ${q.dailyRatePublished}`));
+    }
+    lines.push(
+      "",
+      `Last verified: ${r.last_verified}${r.page_last_updated ? ` (ATO pages last updated ${r.page_last_updated})` : ""}`,
+      `Page: ${r.page_url}`,
+      ...(r.calculator_url ? [`ATO interest calculator: ${r.calculator_url}`] : []),
+      ...creditFooter(sources, pageUrl, warnings),
+    );
+    return ok(lines.join("\n"), {
+      quarters,
+      latestQuarter: r.latest_quarter,
+      incomeYearsAvailable: r.income_years_available ?? [],
+      rules: ruleList(r.rules),
+      pageLastUpdated: r.page_last_updated ?? null,
+      lastVerified: r.last_verified,
+      calculatorUrl: r.calculator_url ?? pageUrl,
+      ...creditFields(sources, pageUrl, warnings),
+    });
+  });
+}
+
+export interface AtoChargeArgs {
+  charge?: "gic" | "sic";
+  amount: number;
+  due_date: string;
+  end_date: string;
+  payments?: { date: string; amount: number }[];
+}
+
+export async function atoInterestCharge(client: CalcBlocClient, args: AtoChargeArgs): Promise<ToolResult> {
+  return guarded(async () => {
+    if (args.charge === "sic" && args.payments?.length) throw new ToolInputError("Part-payments apply to the general interest charge (gic) only.");
+    const params = setArgs(args, ["charge", "amount", "due_date", "end_date"]);
+    paymentParams(params, args.payments);
+    let r: AtoInterestChargeResponse;
+    try {
+      r = await client.atoInterestCharge(params);
+    } catch (e) {
+      needsApi115(e, "The ATO interest charge calculation");
+    }
+    const warnings: string[] = [];
+    const pageUrl = r.attribution?.url ?? r.page_url;
+    const sources = capSources(uniqueSources(r.sources.map(apiSource)), pageUrl, warnings);
+    const aud = (n: number) => money(n, "AUD");
+    const lines = [
+      `ATO ${ATO_CHARGE_LABEL[r.charge] ?? r.charge} on ${aud(r.amount)} from ${r.due_date}${r.last_day_charged ? ` to ${r.last_day_charged}` : ""} (${r.days} days): ${aud(r.interest)}`,
+      `Balance ${aud(r.balance)}${r.payments_total > 0 ? ` after part-payments of ${aud(r.payments_total)}` : ""}${r.overpaid > 0 ? `; overpaid ${aud(r.overpaid)}` : ""}.`,
+      r.method,
+      "",
+      "By quarter:",
+      ...r.periods.map(
+        (p) =>
+          `- ${p.quarter} (${p.label}), ${p.from} to ${p.to}, ${p.days} days at ${pct(p.annual_rate)} a year (${pct(p.daily_rate, 8)} a day): opening ${aud(p.opening_balance)}${p.payments ? `, paid ${aud(p.payments)}` : ""}, charge ${aud(p.charge)}, closing ${aud(p.closing_balance)}`,
+      ),
+      "",
+      ...r.notes.map((n) => `Note: ${n}`),
+      "",
+      `Calculator: ${r.page_url}`,
+      `ATO interest rates: ${r.rates_url}`,
+      ...creditFooter(sources, pageUrl, warnings),
+    ];
+    return ok(lines.join("\n"), {
+      charge: r.charge,
+      amount: r.amount,
+      dueDate: r.due_date,
+      endDate: r.end_date,
+      lastDayCharged: r.last_day_charged,
+      days: r.days,
+      interest: r.interest,
+      paymentsTotal: r.payments_total,
+      overpaid: r.overpaid,
+      balance: r.balance,
+      periods: r.periods.map((p) => ({
+        quarter: p.quarter,
+        label: p.label,
+        from: p.from,
+        to: p.to,
+        days: p.days,
+        annualRate: p.annual_rate,
+        dailyRate: p.daily_rate,
+        openingBalance: p.opening_balance,
+        payments: p.payments,
+        charge: p.charge,
+        closingBalance: p.closing_balance,
+      })),
+      method: r.method,
+      notes: r.notes,
+      ratesUrl: r.rates_url,
+      ...creditFields(sources, pageUrl, warnings),
+    });
+  });
+}
+
 /* ------------------------------------------------------------------ registration ------------------------------------------------------------- */
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true } as const;
@@ -2977,6 +4409,282 @@ export function registerTools(server: McpServer, client: CalcBlocClient): void {
       annotations: { ...READ_ONLY },
     },
     async (args) => estimatedTaxPenalty(client, args),
+  );
+
+  /* API 1.15: tax authority interest rates and late payment interest. */
+
+  const taxYearLabel = z.string().regex(/^\d{4}-\d{2}$/, "Use the form 2025-26.");
+  const amountArg = z.number().min(0).max(1_000_000_000);
+  const datedPayments = (what: string) =>
+    z
+      .array(z.object({ date: dateArg.describe("Date paid (YYYY-MM-DD)."), amount: amountArg }))
+      .max(INTEREST_MAX_PAYMENTS)
+      .optional()
+      .describe(`${what}, at most ${INTEREST_MAX_PAYMENTS}, in any order; add up payments made on the same day.`);
+
+  server.registerTool(
+    "get_hmrc_interest_rates",
+    {
+      title: "Get HMRC late payment and repayment interest rates (UK)",
+      description:
+        "HMRC's late payment and repayment interest rates for the main UK taxes (Income Tax, National Insurance contributions, Capital Gains Tax, Stamp Duty Land Tax, VAT for periods from 2023 and other main taxes) as dated ranges from 21 August 2018, copied from HMRC's published table on GOV.UK; with table ct-instalments, the Corporation Tax quarterly instalment payment rates. Late payment interest is Bank Rate plus 4% from 6 April 2025 (plus 2.5% before); repayment interest Bank Rate minus 1% with a 0.5% floor. With tax_year (UK tax years 6 April to 5 April, e.g. 2026-27), only the ranges in force during it; from and to filter by date. Each range cites its GOV.UK source, and the rules quote HMRC's guidance. Only published rates are returned: nothing is projected. The rates are official figures; any interest worked out from them is an estimate, not tax advice. Needs CalcBloc API 1.15.",
+      inputSchema: z.object({
+        tax_year: taxYearLabel.optional().describe("UK tax year, e.g. 2026-27 (6 April 2026 to 5 April 2027). Omit for every stored range."),
+        from: dateArg.optional().describe("Only ranges in force on or after this date (YYYY-MM-DD)."),
+        to: dateArg.optional().describe("Only ranges in force on or before this date (YYYY-MM-DD)."),
+        table: z.enum(["main", "ct-instalments"]).optional().describe("main (default): late payment and repayment interest. ct-instalments: Corporation Tax quarterly instalment payment rates."),
+      }),
+      outputSchema: HmrcRatesOutput,
+      annotations: { ...READ_ONLY },
+    },
+    async (args) => hmrcInterestRates(client, args),
+  );
+
+  server.registerTool(
+    "calculate_hmrc_late_payment_interest",
+    {
+      title: "Calculate UK Self Assessment late payment interest and penalties (HMRC)",
+      description:
+        "Late payment interest and late payment penalties on UK Self Assessment (Income Tax) payments for tax years 2023-24 to 2026-27 (default: the year whose balancing payment is due next): the first payment on account (31 January in the tax year), the second (31 July after it) and the balancing payment (31 January after it), each with the date it was or will be paid. Interest is simple, day by day at HMRC's published late payment rate (amount × rate × days ÷ 365, or 366 in a leap year), one line per rate change and calendar year. Penalties: the standard 5% of tax unpaid at 30 days, 6 months and 12 months, or with penalty_regime mtd the Making Tax Digital for Income Tax penalties (2024-25 volunteers; 2025-26 and 2026-27). Days after the rates were last checked use the rate then in force, and the answer says so. Not covered: amendments and assessments with later due dates, reduced payments on account, Time to Pay, reasonable excuse, interest on penalties, late filing penalties. Rates and rules from HMRC (GOV.UK and HMRC manuals), cited in the answer with the calcbloc.com page. An estimate, not tax advice. Needs CalcBloc API 1.15.",
+      inputSchema: z.object({
+        tax_year: taxYearLabel.optional().describe("Self Assessment tax year: 2023-24, 2024-25, 2025-26 or 2026-27 (default: the one whose balancing payment is due next)."),
+        penalty_regime: z.enum(["standard", "mtd"]).optional().describe("standard (default): 5% at 30 days, 6 and 12 months. mtd: the Making Tax Digital for Income Tax penalties (from 2024-25)."),
+        mtd_first_year: z.boolean().optional().describe("With penalty_regime mtd: the first tax year under the new penalties (30 days instead of 15 before a penalty)."),
+        poa1_amount: amountArg.optional().describe("First payment on account (GBP). Give with poa1_paid_on."),
+        poa1_paid_on: dateArg.optional().describe("Date the first payment on account was or will be paid in full (YYYY-MM-DD)."),
+        poa2_amount: amountArg.optional().describe("Second payment on account (GBP). Give with poa2_paid_on."),
+        poa2_paid_on: dateArg.optional().describe("Date the second payment on account was or will be paid in full."),
+        balancing_amount: amountArg.optional().describe("Balancing payment (GBP). Give with balancing_paid_on."),
+        balancing_paid_on: dateArg.optional().describe("Date the balancing payment was or will be paid in full."),
+      }),
+      outputSchema: HmrcLatePaymentOutput,
+      annotations: { ...READ_ONLY },
+    },
+    async (args) => hmrcLatePaymentInterest(client, args),
+  );
+
+  server.registerTool(
+    "get_india_advance_tax_rules",
+    {
+      title: "Get India advance tax due dates and interest rules (234A/B/C, 423/424/425)",
+      description:
+        "India's advance tax instalments (15%, 45%, 75% and 100% of the tax by 15 June, 15 September, 15 December and 15 March; presumptive income all by 15 March) and the rules of the interest for paying late or short: sections 234A, 234B and 234C of the Income-tax Act, 1961 for financial years 2024-25 and 2025-26, and sections 423, 424 and 425 of the Income-tax Act, 2025 from tax year 2026-27. Each rule gives its section in both Acts and its official source (the Acts, the Finance Act and the Income-tax Rules in the Gazette of India) with a quote. Also the ₹10,000 threshold, the senior citizen exemption, the relief for capital gains and dividends, the return due dates and rounding (rule 119A / rule 269). Late return interest (234A/423) is not computed by CalcBloc for every year; the answer says when and why. Rules only, nothing is computed; interest worked out from them is an estimate, not tax advice. Needs CalcBloc API 1.15.",
+      inputSchema: z.object({
+        year: taxYearLabel.optional().describe("2024-25, 2025-26 (financial years, 1961 Act) or 2026-27 (tax year, 2025 Act). Omit for every year, newest first."),
+      }),
+      outputSchema: IndiaRulesOutput,
+      annotations: { ...READ_ONLY },
+    },
+    async (args) => indiaAdvanceTax(client, args),
+  );
+
+  server.registerTool(
+    "calculate_india_advance_tax_interest",
+    {
+      title: "Calculate India interest on advance tax (234B/234C, 424/425) and late returns",
+      description:
+        "The interest an Indian taxpayer owes for short or late advance tax in one year: section 234C/425 (deferment of each instalment: 3% of the June, September and December shortfall, 1% of the March shortfall, none when 12% and 36% were paid by June and September), section 234B/424 (1% a month from 1 April when less than 90% of the tax was paid in advance) and, where CalcBloc computes it, section 234A (1% a month for a late return), month by month. Financial years 2024-25 and 2025-26 under the Income-tax Act, 1961; tax year 2026-27 under the Income-tax Act, 2025 (default: the latest). Amounts are rounded down to a multiple of ₹100 and part of a month counts as a full month. Handles presumptive income (one instalment), the senior citizen exemption and the relief for capital gains, dividends and other income that could not be estimated earlier. Not covered: assessments and reassessments, updated returns, waivers, advance tax ordered by the Assessing Officer, due dates moved by CBDT orders. Rules from the Acts, Finance Act and Income-tax Rules in the Gazette of India, cited in the answer with the calcbloc.com page. An estimate, not tax advice. Needs CalcBloc API 1.15.",
+      inputSchema: z.object({
+        year: taxYearLabel.optional().describe("2024-25, 2025-26 or 2026-27 (default: the latest)."),
+        net_tax: z.number().min(0).max(100_000_000_000).describe("Tax on the total income for the year (with surcharge and cess) less TDS/TCS and foreign tax relief, in INR."),
+        payments: z
+          .array(z.object({ date: dateArg.describe("Date paid (YYYY-MM-DD), within the year."), amount: z.number().min(0).max(100_000_000_000) }))
+          .max(INTEREST_MAX_PAYMENTS)
+          .optional()
+          .describe(`Advance tax payments with their dates, at most ${INTEREST_MAX_PAYMENTS}, in any order; tax paid by 31 March counts as advance tax.`),
+        presumptive: z.boolean().optional().describe("Presumptive business or professional income (s.44AD/44ADA, or s.58 of the 2025 Act): one instalment by 15 March."),
+        senior_no_business: z.boolean().optional().describe("Resident individual aged 60 or more in the year with no business or professional income: no advance tax is payable."),
+        balance_paid_on: dateArg.optional().describe("Date the rest of the tax (self-assessment tax) is paid in full; default 31 July after the year."),
+        return_filed_on: dateArg.optional().describe("Date the return is filed (late return interest, only for years where CalcBloc computes it)."),
+        due_date_kind: z
+          .enum(["other", "businessNoAudit", "audit", "transferPricing"])
+          .optional()
+          .describe("Which return due date applies: other (default, 31 July), businessNoAudit (31 August), audit (31 October), transferPricing (30 November)."),
+        special_income_tax: z.number().min(0).max(100_000_000_000).optional().describe("Tax on capital gains, dividends or other income that could not be estimated earlier (relief from 234C/425 interest), in INR."),
+        special_income_arose: dateArg.optional().describe("Date that income arose; needed with special_income_tax."),
+      }),
+      outputSchema: IndiaInterestOutput,
+      annotations: { ...READ_ONLY },
+    },
+    async (args) => indiaAdvanceTaxInterest(client, args),
+  );
+
+  server.registerTool(
+    "get_ird_uomi_rates",
+    {
+      title: "Get Inland Revenue use of money interest rates (New Zealand)",
+      description:
+        "Inland Revenue's use of money interest (UOMI) rates for New Zealand by effective date, from the rates in force on 1 January 2020: the underpayment rate charged on unpaid tax and the overpayment rate paid on overpaid tax. Each period cites the regulations that set it (with the date made) and its official source; the rules quote Inland Revenue on daily simple interest (tax × rate × days ÷ 365) and the $100 threshold. With year (calendar year), only the rates in force during it; from and to filter by date. Only published rates are returned: nothing is projected. The rates are official figures; any interest worked out from them is an estimate, not tax advice. Needs CalcBloc API 1.15.",
+      inputSchema: z.object({
+        year: z.number().int().min(2000).max(2100).optional().describe("Calendar year, e.g. 2026. Omit for every stored period."),
+        from: dateArg.optional().describe("Only rates in force on or after this date (YYYY-MM-DD)."),
+        to: dateArg.optional().describe("Only rates in force on or before this date (YYYY-MM-DD)."),
+      }),
+      outputSchema: UomiRatesOutput,
+      annotations: { ...READ_ONLY },
+    },
+    async (args) => irdUomiRates(client, args),
+  );
+
+  server.registerTool(
+    "calculate_nz_provisional_tax_interest",
+    {
+      title: "Calculate New Zealand provisional tax interest and late payment penalties",
+      description:
+        "Use of money interest and late payment penalties on New Zealand provisional tax for an individual with a 31 March balance date on the standard option, for tax years 2025, 2026 and 2027 (each named after the 31 March it ends on; default: the latest whose third instalment has passed). Works out the standard instalments (last year's RIT + 5%, or RIT of two years ago + 10% when a tax agent's extension meant last year's return was filed late), the $60,000 RIT rule (under $60,000 interest runs only from the end-of-year due date; $60,000 or more from each instalment date), daily simple interest at Inland Revenue's rates (amount × rate × days ÷ 365, none on $100 or less) and the 1% + 4% late payment penalties. Not covered: estimation, ratio and AIM options, other balance dates, new provisional taxpayers, tax pooling, remission. Rates and rules from Inland Revenue (IR289 and the UOMI regulations), cited in the answer with the calcbloc.com page. An estimate, not tax advice. Needs CalcBloc API 1.15.",
+      inputSchema: z.object({
+        year: z.number().int().min(2000).max(2100).optional().describe("Tax year ending 31 March: 2025, 2026 or 2027 (default: the latest the API calculates)."),
+        rit: amountArg.describe("Residual income tax for the year (NZD): tax on taxable income less PAYE and other credits."),
+        prior_rit: amountArg.describe("Last year's RIT (NZD). Standard provisional tax = prior_rit + 5%; none when it is $5,000 or less."),
+        agent_extension: z.boolean().optional().describe("A tax agent with an extension of time: end-of-year tax due 7 April instead of 7 February."),
+        prior_return_filed: z
+          .enum(["by-p1", "by-p2", "by-p3", "after-p3"])
+          .optional()
+          .describe("With agent_extension: when last year's return was filed relative to this year's instalments (by-p1 default: by 28 August; by-p2: by 15 January; by-p3: by 7 May; after-p3). Instalments due before it was filed use rit_two_years_ago + 10%."),
+        rit_two_years_ago: amountArg.optional().describe("RIT of two years ago (NZD); needed with prior_return_filed other than by-p1."),
+        interest_to: dateArg.optional().describe("Last day of the interest calculation (default: the later of the last payment and the end-of-year tax payable-by date)."),
+        payments: datedPayments("Provisional and end-of-year tax payments with their dates (NZD)"),
+      }),
+      outputSchema: NzProvisionalOutput,
+      annotations: { ...READ_ONLY },
+    },
+    async (args) => nzProvisionalTaxInterest(client, args),
+  );
+
+  server.registerTool(
+    "get_sars_interest_rates",
+    {
+      title: "Get SARS interest rates (South Africa: prescribed rate, credit amounts, official rate)",
+      description:
+        "The South African Revenue Service Tables of Interest Rates as dated ranges from 2019: Table 1, the prescribed rate on outstanding taxes (also the rate on late and underpaid provisional tax); Table 2, the rate SARS pays on credit amounts; Table 3, the official rate of interest for low-interest loans to employees (repo rate plus 1%). Every range cites the SARS table it was read from, and each table quotes the SARS rule that links it. With year (year of assessment, 1 March to the end of February; 2027 = 1 March 2026 to 28 February 2027), only the ranges in force during it; from and to filter by date. Only published rates are returned: nothing is projected. The rates are official figures; any interest worked out from them is an estimate, not tax advice. Needs CalcBloc API 1.15.",
+      inputSchema: z.object({
+        table: z.enum(["table1", "table2", "table3"]).optional().describe("table1 (prescribed rate), table2 (credit amounts) or table3 (official rate). Default: all three."),
+        year: z.number().int().min(2000).max(2100).optional().describe("Year of assessment, e.g. 2027 (1 March 2026 to 28 February 2027)."),
+        from: dateArg.optional().describe("Only ranges in force on or after this date (YYYY-MM-DD)."),
+        to: dateArg.optional().describe("Only ranges in force on or before this date (YYYY-MM-DD)."),
+      }),
+      outputSchema: SarsRatesOutput,
+      annotations: { ...READ_ONLY },
+    },
+    async (args) => sarsInterestRates(client, args),
+  );
+
+  server.registerTool(
+    "calculate_sars_provisional_tax_penalty",
+    {
+      title: "Calculate South Africa provisional tax penalties and interest (SARS)",
+      description:
+        "Provisional tax penalties and interest for a South African individual with a February year end, for the 2025, 2026 and 2027 years of assessment (default 2026): the 10% late payment penalty (Fourth Schedule paragraph 27), interest on late payments (s89bis(2)), the 20% underestimation penalty (paragraph 20: the 80% test over R1 million, the 90% and basic amount test up to R1 million, reduced by the second-period late payment penalty) and interest on underpayment from the day after the effective date to the day before the assessment (s89quat(2)). Interest is simple, at the SARS Table 1 rate for each day, ÷ 365. Payments are given with their period (first, second or top_up) and date. Not covered: companies and trusts, other year ends, increases of an estimate by SARS, remission. Rates and rules from SARS (the provisional tax guide, the Fourth Schedule and the interest tables), cited in the answer with the calcbloc.com page. An estimate, not tax advice. Needs CalcBloc API 1.15.",
+      inputSchema: z.object({
+        year: z.number().int().min(2000).max(2100).optional().describe("Year of assessment: 2025, 2026 or 2027 (2027 = 1 March 2026 to 28 February 2027; default 2026)."),
+        age_group: z.enum(["under65", "65to74", "75plus"]).optional().describe("Age on the last day of the year of assessment (sets the rebates); default under65."),
+        taxable_income: amountArg.describe("Taxable income as finally determined (ZAR), without retirement fund lump sums and severance benefits."),
+        basic_amount: amountArg.optional().describe("The basic amount for the second estimate (paragraph 19(1)(d)); 0 (default) when there is none."),
+        first_estimate: amountArg.describe("Taxable income estimated on the first-period IRP6 (ZAR)."),
+        second_estimate: amountArg.describe("Taxable income estimated on the second-period IRP6 (ZAR)."),
+        second_estimate_on_time: z.boolean().optional().describe("The second IRP6 was submitted within four months after the year end (default true); if not, it counts as a nil estimate."),
+        paye_first_period: amountArg.optional().describe("Employees' tax (PAYE) deducted in the first six months."),
+        paye_year: amountArg.optional().describe("Employees' tax (PAYE) deducted in the whole year."),
+        medical_credit: amountArg.optional().describe("Medical scheme fees tax credit for the year."),
+        first_due: amountArg.optional().describe("Override: provisional tax payable for the first period (the IRP6 figure)."),
+        second_due: amountArg.optional().describe("Override: provisional tax payable for the second period."),
+        assessment_date: dateArg.describe("Date of the assessment (ITA34): interest on underpayment runs to the day before."),
+        payments: z
+          .array(
+            z.object({
+              period: z.enum(["first", "second", "top_up"]).describe("first, second or top_up (the voluntary third payment)."),
+              date: dateArg.describe("Date the payment reached SARS (YYYY-MM-DD)."),
+              amount: amountArg,
+            }),
+          )
+          .max(INTEREST_MAX_PAYMENTS)
+          .optional()
+          .describe(`Provisional tax payments with their period and date, at most ${INTEREST_MAX_PAYMENTS}.`),
+      }),
+      outputSchema: SarsPenaltyOutput,
+      annotations: { ...READ_ONLY },
+    },
+    async (args) => sarsProvisionalTaxPenalty(client, args),
+  );
+
+  server.registerTool(
+    "get_cra_interest_rates",
+    {
+      title: "Get CRA prescribed interest rates (Canada)",
+      description:
+        "The Canada Revenue Agency's prescribed interest rates for each calendar quarter from 2021 Q4: the rate on overdue taxes, CPP contributions and EI premiums (also the instalment interest rate, compounded daily), the rates paid on non-corporate and corporate overpayments, the rate for taxable benefits on employee and shareholder loans, and the rate for corporate pertinent loans or indebtedness (PLOI). Each quarter cites the CRA announcement it was read from, and the rules quote the CRA on daily compounding and the offset method. With year, that year's quarters; from and to filter by date. Only published quarters are returned: nothing is projected. The rates are official figures; any interest worked out from them is an estimate, not tax advice. Needs CalcBloc API 1.15.",
+      inputSchema: z.object({
+        year: z.number().int().min(2000).max(2100).optional().describe("Calendar year, e.g. 2026. Omit for every stored quarter."),
+        from: dateArg.optional().describe("Only quarters in force on or after this date (YYYY-MM-DD)."),
+        to: dateArg.optional().describe("Only quarters in force on or before this date (YYYY-MM-DD)."),
+      }),
+      outputSchema: CraRatesOutput,
+      annotations: { ...READ_ONLY },
+    },
+    async (args) => craInterestRates(client, args),
+  );
+
+  server.registerTool(
+    "calculate_cra_instalment_interest",
+    {
+      title: "Calculate Canadian instalment interest and penalty (CRA)",
+      description:
+        "Instalment interest on late or short Canadian personal income tax instalments for tax years 2024, 2025 and 2026 (default: the latest whose balance-due day has a published rate): the $3,000 ($1,800 in Quebec) requirement test, the required instalments under the current-year, prior-year and no-calculation options, the CRA's offset method (A − B to the April 30 balance-due day, compounded daily at the prescribed rate for overdue taxes, charged when over $25) on the option with the least interest, the instalment penalty (ITA 163.1: half of the interest above the greater of $1,000 and 25% of the no-payment interest), and interest on a balance owing after April 30. Weekend due dates move to the next business day. Interest stops at the last day with a published CRA rate, and the answer says so. Not covered: farmers and fishers, a death in the year, Quebec provincial instalments, interest relief. Rates and rules from the CRA (canada.ca), cited in the answer with the calcbloc.com page. An estimate, not tax advice. Needs CalcBloc API 1.15.",
+      inputSchema: z.object({
+        year: z.number().int().min(2000).max(2100).optional().describe("Tax year: 2024, 2025 or 2026 (default: the latest whose balance-due day has a published rate)."),
+        quebec: z.boolean().optional().describe("Resident in Quebec on December 31 (instalment threshold $1,800 instead of $3,000)."),
+        net_tax_owing: amountArg.describe("Net tax owing for the tax year (CAD; line 21 of the CRA instalment chart)."),
+        cpp_ei: amountArg.optional().describe("CPP contributions and EI premiums payable on self-employment and other earnings for the tax year."),
+        prior_net_tax_owing: amountArg.describe("Net tax owing for the previous year (CAD)."),
+        prior_cpp_ei: amountArg.optional().describe("CPP and EI payable on self-employment for the previous year."),
+        second_prior_net_tax_owing: amountArg.describe("Net tax owing two years before the tax year (CAD)."),
+        second_prior_cpp_ei: amountArg.optional().describe("CPP and EI payable on self-employment two years before the tax year."),
+        received_reminder: z.boolean().optional().describe("Received a CRA instalment reminder showing an amount to pay (default true; the CRA charges instalment interest only then)."),
+        payments: datedPayments("Instalment payments with the date the CRA received them, up to April 30 of the next year (CAD)"),
+        balance_owing: amountArg.optional().describe("Tax still unpaid after the April 30 balance-due day (CAD); give with balance_paid_on."),
+        balance_paid_on: dateArg.optional().describe("Day the balance owing was or will be paid; not after the last day with a published CRA rate."),
+      }),
+      outputSchema: CraInstalmentOutput,
+      annotations: { ...READ_ONLY },
+    },
+    async (args) => craInstalmentInterest(client, args),
+  );
+
+  server.registerTool(
+    "get_ato_interest_rates",
+    {
+      title: "Get ATO general and shortfall interest charge rates (Australia)",
+      description:
+        "The Australian Taxation Office's general interest charge (GIC) rates from July–September 1999 and shortfall interest charge (SIC) rates from April–June 2005 to the latest published quarter. Each quarter has the annual rate and the daily rate exactly as the ATO publishes them, the income year and the ATO source page; the rules quote the Taxation Administration Act 1953 and the Income Tax Assessment Act 1997. GIC is the base interest rate plus 7 percentage points, SIC plus 3; both compound daily. With income_year (1 July to 30 June, e.g. 2026-27), only its quarters; charge picks one; from and to filter by date. Only published quarters are returned: nothing is projected. The rates are official figures; any interest worked out from them is an estimate, not tax advice. Needs CalcBloc API 1.15.",
+      inputSchema: z.object({
+        charge: z.enum(["gic", "sic"]).optional().describe("gic or sic; both when omitted."),
+        income_year: taxYearLabel.optional().describe("Australian income year, e.g. 2026-27 (1 July 2026 to 30 June 2027)."),
+        from: dateArg.optional().describe("Only quarters in force on or after this date (YYYY-MM-DD)."),
+        to: dateArg.optional().describe("Only quarters in force on or before this date (YYYY-MM-DD)."),
+      }),
+      outputSchema: AtoRatesOutput,
+      annotations: { ...READ_ONLY },
+    },
+    async (args) => atoInterestRates(client, args),
+  );
+
+  server.registerTool(
+    "calculate_ato_interest_charge",
+    {
+      title: "Calculate the ATO general or shortfall interest charge (Australia)",
+      description:
+        "The Australian Taxation Office's general interest charge (GIC) on an amount paid late, with up to 8 part-payments, or the shortfall interest charge (SIC) on extra income tax from an amended assessment. The charge compounds daily at the ATO's published daily rate for each quarter: GIC from the due date to the day before the balance is paid in full, SIC from the original due date to the day before the notice of amended assessment. Works for any period from July 1999 (GIC) or April 2005 (SIC) to the latest quarter the ATO has published; later end dates are refused. Returns the charge, the balance and a breakdown by quarter. Remission is not modelled, and GIC and SIC are not deductible for income years from 1 July 2025. Rates and rules from the ATO and the Acts on legislation.gov.au, cited in the answer with the calcbloc.com page. An estimate, not tax advice. Needs CalcBloc API 1.15.",
+      inputSchema: z.object({
+        charge: z.enum(["gic", "sic"]).optional().describe("gic (default): general interest charge on an amount paid late. sic: shortfall interest charge on extra tax from an amended assessment."),
+        amount: z.number().min(0).max(10_000_000_000).describe("AUD. GIC: the amount unpaid on its due date. SIC: the shortfall (additional tax on the amended assessment)."),
+        due_date: dateArg.describe("GIC: the date the amount was due. SIC: the date tax under the first assessment was due."),
+        end_date: dateArg.describe("GIC: the date the balance is paid in full (GIC runs to the day before). SIC: the date of the notice of amended assessment (SIC runs to the day before)."),
+        payments: datedPayments("GIC only: part-payments on or after due_date and before end_date (AUD)"),
+      }),
+      outputSchema: AtoChargeOutput,
+      annotations: { ...READ_ONLY },
+    },
+    async (args) => atoInterestCharge(client, args),
   );
 
   server.registerTool(

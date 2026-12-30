@@ -1,0 +1,13 @@
+{
+  "error": {
+    "code": "invalid_parameter",
+    "message": "payment_1_date must be from 2026-04-01 to 2027-03-31: advance tax for 2026-27.",
+    "docs": "https://calcbloc.com/developers#parameters"
+  },
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/developers",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "tax_year": "2025-26",
+  "penalty_regime": "standard",
+  "mtd_first_year": false,
+  "total": 198.66,
+  "total_interest": 48.66,
+  "total_penalties": 150,
+  "projected": true,
+  "rates_checked_at": "2026-12-30",
+  "charges": [
+    {
+      "charge": "poa1",
+      "label": "First payment on account",
+      "amount": 2000,
+      "due_date": "2026-01-31",
+      "paid_on": "2026-01-31",
+      "days_late": 0,
+      "interest": 0,
+      "lines": []
+    },
+    {
+      "charge": "poa2",
+      "label": "Second payment on account",
+      "amount": 2000,
+      "due_date": "2026-07-31",
+      "paid_on": "2026-07-31",
+      "days_late": 0,
+      "interest": 0,
+      "lines": []
+    },
+    {
+      "charge": "balancing",
+      "label": "Balancing payment",
+      "amount": 3000,
+      "due_date": "2027-01-31",
+      "paid_on": "2027-04-15",
+      "days_late": 74,
+      "interest": 48.66,
+      "lines": [
+        {
+          "from": "2027-02-01",
+          "to": "2027-04-15",
+          "days": 74,
+          "rate": 0.08,
+          "days_in_year": 365,
+          "interest": 48.66,
+          "rate_from": "2026-11-24",
+          "projected": true
+        }
+      ]
+    }
+  ],
+  "penalties": [
+    {
+      "id": "standard-30-days",
+      "label": "5% of tax unpaid 30 days after the due date",
+      "date": "2027-03-02",
+      "base": 3000,
+      "rate": 0.05,
+      "amount": 150
+    }
+  ],
+  "due_dates": {
+    "payment_on_account_1": "2026-01-31",
+    "payment_on_account_2": "2026-07-31",
+    "balancing_payment": "2027-01-31"
+  },
+  "notes": [
+    "Late payment interest: simple interest at HMRC's published late payment rate in force each day, from the day after the due date up to and including the payment date; amount × rate × days ÷ 365 (366 for days in a leap year), each line rounded to the penny.",
+    "Some days are after 2026-12-30 (when the rates were last checked): they use the rate then in force, which HMRC changes after each Bank Rate change.",
+    "Penalties: 5% of the tax unpaid 30 days after the balancing payment due date, and again after the periods of 5 and 11 months beginning with the penalty date (Schedule 56 FA 2009). Payments on account still unpaid then count; paid late but before then, they bear interest only.",
+    "An estimate, not tax advice. Not covered: amendments and assessments with later due dates, reduced payments on account, Time to Pay, reasonable excuse, interest on penalties, late filing penalties."
+  ],
+  "sources": [
+    {
+      "title": "HMRC interest rates for late and early payments (GOV.UK guidance, updated 6 November 2026)",
+      "url": "https://www.gov.uk/government/publications/rates-and-allowances-hmrc-interest-rates-for-late-and-early-payments/rates-and-allowances-hmrc-interest-rates",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "HMRC Compliance Handbook CH140260: Interest: Simple interest, not compound",
+      "url": "https://www.gov.uk/hmrc-internal-manuals/compliance-handbook/ch140260",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "HMRC Compliance Handbook CH141120: Interest: Late Payment Interest: General rule (with CH140220 and CH141140)",
+      "url": "https://www.gov.uk/hmrc-internal-manuals/compliance-handbook/ch141120",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "HMRC: Late payment interest if you do not pay VAT or penalties on time (updated 6 February 2026), worked example",
+      "url": "https://www.gov.uk/guidance/late-payment-interest-if-you-do-not-pay-vat-or-penalties-on-time",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "GOV.UK: Understand your Self Assessment tax bill: Payments on account",
+      "url": "https://www.gov.uk/understand-self-assessment-bill/payments-on-account",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "HMRC Self Assessment Legal Framework manual SALF308A: late payment penalties on unpaid Income Tax and Capital Gains Tax for 2010-11 onwards (Schedule 56 FA 2009)",
+      "url": "https://www.gov.uk/hmrc-internal-manuals/self-assessment-legal-framework/salf308a",
+      "retrieved_at": "2026-12-30"
+    }
+  ],
+  "page_url": "https://calcbloc.com/uk/hmrc-late-payment-interest-calculator",
+  "rates_url": "https://calcbloc.com/uk/hmrc-interest-rates",
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/uk/hmrc-late-payment-interest-calculator",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

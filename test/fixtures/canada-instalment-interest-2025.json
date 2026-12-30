@@ -1,0 +1,235 @@
+{
+  "tax_year": 2025,
+  "method": "CRA offset method (A − B), least-interest option, compounded daily",
+  "complete": true,
+  "computed_through": "2026-04-30",
+  "balance_due_day": "2026-04-30",
+  "total": 233.36,
+  "instalment_interest": 233.36,
+  "instalment_penalty": 0,
+  "balance_owing_interest": 0,
+  "outcome": "interest",
+  "outcome_text": "Your instalments were late or short, so the CRA charges instalment interest of $233.36.",
+  "instalments_required": true,
+  "requirement_text": "Your net tax owing is over $3,000 for 2025 and for 2024, so instalments are required.",
+  "threshold": 3000,
+  "option": "no-calculation",
+  "option_label": "No-calculation option",
+  "interest_a": 800.67,
+  "credit_b": 567.31,
+  "net_interest": 233.36,
+  "penalty_threshold": 1000,
+  "instalments": [
+    {
+      "number": 1,
+      "due_date": "2025-03-15",
+      "payable_by": "2025-03-17",
+      "required": 3000
+    },
+    {
+      "number": 2,
+      "due_date": "2025-06-15",
+      "payable_by": "2025-06-16",
+      "required": 3000
+    },
+    {
+      "number": 3,
+      "due_date": "2025-09-15",
+      "payable_by": "2025-09-15",
+      "required": 5000
+    },
+    {
+      "number": 4,
+      "due_date": "2025-12-15",
+      "payable_by": "2025-12-15",
+      "required": 5000
+    }
+  ],
+  "options": [
+    {
+      "option": "current-year",
+      "amounts": [
+        5000,
+        5000,
+        5000,
+        5000
+      ],
+      "total": 20000,
+      "interest_if_no_payments": 1098.05
+    },
+    {
+      "option": "prior-year",
+      "amounts": [
+        4000,
+        4000,
+        4000,
+        4000
+      ],
+      "total": 16000,
+      "interest_if_no_payments": 878.45
+    },
+    {
+      "option": "no-calculation",
+      "amounts": [
+        3000,
+        3000,
+        5000,
+        5000
+      ],
+      "total": 16000,
+      "interest_if_no_payments": 800.67
+    }
+  ],
+  "running_balance": [
+    {
+      "from": "2025-03-15",
+      "to": "2025-03-31",
+      "due": 3000,
+      "paid": 0,
+      "balance": 3000,
+      "days": 16,
+      "rate": 0.08,
+      "interest": 10.54,
+      "quarter": "2025-Q1"
+    },
+    {
+      "from": "2025-03-31",
+      "to": "2025-06-15",
+      "due": 0,
+      "paid": 0,
+      "balance": 3010.54,
+      "days": 76,
+      "rate": 0.08,
+      "interest": 50.56,
+      "quarter": "2025-Q2"
+    },
+    {
+      "from": "2025-06-15",
+      "to": "2025-06-30",
+      "due": 3000,
+      "paid": 0,
+      "balance": 6061.1,
+      "days": 15,
+      "rate": 0.08,
+      "interest": 19.96,
+      "quarter": "2025-Q2"
+    },
+    {
+      "from": "2025-06-30",
+      "to": "2025-09-15",
+      "due": 0,
+      "paid": 0,
+      "balance": 6081.06,
+      "days": 77,
+      "rate": 0.07,
+      "interest": 90.46,
+      "quarter": "2025-Q3"
+    },
+    {
+      "from": "2025-09-15",
+      "to": "2025-09-30",
+      "due": 5000,
+      "paid": 8000,
+      "balance": 3171.52,
+      "days": 15,
+      "rate": 0.07,
+      "interest": 9.14,
+      "quarter": "2025-Q3"
+    },
+    {
+      "from": "2025-09-30",
+      "to": "2025-12-15",
+      "due": 0,
+      "paid": 0,
+      "balance": 3180.66,
+      "days": 76,
+      "rate": 0.07,
+      "interest": 46.69,
+      "quarter": "2025-Q4"
+    },
+    {
+      "from": "2025-12-15",
+      "to": "2025-12-31",
+      "due": 5000,
+      "paid": 8000,
+      "balance": 227.35,
+      "days": 16,
+      "rate": 0.07,
+      "interest": 0.7,
+      "quarter": "2025-Q4"
+    },
+    {
+      "from": "2025-12-31",
+      "to": "2026-03-31",
+      "due": 0,
+      "paid": 0,
+      "balance": 228.05,
+      "days": 90,
+      "rate": 0.07,
+      "interest": 3.97,
+      "quarter": "2026-Q1"
+    },
+    {
+      "from": "2026-03-31",
+      "to": "2026-04-30",
+      "due": 0,
+      "paid": 0,
+      "balance": 232.02,
+      "days": 30,
+      "rate": 0.07,
+      "interest": 1.34,
+      "quarter": "2026-Q2"
+    }
+  ],
+  "balance_owing": null,
+  "ignored_payments": [],
+  "notes": [
+    "Instalment interest = A − B, charged only when over $25: A is interest on the required instalments (the option with the least interest, ITA 161(4.01)) from their due dates, B the credit on payments from the later of the day received and January 1, both to the April 30 balance-due day, at the CRA rate for overdue taxes compounded daily. Each running-balance line is rounded to the cent, as in the CRA's worked example; days are counted on a 365-day year.",
+    "An estimate, not tax advice. Not covered: farmers and fishers, a death in the year, Quebec provincial instalments (Revenu Québec), public holidays other than weekends, interest relief, interest on the penalty."
+  ],
+  "sources": [
+    {
+      "title": "CRA: Interest and penalty charges – Required tax instalments for individuals",
+      "url": "https://www.canada.ca/en/revenue-agency/services/payments/payments-cra/individual-payments/income-tax-instalments/interest-penalty-charges.html",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Income Tax Act, subsection 156(1) (instalment dates and amounts)",
+      "url": "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-156.html",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Income Tax Act, subsections 156.1(1) and (2) (instalment threshold)",
+      "url": "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-156.1.html",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Income Tax Act, subsection 161(4.01) (limitation — other individuals)",
+      "url": "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-161.html",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Income Tax Act, section 163.1 (penalty for late or deficient instalments)",
+      "url": "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-163.1.html",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "CRA: Interest and penalties on late taxes (interest on your balance owing)",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/interest-penalties/late-filing-penalty.html",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Canada Revenue Agency: Prescribed interest rates",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/prescribed-interest-rates.html",
+      "retrieved_at": "2026-12-30"
+    }
+  ],
+  "page_url": "https://calcbloc.com/canada/canada-instalment-interest-calculator",
+  "rates_url": "https://calcbloc.com/canada/cra-prescribed-interest-rates",
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/canada/canada-instalment-interest-calculator",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

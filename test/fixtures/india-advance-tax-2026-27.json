@@ -1,0 +1,207 @@
+{
+  "years": [
+    {
+      "year": "2026-27",
+      "act": "Income-tax Act, 2025",
+      "label": "Tax year 2026-27",
+      "year_start": "2026-04-01",
+      "year_end": "2027-03-31",
+      "sections": {
+        "late_return": "423",
+        "shortfall": "424",
+        "deferral": "425"
+      },
+      "liability": {
+        "threshold": 10000,
+        "senior_age": 60,
+        "section": "Income-tax Act, 2025, section 403(3) and 404",
+        "corresponding_section": "Income-tax Act, 1961, section 207(2) and 208",
+        "source": {
+          "title": "Income-tax Act, 2025 (No. 30 of 2025), Gazette of India Extraordinary, Part II, Section 1",
+          "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf",
+          "retrieved_at": "2026-12-30",
+          "quote": "(3) The provisions of sub-section (1) shall not apply to an individual resident in India, who–– (a) does not have any income chargeable under the head “Profits and gains of business or profession”; and (b) is of the age of sixty years or more at any time during the tax year. 404. Advance tax shall be payable by the assessee during a Financial year, where the amount of such tax payable during that year, as computed under this Part, is ₹10000 or more."
+        }
+      },
+      "instalments": {
+        "regular": [
+          {
+            "due_date": "2026-06-15",
+            "cumulative_share": 0.15
+          },
+          {
+            "due_date": "2026-09-15",
+            "cumulative_share": 0.45
+          },
+          {
+            "due_date": "2026-12-15",
+            "cumulative_share": 0.75
+          },
+          {
+            "due_date": "2027-03-15",
+            "cumulative_share": 1
+          }
+        ],
+        "presumptive_due_date": "2027-03-15",
+        "counts_if_paid_by": "2027-03-31",
+        "section": "Income-tax Act, 2025, section 408",
+        "corresponding_section": "Income-tax Act, 1961, section 211",
+        "source": {
+          "title": "Income-tax Act, 2025 (No. 30 of 2025), Gazette of India Extraordinary, Part II, Section 1",
+          "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf",
+          "retrieved_at": "2026-12-30",
+          "quote": "On or before the 15th June. Not less than 15% of such advance tax. On or before the 15th September. Not less than 45% of such advance tax, as reduced by the amount, if any, paid in the earlier instalment. On or before the 15th December. Not less than 75% of such advance tax, as reduced by the amount or amounts, if any, paid in the earlier instalment or instalments. On or before the 15th March. The whole amount of such advance tax, as reduced by the amount or amounts, if any, paid in the earlier instalment or instalments. (2) An assessee, who declares profits and gains as per the provisions of section 58(2) (Table: Sl. No. 1 or 3), shall pay the whole amount of advance tax on the current income, calculated in the manner laid down in section 405 during each financial year, on or before the 15th March. (3) Any amount paid by way of advance tax on or before the 31st March, shall be treated as advance tax paid during the financial year ending on that day for all the purposes of this Act."
+        }
+      },
+      "deferral_interest": {
+        "regular": [
+          {
+            "due_date": "2026-06-15",
+            "required_share": 0.15,
+            "no_interest_if_paid_share": 0.12,
+            "rate": 0.03,
+            "rate_text": "3%"
+          },
+          {
+            "due_date": "2026-09-15",
+            "required_share": 0.45,
+            "no_interest_if_paid_share": 0.36,
+            "rate": 0.03,
+            "rate_text": "3%"
+          },
+          {
+            "due_date": "2026-12-15",
+            "required_share": 0.75,
+            "no_interest_if_paid_share": null,
+            "rate": 0.03,
+            "rate_text": "3%"
+          },
+          {
+            "due_date": "2027-03-15",
+            "required_share": 1,
+            "no_interest_if_paid_share": null,
+            "rate": 0.01,
+            "rate_text": "1%"
+          }
+        ],
+        "presumptive": {
+          "due_date": "2027-03-15",
+          "rate": 0.01,
+          "rate_text": "1%"
+        },
+        "section": "Income-tax Act, 2025, section 425(1) to (3) and (5)",
+        "corresponding_section": "Income-tax Act, 1961, section 234C",
+        "source": {
+          "title": "Income-tax Act, 2025 (No. 30 of 2025), Gazette of India Extraordinary, Part II, Section 1",
+          "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf",
+          "retrieved_at": "2026-12-30",
+          "quote": "15th day of June. 15% of the tax due on returned income. Shortfall till 15th day of June. 3% ... 15th day of September. 45% of the tax due on returned income. Shortfall till 15th day of September. 3% ... 15th day of December. 75% of the tax due on returned income. Shortfall till 15th day of December. 3% ... 15th day of March. 100% of the tax due on returned income. Shortfall till 15th day of March. 1% ... (2) The assessee shall not be liable to pay any interest under sub-section (1), if the advance tax paid by the assessee on the current income,–– (a) on or before the 15th day of June is 12% or more of the tax due on the returned income; (b) on or before the 15th day of September is 36% or more of the tax due on the returned income. (3) An assessee who declares profits and gains as per section 58(2) (Table: Sl. No. 1 or 3) ... the advance tax paid by the assessee on its current income on or before the 15th day of March is less than the tax due on returned income, shall be liable to pay simple interest at the rate of 1% on the amount of shortfall from the tax due on returned income."
+        }
+      },
+      "deferral_relief": {
+        "incomes": [
+          {
+            "id": "capital-gains",
+            "label": "Capital gains",
+            "reference": "Section 425(4)(a)(i)"
+          },
+          {
+            "id": "winnings",
+            "label": "Winnings from lotteries, crossword puzzles, races, card games, gambling or betting",
+            "reference": "Section 425(4)(a)(ii) with section 2(49)(n)"
+          },
+          {
+            "id": "new-business",
+            "label": "Business or professional income arising for the first time",
+            "reference": "Section 425(4)(a)(iii)"
+          },
+          {
+            "id": "dividends",
+            "label": "Dividend income (not deemed dividends under section 2(40)(e))",
+            "reference": "Section 425(4)(a)(iv) and (6)"
+          }
+        ],
+        "section": "Income-tax Act, 2025, section 425(4) and (6)",
+        "corresponding_section": "Income-tax Act, 1961, section 234C(1), first proviso",
+        "source": {
+          "title": "Income-tax Act, 2025 (No. 30 of 2025), Gazette of India Extraordinary, Part II, Section 1",
+          "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf",
+          "retrieved_at": "2026-12-30",
+          "quote": "(4) No interest shall be payable under sub-section (1) or (3) in respect of shortfall in the payment of tax due on returned income, where,–– (a) the shortfall is on account of underestimation of, or failure to estimate the following income:–– (i) capital gains; (ii) income as per section 2(49)(n); (iii) income under the head profits and gains of business or profession accruing or arising for the first time; (iv) dividend income; and (b) the assessee has paid in full, the tax payable on the said income had such income been part of total income, in any of the remaining instalments of advance tax, if any, or by the 31st day of March of the tax year."
+        }
+      },
+      "shortfall_interest": {
+        "monthly_rate": 0.01,
+        "free_if_paid_share": 0.9,
+        "starts_on": "2027-04-01",
+        "section": "Income-tax Act, 2025, section 424",
+        "corresponding_section": "Income-tax Act, 1961, section 234B",
+        "source": {
+          "title": "Income-tax Act, 2025 (No. 30 of 2025), Gazette of India Extraordinary, Part II, Section 1",
+          "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf",
+          "retrieved_at": "2026-12-30",
+          "quote": "(b) the advance tax paid by such assessee under the provisions of section 406 or 407 is less than 90% of the assessed tax, the assessee shall be liable to pay simple interest at the rate of 1% for every month or part of a month, for the period, beginning from the 1st April following such tax year–– (i) upto the date of determination of total income under section 270(1); and (ii) upto the date of completion of regular assessment, where a regular assessment is made, on an amount equal to the assessed tax in case where clause (a) is applicable or, on the amount by which the advance tax paid as aforesaid falls short of the assessed tax in case where clause (b) is applicable."
+        }
+      },
+      "late_return_interest": {
+        "monthly_rate": 0.01,
+        "computed_by_calculator": false,
+        "due_dates": {
+          "other": "2027-07-31",
+          "business_no_audit": "2027-08-31",
+          "audit": "2027-10-31",
+          "transfer_pricing": "2027-11-30",
+          "source": {
+            "title": "Finance Act, 2026 (No. 4 of 2026), Gazette of India Extraordinary, Part II, Section 1",
+            "url": "https://egazette.gov.in/WriteReadData/2026/271439.pdf",
+            "retrieved_at": "2026-12-30",
+            "quote": "“due date” in respect of the persons mentioned in column B of the Table below, subject to conditions as mentioned in column C of the said Table, shall be the due date of the financial year succeeding the relevant tax year as mentioned in column D thereof: ... Where the provisions of section 172 apply. 30th November. ... Where the provisions of section 172 do not apply. 31st October. ... (i) Assessee having income from profits and gains of business or profession whose accounts are not required to be audited under this Act or under any other law in force ... 31st August. 4. Any other assessee. 31st July."
+          }
+        },
+        "notes": "Section 423(1): I = 1% x A x T, where A is the tax on the total income less tax paid (advance tax, TDS/TCS and the listed reliefs and credits, section 423(4)(d)) and T the number of months from the day after the due date to the date the return is furnished. NOT COMPUTED for this year: the Act counts T as a 'number of months' and does not say how a part of a month counts (the 1961 Act said 'for every month or part of a month', and rule 269(b) of the Income-tax Rules, 2026 rounds a part month up only 'where the interest is to be calculated for every month or part of a month'). No official statement on part months under section 423 could be read; the department's FAQs on sections 423 to 426 are on incometaxindia.gov.in, which refuses automated access.",
+        "section": "Income-tax Act, 2025, section 423",
+        "corresponding_section": "Income-tax Act, 1961, section 234A",
+        "source": {
+          "title": "Income-tax Act, 2025 (No. 30 of 2025), Gazette of India Extraordinary, Part II, Section 1",
+          "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf",
+          "retrieved_at": "2026-12-30",
+          "quote": "423. (1) Where the return of income for any tax year is furnished after the due date or is not furnished, the assessee shall be liable to pay simple interest as per the following formula:— I = 1% x A x T where,— I = the interest payable; A = the amount of tax on which interest is payable, as specified in sub-section (2); T = number of months comprised in the period commencing on the date immediately following the starting date and ending on the end date, both specified in sub-section (2)."
+        }
+      },
+      "rounding": {
+        "amount_multiple": 100,
+        "part_month_is_full_month": true,
+        "section": "Income-tax Rules, 2026, section 269",
+        "corresponding_section": "Income-tax Rules, 1962, section 119A",
+        "source": {
+          "title": "Income-tax Rules, 2026 (G.S.R. 198(E), 20 March 2026), rule 269",
+          "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf",
+          "retrieved_at": "2026-12-30",
+          "quote": "269. Procedure to be followed in calculating interest under section 533(2)(u).— In calculating the interest payable by the assessee or the interest payable by the Central Government to the assessee under any provision of the Act,— ... (b) where the interest is to be calculated for every month or part of a month comprised in a period, any fraction of a month shall be deemed to be a full month and the interest shall be so calculated; and (c) the amount of tax, penalty or other sum, in respect of which such interest is to be calculated, shall be rounded off to the nearest multiple of ₹ 100 rupees and for this purpose any fraction of ₹ 100 shall be ignored and the amount so rounded off shall be deemed to be the amount in respect of which the interest is to be calculated."
+        }
+      },
+      "source": {
+        "title": "Income-tax Act, 2025 (No. 30 of 2025), Gazette of India Extraordinary, Part II, Section 1",
+        "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf",
+        "retrieved_at": "2026-12-30"
+      },
+      "notes": "Sections 403 to 410 (Part C, advance payment of tax) and 423 to 426 (Part E, interest chargeable in certain cases) of Chapter XIX of the Income-tax Act, 2025, Gazette pages 432 to 448. The Finance Act, 2026 (sections 93 to 95) changed only the tax-credit clauses of sections 423(4)(d), 424(2) and 425(5). The Income Tax Department's tax payments FAQ (Q14) says there is no policy change in the advance tax provisions.",
+      "last_verified": "2026-12-30",
+      "page_url": "https://calcbloc.com/india/advance-tax-due-dates/2026-27"
+    }
+  ],
+  "latest_year": "2026-27",
+  "years_available": [
+    "2024-25",
+    "2025-26",
+    "2026-27"
+  ],
+  "page_url": "https://calcbloc.com/india/advance-tax-due-dates/2026-27",
+  "calculator_url": "https://calcbloc.com/india/advance-tax-interest-calculator",
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/india/advance-tax-due-dates/2026-27",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

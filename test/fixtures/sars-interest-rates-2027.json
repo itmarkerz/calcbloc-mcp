@@ -1,0 +1,156 @@
+{
+  "tables": [
+    {
+      "id": "table1",
+      "title": "Table 1: interest on outstanding taxes, duties and levies, and on certain refunds",
+      "applies_to": "Interest rates charged on outstanding taxes, duties and levies and interest rates payable in respect of refunds of tax on successful appeals and certain delayed refunds (the 'prescribed rate'). For individuals this is the rate of interest on late provisional tax (Income Tax Act s89bis(2)) and on underpaid provisional tax (s89quat(2)).",
+      "legal_basis": "Prescribed rate linked to the rate under section 80(1)(b) of the Public Finance Management Act 1 of 1999",
+      "source": {
+        "title": "SARS Interest Rates – Table 1, Relevant Taxes (September 2026)",
+        "url": "https://www.sars.gov.za/legal-pub-irt-01-interest-rates-table-1/",
+        "retrieved_at": "2026-12-30"
+      },
+      "rule": {
+        "title": "SARS Interest Rates – Table 1 (September 2026), note under the table",
+        "url": "https://www.sars.gov.za/legal-pub-irt-01-interest-rates-table-1/",
+        "retrieved_at": "2026-12-30",
+        "quote": "As from 1 April 2003 the “prescribed rate” is linked to the rate determined in terms of section 80(1)(b) of the Public Finance Management Act 1 of 1999 (PFMA) but for relevant tax types, the amended rate only becomes effective from the first day of the second month following the date on which the PFMA rate comes into operation."
+      },
+      "current_rate": 0.105,
+      "rows": [
+        {
+          "table": "table1",
+          "effective_from": "2026-03-01",
+          "effective_to": "2026-08-31",
+          "rate": 0.1025,
+          "source_title": "SARS Interest Rates – Table 1 (September 2026 edition), page 2-3",
+          "source_url": "https://www.sars.gov.za/legal-pub-irt-01-interest-rates-table-1/",
+          "retrieved_at": "2026-12-30"
+        },
+        {
+          "table": "table1",
+          "effective_from": "2026-09-01",
+          "effective_to": null,
+          "rate": 0.105,
+          "source_title": "SARS Interest Rates – Table 1 (September 2026 edition), page 2-3",
+          "source_url": "https://www.sars.gov.za/legal-pub-irt-01-interest-rates-table-1/",
+          "retrieved_at": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "id": "table2",
+      "title": "Table 2: interest on credit amounts (overpaid provisional tax)",
+      "applies_to": "Interest rates payable on credit amounts (overpayment of provisional tax) under section 89quat(4) of the Income Tax Act 58 of 1962.",
+      "legal_basis": "Income Tax Act s89quat(4); four percentage points below the prescribed rate in every range shown",
+      "source": {
+        "title": "SARS Interest Rates – Table 2, Income Tax (September 2026)",
+        "url": "https://www.sars.gov.za/legal-pub-irt-02-interest-rates-table-2/",
+        "retrieved_at": "2026-12-30"
+      },
+      "rule": {
+        "title": "SARS Interest Rates – Table 2 (September 2026), note under the table",
+        "url": "https://www.sars.gov.za/legal-pub-irt-02-interest-rates-table-2/",
+        "retrieved_at": "2026-12-30",
+        "quote": "As from 1 April 2003 the “prescribed rate” is linked to the rate determined in terms of section 80(1)(b) of the Public Finance Management Act 1 of 1999 (PFMA) but for income tax purposes the rate only becomes effective as from the first day of the second month following the date on which the PFMA rate comes into operation."
+      },
+      "current_rate": 0.065,
+      "rows": [
+        {
+          "table": "table2",
+          "effective_from": "2026-03-01",
+          "effective_to": "2026-08-31",
+          "rate": 0.0625,
+          "source_title": "SARS Interest Rates – Table 2 (September 2026 edition), page 2-3",
+          "source_url": "https://www.sars.gov.za/legal-pub-irt-02-interest-rates-table-2/",
+          "retrieved_at": "2026-12-30"
+        },
+        {
+          "table": "table2",
+          "effective_from": "2026-09-01",
+          "effective_to": null,
+          "rate": 0.065,
+          "source_title": "SARS Interest Rates – Table 2 (September 2026 edition), page 2-3",
+          "source_url": "https://www.sars.gov.za/legal-pub-irt-02-interest-rates-table-2/",
+          "retrieved_at": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "id": "table3",
+      "title": "Table 3: official rate of interest (low-interest or interest-free loans)",
+      "applies_to": "The 'official rate of interest' defined in section 1(1) of the Income Tax Act 58 of 1962 (paragraph (a): a debt in rand). An employee who owes the employer (or an associated institution) a debt at no interest or below this rate is taxed on the difference as a fringe benefit. It is not a rate of interest on tax.",
+      "legal_basis": "Repo rate as announced by the South African Reserve Bank plus one percentage point",
+      "source": {
+        "title": "SARS Interest Rates – Table 3, Income Tax (October 2026)",
+        "url": "https://www.sars.gov.za/legal-pub-irt-03-interest-rates-table-3/",
+        "retrieved_at": "2026-12-30"
+      },
+      "rule": {
+        "title": "SARS Interest Rates – Table 3 (October 2026), note under the table",
+        "url": "https://www.sars.gov.za/legal-pub-irt-03-interest-rates-table-3/",
+        "retrieved_at": "2026-12-30",
+        "quote": "The official rate of interest is linked to the Repo rate plus one per cent. The official rate is applied from the first day of the month following the date on which that new Repo rate comes into operation."
+      },
+      "current_rate": 0.0825,
+      "rows": [
+        {
+          "table": "table3",
+          "effective_from": "2025-12-01",
+          "effective_to": "2026-05-31",
+          "rate": 0.0775,
+          "source_title": "SARS Interest Rates – Table 3 (October 2026 edition), page 3",
+          "source_url": "https://www.sars.gov.za/legal-pub-irt-03-interest-rates-table-3/",
+          "retrieved_at": "2026-12-30"
+        },
+        {
+          "table": "table3",
+          "effective_from": "2026-06-01",
+          "effective_to": "2026-09-30",
+          "rate": 0.08,
+          "source_title": "SARS Interest Rates – Table 3 (October 2026 edition), page 3",
+          "source_url": "https://www.sars.gov.za/legal-pub-irt-03-interest-rates-table-3/",
+          "retrieved_at": "2026-12-30"
+        },
+        {
+          "table": "table3",
+          "effective_from": "2026-10-01",
+          "effective_to": null,
+          "rate": 0.0825,
+          "source_title": "SARS Interest Rates – Table 3 (October 2026 edition), page 3",
+          "source_url": "https://www.sars.gov.za/legal-pub-irt-03-interest-rates-table-3/",
+          "retrieved_at": "2026-12-30"
+        }
+      ]
+    }
+  ],
+  "year_of_assessment": {
+    "year": 2027,
+    "start": "2026-03-01",
+    "end": "2027-02-28"
+  },
+  "years_available": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026,
+    2027
+  ],
+  "source": {
+    "title": "SARS Tables of Interest Rates",
+    "url": "https://www.sars.gov.za/legal-counsel/legal-counsel-publications/tables-of-interest-rates/",
+    "retrieved_at": "2026-12-30"
+  },
+  "notes": "The Tables of Interest Rates page splits SARS interest into three categories and links each table as a PDF. The ranges here start with the one in force on 1 January 2020 (Tables 1 and 2: from 1 November 2019; Table 3: from 1 August 2019); the PDFs go back to the 1980s. Cross-checks on 2026-12-30: the SARB Monetary Policy Committee left the repo rate at 7.25% on 19 November 2026, consistent with Table 3's 8.25% from 1 October 2026 (repo plus one percentage point). The SARS Guide for Provisional Tax (GEN-PT-01-G01, revision 28) quotes different 2025 rates in section 13 (10.25% from 1 March 2025 and from 1 December 2025); Table 1 is SARS's published table, so its figures are stored.",
+  "last_verified": "2026-12-30",
+  "page_url": "https://calcbloc.com/south-africa/sars-interest-rates/2027",
+  "calculator_url": "https://calcbloc.com/south-africa/sars-provisional-tax-penalty-calculator",
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/south-africa/sars-interest-rates/2027",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

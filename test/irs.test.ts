@@ -74,7 +74,7 @@ describe("schema: the 0.7.0 tools (API 1.14)", () => {
       expect(readme).toContain(`| \`${n}\` |`);
       expect(readme).toContain(`### \`${n}\``);
     }
-    expect(readme).toContain("sixteen read-only tools");
+    expect(readme).toContain("twenty-eight read-only tools");
   });
 });
 

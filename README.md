@@ -37,7 +37,7 @@ Ask your assistant things like:
 - "I exercise 1,000 EMI options worth £12 a share with an exercise price of £3: what tax do I pay?"
 - "What is the maximum withholding tax on royalties paid from India to a UK company under the treaty?"
 
-The server provides sixteen read-only tools:
+The server provides twenty-eight read-only tools:
 
 | Tool | What it returns |
 | --- | --- |
@@ -56,6 +56,18 @@ The server provides sixteen read-only tools:
 | `get_tax_treaties` | Double taxation treaty withholding limits (dividends, interest, royalties, technical fees), relief method, dates and MLI status |
 | `get_irs_interest_rates` | IRS quarterly interest rates since 2020 (underpayment, overpayment, large corporate), each with its Revenue Ruling |
 | `calculate_estimated_tax_penalty` | US estimated tax underpayment penalty (Form 2210, regular method) for 2024 to 2026, per installment and rate period |
+| `get_hmrc_interest_rates` | HMRC late payment and repayment interest rates since 2018 (and the Corporation Tax instalment rates), each range with its GOV.UK source |
+| `calculate_hmrc_late_payment_interest` | UK Self Assessment late payment interest and penalties (standard or Making Tax Digital) for 2023-24 to 2026-27 |
+| `get_india_advance_tax_rules` | India's advance tax instalments and interest rules (234A/B/C, 423/424/425) for 2024-25 to 2026-27, with sections in both Acts |
+| `calculate_india_advance_tax_interest` | India interest on short or late advance tax (234B/234C, 424/425) and, where computed, a late return, month by month |
+| `get_ird_uomi_rates` | Inland Revenue (New Zealand) use of money interest rates since 2019, each with its regulations |
+| `calculate_nz_provisional_tax_interest` | New Zealand provisional tax use of money interest and late payment penalties (standard option) for 2025 to 2027 |
+| `get_sars_interest_rates` | SARS interest rate Tables 1, 2 and 3 (prescribed rate, credit amounts, official rate) since 2019 |
+| `calculate_sars_provisional_tax_penalty` | South African provisional tax penalties and interest for the 2025 to 2027 years of assessment |
+| `get_cra_interest_rates` | CRA prescribed interest rates by quarter since 2021 Q4 (overdue taxes, overpayments, taxable benefit, PLOI) |
+| `calculate_cra_instalment_interest` | Canadian instalment interest, instalment penalty and balance-owing interest for 2024 to 2026 |
+| `get_ato_interest_rates` | ATO general interest charge (GIC) and shortfall interest charge (SIC) rates by quarter, annual and daily as published |
+| `calculate_ato_interest_charge` | ATO GIC on a late payment (with part-payments) or SIC on an amended assessment, by quarter |
 | `list_countries` | Supported countries, tax years, regions and the options each calculation accepts |
 
 Calculations run on CalcBloc's public API ([calcbloc.com/developers](https://calcbloc.com/developers?utm_source=calcbloc-mcp&utm_medium=readme&utm_campaign=itmarkerz-oss)), the same engines and data as the calculators on calcbloc.com. Every result includes:
@@ -359,6 +371,115 @@ The penalty for underpaying US estimated tax (IRC 6654) for an individual, by th
 | `prior_year_full_year`, `prior_year_resident` | boolean | Default true; they decide whether last year's tax and the no-tax-last-year exception can be used. |
 
 Returns the required annual payment and which test set it, whether a safe harbor or exception applies, and for each of the four installments the amount due, what was paid on time, the days late and the penalty for each rate period (late amount × days ÷ days in the year × the IRS underpayment rate; simple interest, 366-day years in leap years), with the Revenue Ruling of every rate. Weekend and legal-holiday due dates move to the next business day. Not covered: Schedule AI (annualized income), waivers, farmers and fishers (Form 2210-F), estates and trusts, Form 1040-NR filers without wages, disaster postponements. An estimate, not tax advice.
+
+### Interest rates and late payment interest (API 1.15)
+
+Six countries, two tools each: the tax authority's published interest rates, and a calculator of the interest (and penalties) on tax paid late or short. The rate tools return only published rates, each with its official source; nothing is projected. Every calculation is an estimate, not tax advice, and cites the official sources and the calcbloc.com calculator page. Where a tool takes `payments`, give up to 8 `{date, amount}` items in any order.
+
+### `get_hmrc_interest_rates`
+
+HMRC's late payment and repayment interest rates for Income Tax, National Insurance, CGT, SDLT, VAT and the other main UK taxes, as dated ranges from 21 August 2018 (late payment interest is Bank Rate plus 4% from 6 April 2025), copied from HMRC's table on GOV.UK.
+
+| Argument | Type | Notes |
+| --- | --- | --- |
+| `tax_year` | string | UK tax year, e.g. `2026-27`: only the ranges in force during it. |
+| `from`, `to` | string | Only ranges in force between these dates (YYYY-MM-DD). |
+| `table` | string | `main` (default) or `ct-instalments` (Corporation Tax quarterly instalment rates). |
+
+### `calculate_hmrc_late_payment_interest`
+
+Late payment interest and penalties on UK Self Assessment payments for tax years 2023-24 to 2026-27: simple interest day by day at HMRC's rate, and either the standard 5% penalties at 30 days, 6 and 12 months or the Making Tax Digital for Income Tax penalties.
+
+| Argument | Type | Notes |
+| --- | --- | --- |
+| `tax_year` | string | `2023-24` to `2026-27` (default: the year whose balancing payment is due next). |
+| `poa1_amount`, `poa1_paid_on` | number, string | First payment on account (due 31 January in the tax year) and the date it was paid. |
+| `poa2_amount`, `poa2_paid_on` | number, string | Second payment on account (due 31 July after the tax year). |
+| `balancing_amount`, `balancing_paid_on` | number, string | Balancing payment (due 31 January after the tax year). At least one pair is needed. |
+| `penalty_regime` | string | `standard` (default) or `mtd`. |
+| `mtd_first_year` | boolean | With `mtd`: the first year under the new penalties. |
+
+### `get_india_advance_tax_rules`
+
+India's advance tax instalments (15%, 45%, 75%, 100% by 15 June, September, December and March) and the interest rules: sections 234A, 234B and 234C of the Income-tax Act, 1961 for 2024-25 and 2025-26, sections 423, 424 and 425 of the Income-tax Act, 2025 from 2026-27, each with its section in both Acts and its source in the Gazette of India. Argument: `year` (`2024-25`, `2025-26` or `2026-27`; every year when omitted). Late return interest (234A/423) is not computed by CalcBloc for every year; the answer says when and why.
+
+### `calculate_india_advance_tax_interest`
+
+The interest for deferment of instalments (234C/425), default in advance tax (234B/424) and, where computed, a late return (234A), month by month, with amounts rounded down to ₹100 and part months counted as full months.
+
+| Argument | Type | Notes |
+| --- | --- | --- |
+| `net_tax` | number, required | Tax for the year (with surcharge and cess) less TDS/TCS, in INR. |
+| `year` | string | `2024-25`, `2025-26` or `2026-27` (default: the latest). |
+| `payments` | array | Advance tax payments `{date, amount}`. |
+| `presumptive`, `senior_no_business` | boolean | Presumptive income (one instalment); a resident senior with no business income (no advance tax). |
+| `balance_paid_on`, `return_filed_on` | string | When the rest of the tax was paid (default 31 July after the year) and when the return was filed. |
+| `due_date_kind` | string | `other` (default), `businessNoAudit`, `audit` or `transferPricing`. |
+| `special_income_tax`, `special_income_arose` | number, string | Tax on capital gains, dividends and similar income, and when it arose (relief from 234C/425). |
+
+### `get_ird_uomi_rates`
+
+Inland Revenue's use of money interest rates for New Zealand by effective date, from the rates in force on 1 January 2020: the underpayment rate charged on unpaid tax and the overpayment rate paid on overpaid tax, each with the regulations that set it. Arguments: `year` (calendar year), `from`, `to`.
+
+### `calculate_nz_provisional_tax_interest`
+
+Use of money interest and late payment penalties on New Zealand provisional tax (standard option, 31 March balance date) for tax years 2025, 2026 and 2027, with the $60,000 RIT rule.
+
+| Argument | Type | Notes |
+| --- | --- | --- |
+| `rit`, `prior_rit` | number, required | Residual income tax for the year and for last year (NZD). |
+| `year` | integer | `2025`, `2026` or `2027`, named after the 31 March the year ends on. |
+| `payments` | array | Provisional and end-of-year tax payments `{date, amount}`. |
+| `agent_extension`, `prior_return_filed`, `rit_two_years_ago` | boolean, string, number | A tax agent's extension of time, when last year's return was filed (`by-p1`, `by-p2`, `by-p3`, `after-p3`) and the RIT of two years ago. |
+| `interest_to` | string | Last day of the interest calculation. |
+
+### `get_sars_interest_rates`
+
+The SARS Tables of Interest Rates as dated ranges from 2019: Table 1 (prescribed rate on outstanding tax, also provisional tax interest), Table 2 (credit amounts) and Table 3 (official rate for low-interest loans). Arguments: `table` (`table1`, `table2`, `table3`; all three when omitted), `year` (year of assessment, e.g. `2027` = March 2026 to February 2027), `from`, `to`.
+
+### `calculate_sars_provisional_tax_penalty`
+
+Provisional tax penalties and interest for a South African individual with a February year end, years of assessment 2025 to 2027: the 10% late payment penalty, interest on late payments, the 20% underestimation penalty and interest on underpayment.
+
+| Argument | Type | Notes |
+| --- | --- | --- |
+| `taxable_income`, `first_estimate`, `second_estimate` | number, required | Taxable income as assessed and the two IRP6 estimates (ZAR). |
+| `assessment_date` | string, required | Date of the assessment (ITA34). |
+| `year` | integer | `2025`, `2026` (default) or `2027`. |
+| `payments` | array | `{period, date, amount}` with `period` `first`, `second` or `top_up`. |
+| `age_group`, `basic_amount`, `second_estimate_on_time`, `paye_first_period`, `paye_year`, `medical_credit`, `first_due`, `second_due` | | Rebates, the basic amount, a late second IRP6, PAYE, the medical tax credit and overrides of the amounts due. |
+
+### `get_cra_interest_rates`
+
+The CRA's prescribed interest rates for each quarter from 2021 Q4: overdue taxes (also instalment interest, compounded daily), non-corporate and corporate overpayments, taxable benefits and pertinent loans (PLOI), each with its CRA announcement. Arguments: `year`, `from`, `to`.
+
+### `calculate_cra_instalment_interest`
+
+Canadian instalment interest by the CRA's offset method on the option with the least interest, the instalment penalty and interest on a balance owing after April 30, for tax years 2024 to 2026. Interest stops at the last day with a published CRA rate, and the answer says so.
+
+| Argument | Type | Notes |
+| --- | --- | --- |
+| `net_tax_owing`, `prior_net_tax_owing`, `second_prior_net_tax_owing` | number, required | Net tax owing for the tax year and the two years before (CAD). |
+| `year` | integer | `2024`, `2025` or `2026`. |
+| `payments` | array | Instalment payments `{date, amount}`, up to April 30 of the next year. |
+| `cpp_ei`, `prior_cpp_ei`, `second_prior_cpp_ei` | number | CPP and EI payable on self-employment for each year. |
+| `quebec`, `received_reminder` | boolean | Quebec resident ($1,800 threshold); received a CRA reminder (default true). |
+| `balance_owing`, `balance_paid_on` | number, string | Tax unpaid after April 30 and the day it was paid. |
+
+### `get_ato_interest_rates`
+
+The ATO's general interest charge rates from July 1999 and shortfall interest charge rates from April 2005, by quarter, with the annual and daily rates exactly as the ATO publishes them. Arguments: `charge` (`gic` or `sic`), `income_year` (e.g. `2026-27`), `from`, `to`.
+
+### `calculate_ato_interest_charge`
+
+The ATO general interest charge on an amount paid late (with part-payments) or the shortfall interest charge on extra tax from an amended assessment, compounding daily at the published daily rate, with a breakdown by quarter.
+
+| Argument | Type | Notes |
+| --- | --- | --- |
+| `amount` | number, required | GIC: the amount unpaid on its due date. SIC: the shortfall (AUD). |
+| `due_date`, `end_date` | string, required | GIC: due date and the date paid in full. SIC: the original due date and the date of the amended assessment notice. |
+| `charge` | string | `gic` (default) or `sic`. |
+| `payments` | array | GIC only: part-payments `{date, amount}`. |
 
 ### `list_countries`
 

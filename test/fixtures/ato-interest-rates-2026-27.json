@@ -1,0 +1,179 @@
+{
+  "quarters": [
+    {
+      "charge": "gic",
+      "quarter": "2026-Q3",
+      "label": "July – September 2026",
+      "income_year": "2026-27",
+      "effective_from": "2026-07-01",
+      "effective_to": "2026-09-30",
+      "annual_rate": 0.1143,
+      "daily_rate": 0.0003131507,
+      "annual_rate_published": "11.43%",
+      "daily_rate_published": "0.03131507%",
+      "source_url": "https://www.ato.gov.au/tax-rates-and-codes/general-interest-charge-rates",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "charge": "gic",
+      "quarter": "2026-Q4",
+      "label": "October – December 2026",
+      "income_year": "2026-27",
+      "effective_from": "2026-10-01",
+      "effective_to": "2026-12-31",
+      "annual_rate": 0.1151,
+      "daily_rate": 0.0003153425,
+      "annual_rate_published": "11.51%",
+      "daily_rate_published": "0.03153425%",
+      "source_url": "https://www.ato.gov.au/tax-rates-and-codes/general-interest-charge-rates",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "charge": "gic",
+      "quarter": "2027-Q1",
+      "label": "January – March 2027",
+      "income_year": "2026-27",
+      "effective_from": "2027-01-01",
+      "effective_to": "2027-03-31",
+      "annual_rate": 0.1193,
+      "daily_rate": 0.0003268493,
+      "annual_rate_published": "11.93%",
+      "daily_rate_published": "0.03268493%",
+      "source_url": "https://www.ato.gov.au/tax-rates-and-codes/general-interest-charge-rates",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "charge": "sic",
+      "quarter": "2026-Q3",
+      "label": "July – September 2026",
+      "income_year": "2026-27",
+      "effective_from": "2026-07-01",
+      "effective_to": "2026-09-30",
+      "annual_rate": 0.0743,
+      "daily_rate": 0.0002035616,
+      "annual_rate_published": "7.43%",
+      "daily_rate_published": "0.02035616%",
+      "source_url": "https://www.ato.gov.au/tax-rates-and-codes/shortfall-interest-charge-rates",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "charge": "sic",
+      "quarter": "2026-Q4",
+      "label": "October – December 2026",
+      "income_year": "2026-27",
+      "effective_from": "2026-10-01",
+      "effective_to": "2026-12-31",
+      "annual_rate": 0.0751,
+      "daily_rate": 0.0002057534,
+      "annual_rate_published": "7.51%",
+      "daily_rate_published": "0.02057534%",
+      "source_url": "https://www.ato.gov.au/tax-rates-and-codes/shortfall-interest-charge-rates",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "charge": "sic",
+      "quarter": "2027-Q1",
+      "label": "January – March 2027",
+      "income_year": "2026-27",
+      "effective_from": "2027-01-01",
+      "effective_to": "2027-03-31",
+      "annual_rate": 0.0793,
+      "daily_rate": 0.0002172603,
+      "annual_rate_published": "7.93%",
+      "daily_rate_published": "0.02172603%",
+      "source_url": "https://www.ato.gov.au/tax-rates-and-codes/shortfall-interest-charge-rates",
+      "retrieved_at": "2026-12-30"
+    }
+  ],
+  "latest_quarter": "2027-Q1",
+  "income_years_available": [
+    "1999-00",
+    "2000-01",
+    "2001-02",
+    "2002-03",
+    "2003-04",
+    "2004-05",
+    "2005-06",
+    "2006-07",
+    "2007-08",
+    "2008-09",
+    "2009-10",
+    "2010-11",
+    "2011-12",
+    "2012-13",
+    "2013-14",
+    "2014-15",
+    "2015-16",
+    "2016-17",
+    "2017-18",
+    "2018-19",
+    "2019-20",
+    "2020-21",
+    "2021-22",
+    "2022-23",
+    "2023-24",
+    "2024-25",
+    "2025-26",
+    "2026-27"
+  ],
+  "sources": [
+    {
+      "title": "ATO: General interest charge (GIC) rates (QC16145, last updated 7 December 2026)",
+      "url": "https://www.ato.gov.au/tax-rates-and-codes/general-interest-charge-rates",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "ATO: Shortfall interest charge (SIC) rates (QC18426, last updated 7 December 2026)",
+      "url": "https://www.ato.gov.au/tax-rates-and-codes/shortfall-interest-charge-rates",
+      "retrieved_at": "2026-12-30"
+    }
+  ],
+  "rules": {
+    "gic_rate": {
+      "title": "Taxation Administration Act 1953, s 8AAD(1) (compilation No. 228, 27 November 2026, Federal Register of Legislation)",
+      "url": "https://www.legislation.gov.au/C1953A00001/latest/text",
+      "retrieved_at": "2026-12-30",
+      "quote": "The general interest charge rate for a day is the rate worked out by adding 7 percentage points to the base interest rate for that day, and dividing that total by the number of days in the calendar year."
+    },
+    "gic_amount": {
+      "title": "Taxation Administration Act 1953, s 8AAC(3) (compilation No. 228, 27 November 2026, Federal Register of Legislation)",
+      "url": "https://www.legislation.gov.au/C1953A00001/latest/text",
+      "retrieved_at": "2026-12-30",
+      "quote": "If the charge is not payable under section 8AAZF of this Act or Division 296 of the Income Tax Assessment Act 1997, but applies to an amount that remains unpaid (the original unpaid amount), then the charge is worked out by multiplying the general interest charge rate for that day by the sum of so much of the following amounts as remains unpaid: (a) the charge from previous days; (b) the original unpaid amount."
+    },
+    "gic_period": {
+      "title": "Income Tax Assessment Act 1997, s 5-15 (compilation No. 269, 1 December 2026, Federal Register of Legislation)",
+      "url": "https://www.legislation.gov.au/C2004A05138/latest/text",
+      "retrieved_at": "2026-12-30",
+      "quote": "If an amount of income tax or shortfall interest charge that you are liable to pay remains unpaid after the time by which it is due to be paid, you are liable to pay the general interest charge on the unpaid amount for each day in the period that: (a) starts at the beginning of the day on which the amount was due to be paid; and (b) finishes at the end of the last day on which, at the end of the day, any of the following remains unpaid: (i) the income tax or shortfall interest charge; (ii) general interest charge on any of the income tax or shortfall interest charge."
+    },
+    "sic_rate": {
+      "title": "ATO: Shortfall interest charge (SIC) rates, How SIC is calculated",
+      "url": "https://www.ato.gov.au/tax-rates-and-codes/shortfall-interest-charge-rates",
+      "retrieved_at": "2026-12-30",
+      "quote": "SIC is calculated on a daily compounding basis. The formula for calculating SIC is provided in section 280-105 of Schedule 1 to the Taxation Administration Act 1953. It uses a base interest rate and an uplift factor of 3%."
+    },
+    "sic_period": {
+      "title": "Taxation Administration Act 1953, Schedule 1, s 280-100(1) and (2) (compilation No. 228, 27 November 2026, Federal Register of Legislation)",
+      "url": "https://www.legislation.gov.au/C1953A00001/latest/text",
+      "retrieved_at": "2026-12-30",
+      "quote": "(1) You are liable to pay shortfall interest charge on an additional amount of income tax that you are liable to pay because the Commissioner amends your assessment for an income year. (2) The liability is for each day in the period: (a) beginning at the start of the day on which income tax under your first assessment for that income year was due to be paid, or would have been due to be paid if there had been any; and (b) ending at the end of the day before the day on which the Commissioner gave you notice of the amended assessment."
+    },
+    "not_deductible": {
+      "title": "Income Tax Assessment Act 1997, s 26-5(1A) (compilation No. 269, 1 December 2026, Federal Register of Legislation)",
+      "url": "https://www.legislation.gov.au/C2004A05138/latest/text",
+      "retrieved_at": "2026-12-30",
+      "quote": "(1A) Without limiting paragraph (1)(a), you cannot deduct under this Act the general interest charge or the shortfall interest charge."
+    }
+  },
+  "page_last_updated": "2026-12-07",
+  "last_verified": "2026-12-30",
+  "page_url": "https://calcbloc.com/australia/ato-interest-rates/2026-27",
+  "calculator_url": "https://calcbloc.com/australia/ato-interest-calculator",
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/australia/ato-interest-rates/2026-27",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

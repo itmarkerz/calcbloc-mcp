@@ -1,0 +1,163 @@
+{
+  "year": "2026-27",
+  "act": "Income-tax Act, 2025",
+  "total_interest": 4900,
+  "net_tax": 200000,
+  "advance_tax_paid": 120000,
+  "liable_to_advance_tax": true,
+  "not_liable_reason": null,
+  "presumptive": false,
+  "deferral_interest": {
+    "section": "425",
+    "interest": 1700,
+    "relief_applied": false,
+    "relief_refused": false,
+    "instalments": [
+      {
+        "number": 1,
+        "due_date": "2026-06-15",
+        "required_share": 0.15,
+        "tax_due": 200000,
+        "required": 30000,
+        "paid_by_due_date": 30000,
+        "no_interest_if_paid_share": 0.12,
+        "no_interest_rule_met": false,
+        "shortfall": 0,
+        "amount_for_interest": 0,
+        "rate": 0.03,
+        "rate_text": "3%",
+        "interest": 0,
+        "relief_excluded": 0
+      },
+      {
+        "number": 2,
+        "due_date": "2026-09-15",
+        "required_share": 0.45,
+        "tax_due": 200000,
+        "required": 90000,
+        "paid_by_due_date": 80000,
+        "no_interest_if_paid_share": 0.36,
+        "no_interest_rule_met": true,
+        "shortfall": 0,
+        "amount_for_interest": 0,
+        "rate": 0.03,
+        "rate_text": "3%",
+        "interest": 0,
+        "relief_excluded": 0
+      },
+      {
+        "number": 3,
+        "due_date": "2026-12-15",
+        "required_share": 0.75,
+        "tax_due": 200000,
+        "required": 150000,
+        "paid_by_due_date": 120000,
+        "no_interest_if_paid_share": null,
+        "no_interest_rule_met": false,
+        "shortfall": 30000,
+        "amount_for_interest": 30000,
+        "rate": 0.03,
+        "rate_text": "3%",
+        "interest": 900,
+        "relief_excluded": 0
+      },
+      {
+        "number": 4,
+        "due_date": "2027-03-15",
+        "required_share": 1,
+        "tax_due": 200000,
+        "required": 200000,
+        "paid_by_due_date": 120000,
+        "no_interest_if_paid_share": null,
+        "no_interest_rule_met": false,
+        "shortfall": 80000,
+        "amount_for_interest": 80000,
+        "rate": 0.01,
+        "rate_text": "1%",
+        "interest": 800,
+        "relief_excluded": 0
+      }
+    ]
+  },
+  "shortfall_interest": {
+    "section": "424",
+    "applies": true,
+    "paid_share": 0.6,
+    "shortfall": 80000,
+    "amount_for_interest": 80000,
+    "from": "2027-04-01",
+    "to": "2027-07-25",
+    "months": 4,
+    "interest": 3200,
+    "by_month": [
+      {
+        "month": "April 2027",
+        "from": "2027-04-01",
+        "to": "2027-04-30",
+        "amount": 80000,
+        "rate": 0.01,
+        "interest": 800
+      },
+      {
+        "month": "May 2027",
+        "from": "2027-05-01",
+        "to": "2027-05-31",
+        "amount": 80000,
+        "rate": 0.01,
+        "interest": 800
+      },
+      {
+        "month": "June 2027",
+        "from": "2027-06-01",
+        "to": "2027-06-30",
+        "amount": 80000,
+        "rate": 0.01,
+        "interest": 800
+      },
+      {
+        "month": "July 2027",
+        "from": "2027-07-01",
+        "to": "2027-07-25",
+        "amount": 80000,
+        "rate": 0.01,
+        "interest": 800
+      }
+    ]
+  },
+  "late_return_interest": {
+    "section": "423",
+    "computed": false,
+    "due_date": null,
+    "filed_on": null,
+    "late": false,
+    "amount_for_interest": 0,
+    "months": 0,
+    "interest": null,
+    "by_month": [],
+    "not_computed_reason": "Section 423(1): I = 1% x A x T, where A is the tax on the total income less tax paid (advance tax, TDS/TCS and the listed reliefs and credits, section 423(4)(d)) and T the number of months from the day after the due date to the date the return is furnished. NOT COMPUTED for this year: the Act counts T as a 'number of months' and does not say how a part of a month counts (the 1961 Act said 'for every month or part of a month', and rule 269(b) of the Income-tax Rules, 2026 rounds a part month up only 'where the interest is to be calculated for every month or part of a month'). No official statement on part months under section 423 could be read; the department's FAQs on sections 423 to 426 are on incometaxindia.gov.in, which refuses automated access."
+  },
+  "notes": [
+    "Simple interest. The amount is rounded down to a multiple of ₹100 and part of a month counts as a full month (rule 119A of the Income-tax Rules, 1962 / rule 269 of the Income-tax Rules, 2026).",
+    "The balance of tax is taken as paid in full on balance_paid_on. An estimate, not tax advice. Not covered: assessments and reassessments, updated returns, interest already paid, waivers, advance tax ordered by the Assessing Officer, due dates moved by CBDT orders."
+  ],
+  "sources": [
+    {
+      "title": "Income-tax Act, 2025 (No. 30 of 2025), Gazette of India Extraordinary, Part II, Section 1",
+      "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Income-tax Rules, 2026 (G.S.R. 198(E), 20 March 2026), rule 269",
+      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf",
+      "retrieved_at": "2026-12-30"
+    }
+  ],
+  "page_url": "https://calcbloc.com/india/advance-tax-interest-calculator",
+  "rules_url": "https://calcbloc.com/india/advance-tax-due-dates/2026-27",
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/india/advance-tax-interest-calculator",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

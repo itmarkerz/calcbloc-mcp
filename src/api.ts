@@ -726,6 +726,407 @@ export interface EstimatedTaxPenaltyResponse {
   attribution?: { url?: string; text?: string };
 }
 
+/* API 1.15+: tax authority interest rates and late payment interest (UK, India, New Zealand, South Africa, Canada, Australia). */
+
+/** An official source as the 1.15 interest endpoints give it (a rule also has the quoted text). */
+export interface ApiSourceRef {
+  title: string;
+  url: string;
+  retrieved_at?: string;
+  quote?: string;
+}
+
+type Attribution = { url?: string; text?: string };
+
+/** GET /hmrc-interest-rates: main has late_payment and repayment; ct-instalments has the two instalment rates. */
+export interface HmrcRateRange {
+  effective_from: string;
+  effective_to: string | null;
+  late_payment?: number;
+  repayment?: number;
+  underpaid_instalments?: number;
+  overpaid_instalments?: number;
+  source_url: string;
+  retrieved_at: string;
+}
+
+export interface HmrcInterestRatesResponse {
+  table: "main" | "ct-instalments";
+  ranges: HmrcRateRange[];
+  current: { effective_from: string; late_payment: number; repayment: number };
+  tax_years_available: string[];
+  source: ApiSourceRef;
+  rules: Record<string, ApiSourceRef & { notes?: string }>;
+  notes?: string;
+  last_verified: string;
+  page_url: string;
+  calculator_url: string;
+  attribution?: Attribution;
+}
+
+export interface HmrcLatePaymentResponse {
+  tax_year: string;
+  penalty_regime: "standard" | "mtd";
+  mtd_first_year: boolean;
+  total: number;
+  total_interest: number;
+  total_penalties: number;
+  projected: boolean;
+  rates_checked_at: string;
+  charges: {
+    charge: string;
+    label: string;
+    amount: number;
+    due_date: string;
+    paid_on: string;
+    days_late: number;
+    interest: number;
+    lines: { from: string; to: string; days: number; rate: number; days_in_year: number; interest: number; rate_from: string; projected: boolean }[];
+  }[];
+  penalties: { id: string; label: string; date: string; base: number; rate: number; amount: number; lines?: { from: string; to: string; days: number; days_in_year: number; amount: number }[] }[];
+  due_dates: { payment_on_account_1: string; payment_on_account_2: string; balancing_payment: string };
+  notes: string[];
+  sources: ApiSourceRef[];
+  page_url: string;
+  rates_url: string;
+  attribution?: Attribution;
+}
+
+type IndiaRule = { section: string; corresponding_section: string; source: ApiSourceRef };
+
+export interface IndiaAdvanceTaxYear {
+  year: string;
+  act: string;
+  label: string;
+  year_start: string;
+  year_end: string;
+  sections: { late_return: string; shortfall: string; deferral: string };
+  liability: IndiaRule & { threshold: number; senior_age: number };
+  instalments: IndiaRule & { regular: { due_date: string; cumulative_share: number }[]; presumptive_due_date: string; counts_if_paid_by: string };
+  deferral_interest: IndiaRule & {
+    regular: { due_date: string; required_share: number; no_interest_if_paid_share: number | null; rate: number; rate_text: string }[];
+    presumptive: { due_date: string; rate: number; rate_text: string };
+  };
+  deferral_relief: IndiaRule & { incomes: { id: string; label: string; reference: string }[] };
+  shortfall_interest: IndiaRule & { monthly_rate: number; free_if_paid_share: number; starts_on: string };
+  late_return_interest: IndiaRule & {
+    monthly_rate: number;
+    computed_by_calculator: boolean;
+    due_dates: { other: string; business_no_audit: string; audit: string; transfer_pricing: string; source: ApiSourceRef } | null;
+    notes?: string;
+  };
+  rounding: IndiaRule & { amount_multiple: number; part_month_is_full_month: boolean };
+  source: ApiSourceRef;
+  notes?: string;
+  last_verified: string;
+  page_url: string;
+}
+
+export interface IndiaAdvanceTaxResponse {
+  years: IndiaAdvanceTaxYear[];
+  latest_year: string;
+  years_available?: string[];
+  page_url: string;
+  calculator_url: string;
+  attribution?: Attribution;
+}
+
+type IndiaMonth = { month: string; from: string; to: string; amount: number; rate: number; interest: number };
+
+export interface IndiaAdvanceTaxInterestResponse {
+  year: string;
+  act: string;
+  total_interest: number;
+  net_tax: number;
+  advance_tax_paid: number;
+  liable_to_advance_tax: boolean;
+  not_liable_reason: string | null;
+  presumptive: boolean;
+  deferral_interest: {
+    section: string;
+    interest: number;
+    relief_applied: boolean;
+    relief_refused: boolean;
+    instalments: {
+      number: number;
+      due_date: string;
+      required_share: number;
+      tax_due: number;
+      required: number;
+      paid_by_due_date: number;
+      no_interest_if_paid_share: number | null;
+      no_interest_rule_met: boolean;
+      shortfall: number;
+      amount_for_interest: number;
+      rate: number;
+      rate_text: string;
+      interest: number;
+      relief_excluded: number;
+    }[];
+  };
+  shortfall_interest: { section: string; applies: boolean; paid_share: number; shortfall: number; amount_for_interest: number; from: string; to: string; months: number; interest: number; by_month: IndiaMonth[] };
+  late_return_interest: {
+    section: string;
+    computed: boolean;
+    due_date: string | null;
+    filed_on: string | null;
+    late: boolean;
+    amount_for_interest: number;
+    months: number;
+    interest: number | null;
+    by_month: IndiaMonth[];
+    not_computed_reason?: string;
+  };
+  notes: string[];
+  sources: ApiSourceRef[];
+  page_url: string;
+  rules_url: string;
+  attribution?: Attribution;
+}
+
+export interface UomiPeriod {
+  effective_from: string;
+  effective_to: string | null;
+  underpayment: number;
+  overpayment: number;
+  instrument: string;
+  instrument_ref: string;
+  made_on: string;
+  source_url: string;
+  retrieved_at: string;
+}
+
+export interface IrdUomiRatesResponse {
+  periods: UomiPeriod[];
+  current: { effective_from: string; underpayment: number; overpayment: number; instrument?: string };
+  years_available?: number[];
+  source: ApiSourceRef;
+  rules?: { daily?: ApiSourceRef; formula?: ApiSourceRef & { divisor?: number }; threshold?: ApiSourceRef & { amount?: number }; rate_setting?: ApiSourceRef };
+  last_verified: string;
+  page_url: string;
+  calculator_url?: string;
+  attribution?: Attribution;
+}
+
+export interface NzProvisionalInterestResponse {
+  tax_year: number;
+  period: { start: string; end: string };
+  method: string;
+  rit: number;
+  prior_rit: number;
+  provisional_taxpayer: boolean;
+  provisional_tax: number;
+  interest_rule: string;
+  outcome_text: string;
+  interest_from: string;
+  interest_to: string;
+  credit_interest_allowed: boolean;
+  debit_interest: number;
+  credit_interest: number;
+  net_interest: number;
+  late_payment_penalties: number;
+  total_interest_and_penalties: number;
+  total_paid: number;
+  balance_at_end: number;
+  instalments: { number: number; due_date: string; payable_by: string; amount: number; basis: string; due_for_interest: number; paid_on_time: number; unpaid_after_due_date: number; on_time: boolean }[];
+  end_of_year_tax: { due_date: string; payable_by: string; amount: number; unpaid_after_due_date: number };
+  interest_periods: { from: string; to: string; days: number; kind: string; amount: number; rate: number; interest: number; instrument_ref: string; source_url: string }[];
+  penalties: { on: string; due_date: string; stage: string; imposed_on: string; base: number; rate: number; penalty: number }[];
+  rates_projected_after: string | null;
+  holidays_unchecked: string[];
+  notes: string[];
+  sources: ApiSourceRef[];
+  page_url: string;
+  rates_url: string;
+  attribution?: Attribution;
+}
+
+export interface SarsRateRow {
+  table: string;
+  effective_from: string;
+  effective_to: string | null;
+  rate: number;
+  source_title: string;
+  source_url: string;
+  retrieved_at: string;
+}
+
+export interface SarsInterestRatesResponse {
+  tables: { id: string; title: string; applies_to: string; legal_basis: string; source: ApiSourceRef; rule: ApiSourceRef; current_rate: number; rows: SarsRateRow[] }[];
+  year_of_assessment?: { year: number; start: string; end: string };
+  years_available?: number[];
+  source: ApiSourceRef;
+  notes?: string;
+  last_verified: string;
+  page_url: string;
+  calculator_url?: string;
+  attribution?: Attribution;
+}
+
+type SarsSegment = { from: string; to: string; days: number; rate: number; interest: number };
+
+export interface SarsProvisionalPenaltyResponse {
+  year_of_assessment: number;
+  period: { start: string; end: string };
+  total: number;
+  penalties: number;
+  interest: number;
+  taxable_income: number;
+  normal_tax: number;
+  periods: {
+    period: string;
+    period_ends: string;
+    pay_by: string;
+    due: number;
+    paid_on_time: number;
+    unpaid: number;
+    late_payment_penalty: number;
+    interest: number;
+    late_payments: { date: string; amount: number; days: number; interest: number; periods: SarsSegment[] }[];
+  }[];
+  underestimation_penalty: {
+    applies: boolean;
+    test: string;
+    estimate: number;
+    share_of_income: number;
+    tax_on_share: number;
+    tax_on_basic_amount: number;
+    tax_base: number;
+    paid_by_year_end: number;
+    gross: number;
+    reduction: number;
+    penalty: number;
+  };
+  underpayment_interest: { applies: boolean; normal_tax: number; credit_amount: number; shortfall: number; from: string; to: string; days: number; interest: number; periods: SarsSegment[] };
+  key_dates: { first_period_ends: string; first_pay_by: string; second_period_ends: string; second_pay_by: string; second_estimate_deadline: string; effective_date: string };
+  notes: string[];
+  sources: ApiSourceRef[];
+  page_url: string;
+  rates_url: string;
+  attribution?: Attribution;
+}
+
+export interface CraQuarter {
+  quarter: string;
+  effective_from: string;
+  effective_to: string;
+  overdue_taxes: number;
+  overpayment_non_corporate: number;
+  overpayment_corporate: number;
+  taxable_benefit: number;
+  pertinent_loans: number;
+  source_url: string;
+  retrieved_at: string;
+}
+
+export interface CraInterestRatesResponse {
+  quarters: CraQuarter[];
+  latest_quarter: string;
+  years_available?: number[];
+  source: ApiSourceRef;
+  rules?: Record<string, ApiSourceRef>;
+  notes?: string;
+  last_verified: string;
+  page_url: string;
+  calculator_url?: string;
+  attribution?: Attribution;
+}
+
+type CraRow = { from: string; to: string; due: number; paid: number; balance: number; days: number; rate: number; interest: number; quarter: string | null };
+
+export interface CanadaInstalmentInterestResponse {
+  tax_year: number;
+  method: string;
+  complete: boolean;
+  computed_through: string;
+  balance_due_day: string;
+  total: number;
+  instalment_interest: number;
+  instalment_penalty: number;
+  balance_owing_interest: number;
+  outcome: string;
+  outcome_text: string;
+  instalments_required: boolean;
+  requirement_text: string;
+  threshold: number;
+  option: string;
+  option_label: string;
+  interest_a: number;
+  credit_b: number;
+  net_interest: number;
+  penalty_threshold: number;
+  instalments: { number: number; due_date: string; payable_by: string; required: number }[];
+  options: { option: string; amounts: number[]; total: number; interest_if_no_payments: number }[];
+  running_balance: CraRow[];
+  balance_owing: { amount: number; paid_on: string; interest: number; periods: CraRow[] } | null;
+  ignored_payments: { date: string; amount: number }[];
+  notes: string[];
+  sources: ApiSourceRef[];
+  page_url: string;
+  rates_url: string;
+  attribution?: Attribution;
+}
+
+export interface AtoQuarter {
+  charge: string;
+  quarter: string;
+  label: string;
+  income_year: string;
+  effective_from: string;
+  effective_to: string;
+  annual_rate: number;
+  daily_rate: number;
+  annual_rate_published: string;
+  daily_rate_published: string;
+  source_url: string;
+  retrieved_at: string;
+}
+
+export interface AtoInterestRatesResponse {
+  quarters: AtoQuarter[];
+  latest_quarter: string;
+  income_years_available?: string[];
+  sources: ApiSourceRef[];
+  rules?: Record<string, ApiSourceRef>;
+  page_last_updated?: string;
+  last_verified: string;
+  page_url: string;
+  calculator_url?: string;
+  attribution?: Attribution;
+}
+
+export interface AtoInterestChargeResponse {
+  charge: string;
+  amount: number;
+  due_date: string;
+  end_date: string;
+  last_day_charged: string | null;
+  days: number;
+  interest: number;
+  payments_total: number;
+  overpaid: number;
+  balance: number;
+  periods: {
+    quarter: string;
+    label: string;
+    from: string;
+    to: string;
+    days: number;
+    annual_rate: number;
+    daily_rate: number;
+    opening_balance: number;
+    payments: number;
+    charge: number;
+    closing_balance: number;
+  }[];
+  method: string;
+  notes: string[];
+  sources: ApiSourceRef[];
+  page_url: string;
+  rates_url: string;
+  attribution?: Attribution;
+}
+
 export type QueryValue = string | number | boolean;
 
 /** An error from the CalcBloc API (or from reaching it), with a message written for the person using the assistant. */
@@ -933,6 +1334,66 @@ export class CalcBlocClient {
   /** API 1.14+: the US estimated tax penalty (Form 2210, regular method). */
   estimatedTaxPenalty(params: Record<string, QueryValue>): Promise<EstimatedTaxPenaltyResponse> {
     return this.get<EstimatedTaxPenaltyResponse>("/estimated-tax-penalty", params);
+  }
+
+  /** API 1.15+: HMRC late payment and repayment interest rates (cached: they change with Bank Rate). */
+  hmrcInterestRates(params: Record<string, QueryValue>): Promise<HmrcInterestRatesResponse> {
+    return this.cached(`hmrc-rates:${queryKey(params)}`, () => this.get<HmrcInterestRatesResponse>("/hmrc-interest-rates", params));
+  }
+
+  /** API 1.15+: UK Self Assessment late payment interest and penalties. */
+  hmrcLatePaymentInterest(params: Record<string, QueryValue>): Promise<HmrcLatePaymentResponse> {
+    return this.get<HmrcLatePaymentResponse>("/hmrc-late-payment-interest", params);
+  }
+
+  /** API 1.15+: India's advance tax instalments and interest rules (cached: they change with the Finance Act). */
+  indiaAdvanceTax(params: Record<string, QueryValue>): Promise<IndiaAdvanceTaxResponse> {
+    return this.cached(`in-advance-tax:${queryKey(params)}`, () => this.get<IndiaAdvanceTaxResponse>("/india-advance-tax", params));
+  }
+
+  /** API 1.15+: India's interest on short or late advance tax and late returns. */
+  indiaAdvanceTaxInterest(params: Record<string, QueryValue>): Promise<IndiaAdvanceTaxInterestResponse> {
+    return this.get<IndiaAdvanceTaxInterestResponse>("/india-advance-tax-interest", params);
+  }
+
+  /** API 1.15+: Inland Revenue use of money interest rates (cached). */
+  irdUomiRates(params: Record<string, QueryValue>): Promise<IrdUomiRatesResponse> {
+    return this.cached(`ird-uomi:${queryKey(params)}`, () => this.get<IrdUomiRatesResponse>("/ird-uomi-rates", params));
+  }
+
+  /** API 1.15+: New Zealand provisional tax use of money interest and late payment penalties. */
+  nzProvisionalTaxInterest(params: Record<string, QueryValue>): Promise<NzProvisionalInterestResponse> {
+    return this.get<NzProvisionalInterestResponse>("/nz-provisional-tax-interest", params);
+  }
+
+  /** API 1.15+: SARS Tables of Interest Rates 1, 2 and 3 (cached). */
+  sarsInterestRates(params: Record<string, QueryValue>): Promise<SarsInterestRatesResponse> {
+    return this.cached(`sars-rates:${queryKey(params)}`, () => this.get<SarsInterestRatesResponse>("/sars-interest-rates", params));
+  }
+
+  /** API 1.15+: South African provisional tax penalties and interest. */
+  sarsProvisionalTaxPenalty(params: Record<string, QueryValue>): Promise<SarsProvisionalPenaltyResponse> {
+    return this.get<SarsProvisionalPenaltyResponse>("/sars-provisional-tax-penalty", params);
+  }
+
+  /** API 1.15+: CRA prescribed interest rates by quarter (cached). */
+  craInterestRates(params: Record<string, QueryValue>): Promise<CraInterestRatesResponse> {
+    return this.cached(`cra-rates:${queryKey(params)}`, () => this.get<CraInterestRatesResponse>("/cra-interest-rates", params));
+  }
+
+  /** API 1.15+: Canadian instalment interest, instalment penalty and balance-owing interest. */
+  canadaInstalmentInterest(params: Record<string, QueryValue>): Promise<CanadaInstalmentInterestResponse> {
+    return this.get<CanadaInstalmentInterestResponse>("/canada-instalment-interest", params);
+  }
+
+  /** API 1.15+: ATO general interest charge and shortfall interest charge rates (cached). */
+  atoInterestRates(params: Record<string, QueryValue>): Promise<AtoInterestRatesResponse> {
+    return this.cached(`ato-rates:${queryKey(params)}`, () => this.get<AtoInterestRatesResponse>("/ato-interest-rates", params));
+  }
+
+  /** API 1.15+: ATO general interest charge or shortfall interest charge on an amount. */
+  atoInterestCharge(params: Record<string, QueryValue>): Promise<AtoInterestChargeResponse> {
+    return this.get<AtoInterestChargeResponse>("/ato-interest-charge", params);
   }
 
   /** API 1.8+: tax-table figures as facts, filtered and paginated (cached). */

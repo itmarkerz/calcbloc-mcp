@@ -54,7 +54,7 @@ afterAll(async () => {
 });
 
 describe("stdio server", () => {
-  it("identifies itself and lists sixteen read-only tools with input and output schemas", async () => {
+  it("identifies itself and lists twenty-eight read-only tools with input and output schemas", async () => {
     expect(client.getServerVersion()?.name).toBe("calcbloc-mcp");
     expect(client.getInstructions()).toContain("Data by CalcBloc");
     const { tools } = await client.listTools();
@@ -75,6 +75,18 @@ describe("stdio server", () => {
       "get_tax_treaties",
       "get_irs_interest_rates",
       "calculate_estimated_tax_penalty",
+      "get_hmrc_interest_rates",
+      "calculate_hmrc_late_payment_interest",
+      "get_india_advance_tax_rules",
+      "calculate_india_advance_tax_interest",
+      "get_ird_uomi_rates",
+      "calculate_nz_provisional_tax_interest",
+      "get_sars_interest_rates",
+      "calculate_sars_provisional_tax_penalty",
+      "get_cra_interest_rates",
+      "calculate_cra_instalment_interest",
+      "get_ato_interest_rates",
+      "calculate_ato_interest_charge",
       "list_countries",
     ]);
     for (const t of tools) {

@@ -2,6 +2,25 @@
 
 All notable changes to this package are listed here. The package follows [semantic versioning](https://semver.org/).
 
+## 0.8.0 (unreleased)
+
+Twelve new tools on CalcBloc API 1.15 (twenty-eight in all, every one read-only): the tax authority interest rates and the interest (and penalties) on tax paid late or short in six countries. Every input that worked in 0.7.0 still works. Against an API older than 1.15, the twelve tools answer that the API does not offer them yet, and the other tools work as before.
+
+- **`get_hmrc_interest_rates`.** HMRC's late payment and repayment interest rates (`/hmrc-interest-rates`) as dated ranges from 21 August 2018 (8% and 3% from 24 November 2026), each with its GOV.UK source; `table=ct-instalments` gives the Corporation Tax quarterly instalment rates. Filters: `tax_year`, `from`, `to`.
+- **`calculate_hmrc_late_payment_interest`.** UK Self Assessment late payment interest and penalties (`/hmrc-late-payment-interest`) for tax years 2023-24 to 2026-27: the two payments on account and the balancing payment with their payment dates, simple interest day by day at HMRC's rate, and the standard 5% penalties or the Making Tax Digital for Income Tax penalties.
+- **`get_india_advance_tax_rules`.** India's advance tax instalments and interest rules (`/india-advance-tax`): sections 234A/B/C of the Income-tax Act, 1961 for 2024-25 and 2025-26 and sections 423/424/425 of the Income-tax Act, 2025 for 2026-27, each with its section in both Acts and its source in the Gazette of India.
+- **`calculate_india_advance_tax_interest`.** The interest on short or late advance tax (`/india-advance-tax-interest`): deferment of each instalment (234C/425), default (234B/424) and, where computed, a late return (234A), month by month, with up to 8 payments. Late return interest for 2026-27 is not computed and the answer says why.
+- **`get_ird_uomi_rates`.** Inland Revenue's use of money interest rates for New Zealand (`/ird-uomi-rates`), each period with the regulations that set it.
+- **`calculate_nz_provisional_tax_interest`.** New Zealand provisional tax use of money interest and late payment penalties (`/nz-provisional-tax-interest`), standard option, tax years 2025 to 2027, with the $60,000 RIT rule and a tax agent's extension.
+- **`get_sars_interest_rates`.** The SARS Tables of Interest Rates 1, 2 and 3 (`/sars-interest-rates`) as dated ranges from 2019, by table and year of assessment.
+- **`calculate_sars_provisional_tax_penalty`.** South African provisional tax penalties and interest (`/sars-provisional-tax-penalty`) for the 2025 to 2027 years of assessment: the late payment penalty, interest on late payments, the underestimation penalty and interest on underpayment; payments are given with their period.
+- **`get_cra_interest_rates`.** The CRA prescribed interest rates by quarter from 2021 Q4 (`/cra-interest-rates`), each quarter with its CRA announcement.
+- **`calculate_cra_instalment_interest`.** Canadian instalment interest by the offset method, the instalment penalty and interest on a balance owing (`/canada-instalment-interest`) for tax years 2024 to 2026.
+- **`get_ato_interest_rates`.** The ATO general interest charge and shortfall interest charge rates by quarter (`/ato-interest-rates`), with the annual and daily rates as published.
+- **`calculate_ato_interest_charge`.** The ATO general interest charge on a late payment, with part-payments, or the shortfall interest charge on an amended assessment (`/ato-interest-charge`), by quarter.
+- **Server instructions** name the twelve tools.
+- **Tests.** `test/interest.test.ts` adds schema, behaviour and golden tests on answers captured from the API 1.15 code with the site's own handlers: each endpoint's documented example (UK £198.66, India ₹4,900, New Zealand $614.87, South Africa R10,742.20, Canada $233.36, Australia $1,169.76), the current rates of each authority and one API error per country. `test:schema` and `test:golden` include the new file.
+
 ## 0.7.0 (2026-12-30)
 
 Two new US tools on CalcBloc API 1.14 (sixteen in all, every one read-only). Every input that worked in 0.6.0 still works. Against an API older than 1.14, the two tools answer that the API does not offer them yet, and the other tools work as before.

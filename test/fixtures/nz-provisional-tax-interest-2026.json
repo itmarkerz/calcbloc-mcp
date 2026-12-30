@@ -1,0 +1,126 @@
+{
+  "tax_year": 2026,
+  "period": {
+    "start": "2025-04-01",
+    "end": "2026-03-31"
+  },
+  "method": "Standard option, 31 March balance date",
+  "rit": 72000,
+  "prior_rit": 60000,
+  "provisional_taxpayer": true,
+  "provisional_tax": 63000,
+  "interest_rule": "60000-or-more",
+  "outcome_text": "Your RIT for the year is $60,000 or more, so interest runs from the day after the final instalment date on the difference between your RIT and what you paid, and from earlier due dates on any late or short instalment.",
+  "interest_from": "2025-08-29",
+  "interest_to": "2027-02-09",
+  "credit_interest_allowed": true,
+  "debit_interest": 614.87,
+  "credit_interest": 0,
+  "net_interest": 614.87,
+  "late_payment_penalties": 0,
+  "total_interest_and_penalties": 614.87,
+  "total_paid": 72000,
+  "balance_at_end": 0,
+  "instalments": [
+    {
+      "number": 1,
+      "due_date": "2025-08-28",
+      "payable_by": "2025-08-28",
+      "amount": 21000,
+      "basis": "Last year's RIT + 5%",
+      "due_for_interest": 21000,
+      "paid_on_time": 21000,
+      "unpaid_after_due_date": 0,
+      "on_time": true
+    },
+    {
+      "number": 2,
+      "due_date": "2026-01-15",
+      "payable_by": "2026-01-15",
+      "amount": 21000,
+      "basis": "Last year's RIT + 5%",
+      "due_for_interest": 21000,
+      "paid_on_time": 21000,
+      "unpaid_after_due_date": 0,
+      "on_time": true
+    },
+    {
+      "number": 3,
+      "due_date": "2026-05-07",
+      "payable_by": "2026-05-07",
+      "amount": 21000,
+      "basis": "Last year's RIT + 5%",
+      "due_for_interest": 0,
+      "paid_on_time": 21000,
+      "unpaid_after_due_date": 0,
+      "on_time": true
+    }
+  ],
+  "end_of_year_tax": {
+    "due_date": "2027-02-07",
+    "payable_by": "2027-02-09",
+    "amount": 9000,
+    "unpaid_after_due_date": 0
+  },
+  "interest_periods": [
+    {
+      "from": "2026-05-08",
+      "to": "2027-02-09",
+      "days": 278,
+      "kind": "debit",
+      "amount": 9000,
+      "rate": 0.0897,
+      "interest": 614.87,
+      "instrument_ref": "SL 2025/310",
+      "source_url": "https://www.taxpolicy.ird.govt.nz/publications/2025/oic-sl-2025-310"
+    }
+  ],
+  "penalties": [],
+  "rates_projected_after": "2026-12-30",
+  "holidays_unchecked": [],
+  "notes": [
+    "Use of money interest: amount × rate × days ÷ 365, counting the first and the last day, at the rate in force each day; simple, not compounded; none on $100 or less; each period cut to the cent.",
+    "Late payment penalties: 1% the day after the due date, then 4% of the tax still unpaid plus that penalty on the 7th day after; no monthly penalty on income tax from the 2018 income year. Worked out on the standard instalments.",
+    "An estimate, not tax advice. Not covered: estimation, ratio and AIM options, 6-monthly GST filers, other balance dates, new and voluntary provisional taxpayers, tax pooling, interest on penalties, remission, instalment arrangements, late payment grace periods."
+  ],
+  "sources": [
+    {
+      "title": "Inland Revenue: Provisional tax IR289 (April 2025), the edition IRD links from its provisional tax pages on 2026-12-30",
+      "url": "https://www.ird.govt.nz/-/media/project/ir/home/documents/forms-and-guides/ir200---ir299/ir289/ir289.pdf",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Inland Revenue: Work out provisional tax using the standard option (last updated 21 Dec 2026); IR289 (April 2025) printed pages 10-11",
+      "url": "https://www.ird.govt.nz/income-tax/provisional-tax/provisional-tax-options/standard-option/work-out-provisional-tax-using-the-standard-option",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Inland Revenue: Interest on provisional tax (last updated 26 Nov 2026); IR289 (April 2025) printed pages 22-26",
+      "url": "https://www.ird.govt.nz/income-tax/provisional-tax/interest-on-provisional-tax",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Inland Revenue: Late payment penalties (last updated 05 Sep 2024); IR289 (April 2025) printed page 20; IR240 Penalties and interest (March 2026) pages 10 and 21",
+      "url": "https://www.ird.govt.nz/managing-my-tax/penalties-and-interest/penalties-and-debt/late-payment-penalties",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Inland Revenue: Tax due date calendar 2025-2026 (IR328) and 2026-2027 (IR328)",
+      "url": "https://www.ird.govt.nz/-/media/project/ir/home/documents/forms-and-guides/ir300---ir399/ir328/ir328-2026-27.pdf",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Inland Revenue: Interest on overpayments and underpayments (UOMI), table 'Interest rates on overpayments or underpayments' (last updated 08 Jul 2026)",
+      "url": "https://www.ird.govt.nz/managing-my-tax/penalties-and-interest/interest-on-overpayments-and-underpayments",
+      "retrieved_at": "2026-12-30"
+    }
+  ],
+  "page_url": "https://calcbloc.com/new-zealand/nz-provisional-tax-interest-calculator",
+  "rates_url": "https://calcbloc.com/new-zealand/ird-use-of-money-interest-rates",
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/new-zealand/nz-provisional-tax-interest-calculator",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

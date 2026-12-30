@@ -1,0 +1,97 @@
+{
+  "quarters": [
+    {
+      "quarter": "2026-Q1",
+      "effective_from": "2026-01-01",
+      "effective_to": "2026-03-31",
+      "overdue_taxes": 0.07,
+      "overpayment_non_corporate": 0.05,
+      "overpayment_corporate": 0.03,
+      "taxable_benefit": 0.03,
+      "pertinent_loans": 0.0636,
+      "source_url": "https://www.canada.ca/en/revenue-agency/services/tax/prescribed-interest-rates/2026-q1.html",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "quarter": "2026-Q2",
+      "effective_from": "2026-04-01",
+      "effective_to": "2026-06-30",
+      "overdue_taxes": 0.07,
+      "overpayment_non_corporate": 0.05,
+      "overpayment_corporate": 0.03,
+      "taxable_benefit": 0.03,
+      "pertinent_loans": 0.062,
+      "source_url": "https://www.canada.ca/en/revenue-agency/services/tax/prescribed-interest-rates/2026-q2.html",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "quarter": "2026-Q3",
+      "effective_from": "2026-07-01",
+      "effective_to": "2026-09-30",
+      "overdue_taxes": 0.07,
+      "overpayment_non_corporate": 0.05,
+      "overpayment_corporate": 0.03,
+      "taxable_benefit": 0.03,
+      "pertinent_loans": 0.063,
+      "source_url": "https://www.canada.ca/en/revenue-agency/services/tax/prescribed-interest-rates/2026-q3.html",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "quarter": "2026-Q4",
+      "effective_from": "2026-10-01",
+      "effective_to": "2026-12-31",
+      "overdue_taxes": 0.07,
+      "overpayment_non_corporate": 0.05,
+      "overpayment_corporate": 0.03,
+      "taxable_benefit": 0.03,
+      "pertinent_loans": 0.0629,
+      "source_url": "https://www.canada.ca/en/revenue-agency/services/tax/prescribed-interest-rates/2026-q4.html",
+      "retrieved_at": "2026-12-30"
+    }
+  ],
+  "latest_quarter": "2027-Q1",
+  "years_available": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026,
+    2027
+  ],
+  "source": {
+    "title": "Canada Revenue Agency: Prescribed interest rates",
+    "url": "https://www.canada.ca/en/revenue-agency/services/tax/prescribed-interest-rates.html",
+    "retrieved_at": "2026-12-30"
+  },
+  "rules": {
+    "compounding": {
+      "title": "CRA: Interest and penalty charges – Required tax instalments for individuals",
+      "url": "https://www.canada.ca/en/revenue-agency/services/payments/payments-cra/individual-payments/income-tax-instalments/interest-penalty-charges.html",
+      "retrieved_at": "2026-12-30",
+      "quote": "The CRA charges instalment interest on all late or insufficient instalment payments. Instalment interest is compounded daily at the prescribed interest rate, which can change every three months."
+    },
+    "offset_method": {
+      "title": "CRA: Understanding interest (instalment interest, offset method)",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/corporation-payments/understanding-interest.html",
+      "retrieved_at": "2026-12-30",
+      "quote": "The interest rate on overpayments is lower than on underpayments; however, when we calculate instalment interest using the offset method, the interest rate is the same on prepayments and overpayments as it is on underpayments."
+    },
+    "daily_rate": {
+      "title": "CRA: Due dates for payments – Instalment interest and penalty calculation example (Corporation D)",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/corporation-payments/paying-instalments/instalment-dates.html",
+      "retrieved_at": "2026-12-30",
+      "quote": "We used an underpayment interest rate of 5% compounded daily in the following calculation."
+    }
+  },
+  "notes": "Each quarter is the CRA announcement for that quarter; its notes field quotes the income tax rates as the CRA states them. The same page also lists the rates for GST/HST and other taxes, duties and charges (not stored). Quarters before 2021 Q4 are not stored: the CRA's 2020 and 2021 Q1-Q3 announcements are no longer on canada.ca.",
+  "last_verified": "2026-12-30",
+  "page_url": "https://calcbloc.com/canada/cra-prescribed-interest-rates/2026",
+  "calculator_url": "https://calcbloc.com/canada/canada-instalment-interest-calculator",
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/canada/cra-prescribed-interest-rates/2026",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

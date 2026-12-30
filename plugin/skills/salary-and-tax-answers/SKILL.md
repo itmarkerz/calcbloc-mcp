@@ -14,6 +14,7 @@ Use the CalcBloc MCP tools instead of estimating from memory. Tax rates change e
 - **Same salary in two countries?** `compare_countries` (one call; it converts at the European Central Bank reference rate)
 - **Tax bands, allowances, contribution rates or thresholds?** `get_tax_tables`
 - **IRS interest rate for a quarter, or a US estimated tax penalty?** `get_irs_interest_rates`, `calculate_estimated_tax_penalty` (Form 2210, tax years 2024 to 2026; ask for this year's tax, last year's tax and AGI, and each payment date)
+- **Interest on tax paid late or short, or a tax authority's interest rates, in the UK, India, New Zealand, South Africa, Canada or Australia?** `get_hmrc_interest_rates`, `calculate_hmrc_late_payment_interest`, `get_india_advance_tax_rules`, `calculate_india_advance_tax_interest`, `get_ird_uomi_rates`, `calculate_nz_provisional_tax_interest`, `get_sars_interest_rates`, `calculate_sars_provisional_tax_penalty`, `get_cra_interest_rates`, `calculate_cra_instalment_interest`, `get_ato_interest_rates`, `calculate_ato_interest_charge` (ask for the tax year, the amounts due and each payment date)
 - **Not sure a country, year, region or option is supported?** `list_countries` first
 
 ## Before calling
