@@ -1,0 +1,13 @@
+{
+  "error": {
+    "code": "unsupported_year",
+    "message": "Tax year 2023 is not covered. Years: 2024, 2025, 2026.",
+    "docs": "https://calcbloc.com/developers#parameters"
+  },
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/developers",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

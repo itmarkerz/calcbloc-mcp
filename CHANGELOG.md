@@ -2,6 +2,15 @@
 
 All notable changes to this package are listed here. The package follows [semantic versioning](https://semver.org/).
 
+## 0.7.0 (unreleased)
+
+Two new US tools on CalcBloc API 1.14 (sixteen in all, every one read-only). Every input that worked in 0.6.0 still works. Against an API older than 1.14, the two tools answer that the API does not offer them yet, and the other tools work as before.
+
+- **`get_irs_interest_rates`.** The IRS quarterly interest rates under IRC 6621 (`/irs-interest-rates`) for every quarter from 2020 Q1 to the latest published one (2027 Q1: 8%, Rev. Rul. 2026-25): the underpayment rate, which is also the estimated tax penalty rate, the large corporate underpayment rate, the overpayment rates and the rate on the part of a corporate overpayment over $10,000, each quarter with its Revenue Ruling, Internal Revenue Bulletin and irs.gov link. `year` gives one year's quarters and `date` the quarter in force on a day. Nothing is projected: a date in an unpublished quarter says so.
+- **`calculate_estimated_tax_penalty`.** The US estimated tax underpayment penalty (`/estimated-tax-penalty`) by the regular method of Form 2210, for tax years 2024, 2025 and 2026: the required annual payment (90% of this year's tax, 100% or 110% of last year's), the exceptions, the four installments with payments applied to the earliest unpaid one, and the penalty for each installment and rate period with the rate's Revenue Ruling. Weekend and legal-holiday due dates follow Publication 509; withholding is spread evenly unless `withholding_dates` is `actual`; the January 31 rule is an option. For 2026 the answer says that the final Form 2210 instructions are not published yet.
+- **Server instructions** name the two tools.
+- **Tests.** `test/irs.test.ts` adds schema, behaviour and golden tests on answers captured from the API 1.14 code with the site's own handlers: all 29 quarters, the 2026 quarters (7%, 6%, 7%, 7%), the quarter in force on 2027-02-01 (8%), the 2026 penalty example ($78.15, of which $68.83 on the September installment across the 7% to 8% change on 1 January 2027) and the 2025 110% safe harbor with a Monday payment after a Sunday due date ($0). `test:schema` and `test:golden` include the new file.
+
 ## 0.6.0 (2026-12-26)
 
 Tax year 2027 next to 2026, and take-home pay for many more countries (CalcBloc API 1.13). Every input that worked in 0.5.0 still works.

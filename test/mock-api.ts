@@ -27,6 +27,25 @@ export function route(url: URL): MockReply {
   if (path === "/net-salary" && q.get("country") === "denmark") return { status: 200, body: fixture("net-salary-denmark.json") };
   if (path === "/employer-cost" && q.get("country") === "poland") return { status: 200, body: fixture("employer-cost-poland.json") };
   if (path === "/employer-cost" && q.get("country") === "denmark") return { status: 200, body: fixture("employer-cost-denmark.json") };
+  // API 1.14 (captured from the site's branch feat/irs-interest-penalty with handleApiRequest and an in-memory key,
+  // before the 1.14.0 release): IRS quarterly interest rates and the Form 2210 estimated tax penalty.
+  if (path === "/irs-interest-rates") {
+    if (q.get("year") === "2026") return { status: 200, body: fixture("irs-interest-rates-2026.json") };
+    if (q.get("from") === "2027-02-01" && q.get("to") === "2027-02-01") {
+      const all = fixture("irs-interest-rates.json") as { quarters: { quarter: string }[] };
+      return { status: 200, body: { ...all, quarters: all.quarters.filter((x) => x.quarter === "2027-Q1") } };
+    }
+    if (q.get("from") === "2027-05-01") {
+      const all = fixture("irs-interest-rates.json") as Record<string, unknown>;
+      return { status: 200, body: { ...all, quarters: [] } };
+    }
+    if (![...q.keys()].length) return { status: 200, body: fixture("irs-interest-rates.json") };
+  }
+  if (path === "/estimated-tax-penalty") {
+    if (q.get("year") === "2023") return { status: 400, body: fixture("estimated-tax-penalty-2023.json") };
+    if (q.get("year") === "2025") return { status: 200, body: fixture("estimated-tax-penalty-2025-safe-harbor.json") };
+    return { status: 200, body: fixture("estimated-tax-penalty-2026.json") };
+  }
   if (path === "/tax-treaties") {
     const c = q.get("country");
     const p = q.get("partner");

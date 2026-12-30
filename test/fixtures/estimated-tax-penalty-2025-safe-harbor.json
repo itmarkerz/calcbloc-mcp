@@ -1,0 +1,157 @@
+{
+  "tax_year": 2025,
+  "method": "Form 2210 regular method",
+  "instructions_final": true,
+  "total_penalty": 0,
+  "outcome": "paid-on-time",
+  "outcome_text": "Each required installment was paid in full by its due date, so there is no penalty.",
+  "safe_harbor": true,
+  "required_annual_payment": {
+    "line4_tax": 50000,
+    "line5_90_percent": 45000,
+    "line6_withholding": 0,
+    "line7_tax_minus_withholding": 50000,
+    "line8_prior_year": 44000,
+    "line9_required_annual_payment": 44000,
+    "required_installment": 11000,
+    "prior_year_share": 1.1,
+    "higher_income": true,
+    "basis": "prior-year"
+  },
+  "installments": [
+    {
+      "number": 1,
+      "due_date": "2025-04-15",
+      "payable_by": "2025-04-15",
+      "required": 11000,
+      "paid_on_time": 11000,
+      "underpayment": 0,
+      "days_late": 0,
+      "late_payments": [],
+      "unpaid_at_end": 0,
+      "penalty": 0,
+      "january_31_rule": false,
+      "periods": []
+    },
+    {
+      "number": 2,
+      "due_date": "2025-06-15",
+      "payable_by": "2025-06-16",
+      "required": 11000,
+      "paid_on_time": 11000,
+      "underpayment": 0,
+      "days_late": 0,
+      "late_payments": [],
+      "unpaid_at_end": 0,
+      "penalty": 0,
+      "january_31_rule": false,
+      "periods": []
+    },
+    {
+      "number": 3,
+      "due_date": "2025-09-15",
+      "payable_by": "2025-09-15",
+      "required": 11000,
+      "paid_on_time": 11000,
+      "underpayment": 0,
+      "days_late": 0,
+      "late_payments": [],
+      "unpaid_at_end": 0,
+      "penalty": 0,
+      "january_31_rule": false,
+      "periods": []
+    },
+    {
+      "number": 4,
+      "due_date": "2026-01-15",
+      "payable_by": "2026-01-15",
+      "required": 11000,
+      "paid_on_time": 11000,
+      "underpayment": 0,
+      "days_late": 0,
+      "late_payments": [],
+      "unpaid_at_end": 0,
+      "penalty": 0,
+      "january_31_rule": false,
+      "periods": []
+    }
+  ],
+  "rate_periods": [
+    {
+      "from": "2025-04-16",
+      "to": "2025-06-30",
+      "rate": 0.07,
+      "days_in_year": 365,
+      "quarter": "2025-Q2",
+      "revenue_ruling": "Rev. Rul. 2025-7",
+      "source_url": "https://www.irs.gov/irb/2025-13_IRB"
+    },
+    {
+      "from": "2025-07-01",
+      "to": "2025-09-30",
+      "rate": 0.07,
+      "days_in_year": 365,
+      "quarter": "2025-Q3",
+      "revenue_ruling": "Rev. Rul. 2025-11",
+      "source_url": "https://www.irs.gov/irb/2025-23_IRB"
+    },
+    {
+      "from": "2025-10-01",
+      "to": "2025-12-31",
+      "rate": 0.07,
+      "days_in_year": 365,
+      "quarter": "2025-Q4",
+      "revenue_ruling": "Rev. Rul. 2025-18",
+      "source_url": "https://www.irs.gov/irb/2025-37_IRB"
+    },
+    {
+      "from": "2026-01-01",
+      "to": "2026-04-15",
+      "rate": 0.07,
+      "days_in_year": 365,
+      "quarter": "2026-Q1",
+      "revenue_ruling": "Rev. Rul. 2025-22",
+      "source_url": "https://www.irs.gov/irb/2025-48_IRB"
+    }
+  ],
+  "penalty_ends_on": "2026-04-15",
+  "notes": [
+    "Simple interest per rate period: late amount × days ÷ days in the year (366 in a leap year) × the IRS underpayment rate; not compounded (IRC 6622(b)). Payments go to the earliest unpaid installment.",
+    "An estimate, not tax advice. Not covered: Schedule AI (annualized income), waivers, farmers and fishers (Form 2210-F), estates and trusts, Form 1040-NR filers without wages, disaster postponements."
+  ],
+  "sources": [
+    {
+      "title": "Instructions for Form 2210 (2025), Underpayment of Estimated Tax by Individuals, Estates, and Trusts",
+      "url": "https://www.irs.gov/instructions/i2210",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Instructions for Form 2210 (2025): Penalty Worksheet payment due dates; Line 11, Entries on Form 2210; Reminders",
+      "url": "https://www.irs.gov/instructions/i2210",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Instructions for Form 2210 (2025): Who Must Pay the Underpayment Penalty; Part I, Line 8",
+      "url": "https://www.irs.gov/instructions/i2210",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Instructions for Form 2210 (2025): Worksheet for Form 2210, Part III, Section B—Figure the Penalty; Table 2, Chart of Total Days",
+      "url": "https://www.irs.gov/instructions/i2210",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "IRS: Quarterly interest rates (Page Last Reviewed or Updated: 15-Dec-2026)",
+      "url": "https://www.irs.gov/payments/quarterly-interest-rates",
+      "retrieved_at": "2026-12-30"
+    }
+  ],
+  "page_url": "https://calcbloc.com/us/estimated-tax-penalty-calculator",
+  "rates_url": "https://calcbloc.com/us/irs-interest-rates",
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/us/estimated-tax-penalty-calculator",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

@@ -13,6 +13,7 @@ Use the CalcBloc MCP tools instead of estimating from memory. Tax rates change e
 - **What does this person cost the employer?** `calculate_employer_cost`
 - **Same salary in two countries?** `compare_countries` (one call; it converts at the European Central Bank reference rate)
 - **Tax bands, allowances, contribution rates or thresholds?** `get_tax_tables`
+- **IRS interest rate for a quarter, or a US estimated tax penalty?** `get_irs_interest_rates`, `calculate_estimated_tax_penalty` (Form 2210, tax years 2024 to 2026; ask for this year's tax, last year's tax and AGI, and each payment date)
 - **Not sure a country, year, region or option is supported?** `list_countries` first
 
 ## Before calling

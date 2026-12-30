@@ -54,7 +54,7 @@ afterAll(async () => {
 });
 
 describe("stdio server", () => {
-  it("identifies itself and lists fourteen read-only tools with input and output schemas", async () => {
+  it("identifies itself and lists sixteen read-only tools with input and output schemas", async () => {
     expect(client.getServerVersion()?.name).toBe("calcbloc-mcp");
     expect(client.getInstructions()).toContain("Data by CalcBloc");
     const { tools } = await client.listTools();
@@ -73,6 +73,8 @@ describe("stdio server", () => {
       "search_tax_facts",
       "get_tax_calendar",
       "get_tax_treaties",
+      "get_irs_interest_rates",
+      "calculate_estimated_tax_penalty",
       "list_countries",
     ]);
     for (const t of tools) {

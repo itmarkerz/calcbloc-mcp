@@ -20,6 +20,9 @@ import {
   type TaxFact,
   type TaxTable,
   type TaxTreatiesResponse,
+  type EstimatedTaxPenaltyResponse,
+  type IrsInterestRatesResponse,
+  type IrsQuarter,
   type TradeAgreement,
   type TradeMeasure,
   type Treaty,
@@ -2310,6 +2313,261 @@ export async function taxTreaties(client: CalcBlocClient, args: TreatiesArgs): P
   });
 }
 
+/* --------------------------------------------------- API 1.14: IRS interest rates and the estimated tax penalty --------------------------------------------------- */
+
+const IrsQuarterSchema = z.object({
+  quarter: z.string().describe('Calendar quarter, e.g. "2027-Q1".'),
+  effectiveFrom: z.string(),
+  effectiveTo: z.string(),
+  underpayment: z.number().describe("Underpayment rate (individuals and corporations; also the estimated tax penalty rate), as a decimal (0.08 = 8%)."),
+  largeCorporateUnderpayment: z.number(),
+  overpaymentNonCorporate: z.number(),
+  overpaymentCorporate: z.number(),
+  overpaymentCorporateOver10000: z.number().describe("Rate on the part of a corporate overpayment over $10,000."),
+  revenueRuling: z.string(),
+  internalRevenueBulletin: z.string(),
+  irbDate: z.string(),
+  sourceUrl: z.string(),
+  retrievedAt: z.string(),
+});
+
+const IrsRatesOutput = z.object({
+  quarters: z.array(IrsQuarterSchema),
+  latestQuarter: z.string().describe("The latest quarter the IRS has published; later quarters are not projected."),
+  rateOnDate: IrsQuarterSchema.nullable().describe("With date: the quarter in force on that date (null when it is not published yet)."),
+  rules: z.array(z.object({ title: z.string(), url: z.string(), quote: z.string().nullable() })),
+  lastVerified: z.string(),
+  ...CREDIT,
+});
+
+const PenaltyPeriodSchema = z.object({ from: z.string(), to: z.string(), days: z.number(), amount: z.number(), rate: z.number(), daysInYear: z.number(), penalty: z.number() });
+
+const PenaltyOutput = z.object({
+  taxYear: z.number(),
+  method: z.string(),
+  instructionsFinal: z.boolean().describe("false while the IRS has not published the final Form 2210 instructions for the year."),
+  totalPenalty: z.number().describe("USD."),
+  outcome: z.string().describe("small-balance, no-prior-year-liability, withholding-covers, paid-on-time or penalty."),
+  outcomeText: z.string(),
+  safeHarbor: z.boolean().describe("True when no penalty is due because a safe harbor or exception applies."),
+  requiredAnnualPayment: z.object({
+    tax: z.number(),
+    ninetyPercent: z.number(),
+    withholding: z.number(),
+    taxMinusWithholding: z.number(),
+    priorYear: z.number().nullable(),
+    required: z.number().describe("Form 2210 line 9."),
+    installment: z.number(),
+    priorYearShare: z.number().describe("1 or 1.1 (the 110% rule)."),
+    higherIncome: z.boolean(),
+    basis: z.string(),
+  }),
+  installments: z.array(
+    z.object({
+      number: z.number(),
+      dueDate: z.string(),
+      payableBy: z.string().describe("The due date moved to the next business day when it falls on a weekend or legal holiday."),
+      required: z.number(),
+      paidOnTime: z.number(),
+      underpayment: z.number(),
+      daysLate: z.number(),
+      latePayments: z.array(z.object({ date: z.string(), amount: z.number(), daysLate: z.number() })),
+      unpaidAtEnd: z.number(),
+      penalty: z.number(),
+      january31Rule: z.boolean(),
+      periods: z.array(PenaltyPeriodSchema),
+    }),
+  ),
+  ratePeriods: z.array(z.object({ from: z.string(), to: z.string(), rate: z.number(), daysInYear: z.number(), quarter: z.string(), revenueRuling: z.string(), sourceUrl: z.string() })),
+  penaltyEndsOn: z.string(),
+  notes: z.array(z.string()),
+  ratesUrl: z.string(),
+  ...CREDIT,
+});
+
+function irsQuarter(q: IrsQuarter) {
+  return {
+    quarter: q.quarter,
+    effectiveFrom: q.effective_from,
+    effectiveTo: q.effective_to,
+    underpayment: q.underpayment,
+    largeCorporateUnderpayment: q.large_corporate_underpayment,
+    overpaymentNonCorporate: q.overpayment_non_corporate,
+    overpaymentCorporate: q.overpayment_corporate,
+    overpaymentCorporateOver10000: q.overpayment_corporate_over_10000,
+    revenueRuling: q.revenue_ruling,
+    internalRevenueBulletin: q.internal_revenue_bulletin,
+    irbDate: q.irb_date,
+    sourceUrl: q.source_url,
+    retrievedAt: q.retrieved_at,
+  };
+}
+
+/** A 404 from an API older than 1.14 becomes a plain answer. */
+function needsApi114(e: unknown, what: string): never {
+  if (e instanceof CalcBlocApiError && e.status === 404 && e.code === "not_found") throw new ToolInputError(`${what} is not offered by the CalcBloc API in use (it needs API 1.14 or later).`);
+  throw e;
+}
+
+export interface IrsRatesArgs {
+  year?: number;
+  date?: string;
+}
+
+export async function irsInterestRates(client: CalcBlocClient, args: IrsRatesArgs): Promise<ToolResult> {
+  return guarded(async () => {
+    if (args.year !== undefined && args.date) throw new ToolInputError("Give year or date, not both.");
+    const params: Record<string, QueryValue> = args.date ? { from: args.date, to: args.date } : args.year !== undefined ? { year: args.year } : {};
+    let r: IrsInterestRatesResponse;
+    try {
+      r = await client.irsInterestRates(params);
+    } catch (e) {
+      needsApi114(e, "The IRS interest rate table");
+    }
+    const warnings: string[] = [];
+    const quarters = r.quarters.map(irsQuarter);
+    const rateOnDate = args.date ? (quarters[0] ?? null) : null;
+    const pageUrl = r.attribution?.url ?? r.page_url;
+    if (args.date && !rateOnDate) warnings.push(`The IRS has not published the rate for ${args.date} yet (latest quarter: ${r.latest_quarter}). Nothing is projected.`);
+    if (args.year !== undefined && !quarters.length) warnings.push(`No quarters stored for ${args.year}${r.years_available?.length ? `; years available: ${r.years_available.join(", ")}` : ""}.`);
+    const rules = [r.rules?.penalty_rate, r.rules?.no_compounding].filter((x): x is NonNullable<typeof x> => !!x);
+    const sources = capSources(
+      uniqueSources([{ url: r.source.url, title: r.source.title, ...(r.source.retrieved_at ? { retrievedAt: r.source.retrieved_at } : {}) }, ...quarters.map((q) => ({ url: q.sourceUrl, title: `${q.revenueRuling} (IRB ${q.internalRevenueBulletin})`, retrievedAt: q.retrievedAt }))]),
+      pageUrl,
+      warnings,
+    );
+    const lines = [
+      args.date ? `IRS interest rates in force on ${args.date}` : `IRS quarterly interest rates${args.year !== undefined ? ` for ${args.year}` : ""} (IRC 6621)`,
+      `Latest published quarter: ${r.latest_quarter}. Rates are set every quarter; the underpayment rate is also the estimated tax penalty rate.`,
+      "",
+      "Quarter | Underpayment | Large corporate | Overpayment (non-corporate) | Overpayment (corporate) | Corporate over $10,000 | Revenue Ruling",
+      ...[...quarters].reverse().map((q) => `${q.quarter} (${q.effectiveFrom} to ${q.effectiveTo}) | ${pct(q.underpayment)} | ${pct(q.largeCorporateUnderpayment)} | ${pct(q.overpaymentNonCorporate)} | ${pct(q.overpaymentCorporate)} | ${pct(q.overpaymentCorporateOver10000, 3)} | ${q.revenueRuling}`),
+    ];
+    if (r.notes) lines.push("", r.notes);
+    lines.push("", `Last verified: ${r.last_verified}`, `Page: ${r.page_url}`, ...creditFooter(sources, pageUrl, warnings));
+    return ok(lines.join("\n"), {
+      quarters,
+      latestQuarter: r.latest_quarter,
+      rateOnDate,
+      rules: rules.map((x) => ({ title: x.title, url: x.url, quote: x.quote ?? null })),
+      lastVerified: r.last_verified,
+      ...creditFields(sources, pageUrl, warnings),
+    });
+  });
+}
+
+export interface PenaltyArgs {
+  tax_year?: number;
+  filing_status?: string;
+  tax: number;
+  withholding?: number;
+  prior_year_tax: number;
+  prior_year_agi: number;
+  payments?: { date: string; amount: number; type?: "estimated" | "withholding" }[];
+  withholding_dates?: "even" | "actual";
+  filed_by_jan31?: boolean;
+  prior_year_full_year?: boolean;
+  prior_year_resident?: boolean;
+}
+
+export const PENALTY_MAX_PAYMENTS = 8;
+
+export async function estimatedTaxPenalty(client: CalcBlocClient, args: PenaltyArgs): Promise<ToolResult> {
+  return guarded(async () => {
+    const payments = args.payments ?? [];
+    if (payments.length > PENALTY_MAX_PAYMENTS) throw new ToolInputError(`At most ${PENALTY_MAX_PAYMENTS} payments; add up payments made on the same day.`);
+    const params: Record<string, QueryValue> = {
+      tax: args.tax,
+      prior_year_tax: args.prior_year_tax,
+      prior_year_agi: args.prior_year_agi,
+      ...(args.tax_year !== undefined ? { year: args.tax_year } : {}),
+      ...(args.filing_status ? { filing_status: args.filing_status } : {}),
+      ...(args.withholding !== undefined ? { withholding: args.withholding } : {}),
+      ...(args.withholding_dates ? { withholding_dates: args.withholding_dates } : {}),
+      ...(args.filed_by_jan31 !== undefined ? { filed_by_jan31: args.filed_by_jan31 } : {}),
+      ...(args.prior_year_full_year !== undefined ? { prior_year_full_year: args.prior_year_full_year } : {}),
+      ...(args.prior_year_resident !== undefined ? { prior_year_resident: args.prior_year_resident } : {}),
+    };
+    payments.forEach((p, i) => {
+      params[`payment_${i + 1}_date`] = p.date;
+      params[`payment_${i + 1}_amount`] = p.amount;
+      if (p.type) params[`payment_${i + 1}_type`] = p.type;
+    });
+    let r: EstimatedTaxPenaltyResponse;
+    try {
+      r = await client.estimatedTaxPenalty(params);
+    } catch (e) {
+      needsApi114(e, "The estimated tax penalty calculation");
+    }
+    const warnings: string[] = [];
+    const pageUrl = r.attribution?.url ?? r.page_url;
+    const sources = capSources(
+      uniqueSources([...r.sources.map((s) => ({ url: s.url, title: s.title, ...(s.retrieved_at ? { retrievedAt: s.retrieved_at } : {}) })), ...r.rate_periods.map((p) => ({ url: p.source_url, title: p.revenue_ruling }))]),
+      pageUrl,
+      warnings,
+    );
+    const a = r.required_annual_payment;
+    const usd = (n: number) => money(n, "USD");
+    const basis = a.basis === "prior-year" ? `${pct(a.prior_year_share, 0)} of last year's tax${a.higher_income ? " (the 110% rule: last year's AGI was over the threshold)" : ""}` : "90% of this year's tax";
+    const lines = [
+      `Estimated tax penalty, tax year ${r.tax_year} (${r.method}): ${usd(r.total_penalty)}`,
+      r.outcome_text,
+      `Required annual payment (Form 2210 line 9): ${usd(a.line9_required_annual_payment)}, the smaller of 90% of this year's tax (${usd(a.line5_90_percent)}) and ${a.line8_prior_year === null ? "last year's tax (not used: no 12-month return last year)" : `${pct(a.prior_year_share, 0)} of last year's tax (${usd(a.line8_prior_year)})`}; based on ${basis}. Each installment: ${usd(a.required_installment)}.`,
+      "",
+      "Installments:",
+    ];
+    for (const i of r.installments) {
+      const moved = i.payable_by !== i.due_date ? ` (payable by ${i.payable_by})` : "";
+      lines.push(
+        `${i.number}. Due ${i.due_date}${moved}: required ${usd(i.required)}, paid on time ${usd(i.paid_on_time)}${i.underpayment > 0 ? `, underpaid ${usd(i.underpayment)}, ${i.days_late} days late` : ""}, penalty ${usd(i.penalty)}${i.january_31_rule ? " (none: return filed and tax paid by January 31)" : ""}${i.unpaid_at_end > 0 ? `; ${usd(i.unpaid_at_end)} unpaid at ${r.penalty_ends_on}` : ""}`,
+      );
+      for (const p of i.periods) lines.push(`   - ${p.from} to ${p.to}: ${usd(p.amount)} × ${p.days} days ÷ ${p.days_in_year} × ${pct(p.rate)} = ${usd(p.penalty)}`);
+    }
+    lines.push("", "IRS underpayment rates used:", ...r.rate_periods.map((p) => `- ${p.from} to ${p.to}: ${pct(p.rate)} (${p.revenue_ruling})`));
+    lines.push("", ...r.notes.map((n) => `Note: ${n}`), "", `Calculator: ${r.page_url}`, `IRS interest rates: ${r.rates_url}`, ...creditFooter(sources, pageUrl, warnings));
+    return ok(lines.join("\n"), {
+      taxYear: r.tax_year,
+      method: r.method,
+      instructionsFinal: r.instructions_final,
+      totalPenalty: r.total_penalty,
+      outcome: r.outcome,
+      outcomeText: r.outcome_text,
+      safeHarbor: r.safe_harbor,
+      requiredAnnualPayment: {
+        tax: a.line4_tax,
+        ninetyPercent: a.line5_90_percent,
+        withholding: a.line6_withholding,
+        taxMinusWithholding: a.line7_tax_minus_withholding,
+        priorYear: a.line8_prior_year,
+        required: a.line9_required_annual_payment,
+        installment: a.required_installment,
+        priorYearShare: a.prior_year_share,
+        higherIncome: a.higher_income,
+        basis: a.basis,
+      },
+      installments: r.installments.map((i) => ({
+        number: i.number,
+        dueDate: i.due_date,
+        payableBy: i.payable_by,
+        required: i.required,
+        paidOnTime: i.paid_on_time,
+        underpayment: i.underpayment,
+        daysLate: i.days_late,
+        latePayments: i.late_payments.map((l) => ({ date: l.date, amount: l.amount, daysLate: l.days_late })),
+        unpaidAtEnd: i.unpaid_at_end,
+        penalty: i.penalty,
+        january31Rule: i.january_31_rule,
+        periods: i.periods.map((p) => ({ from: p.from, to: p.to, days: p.days, amount: p.amount, rate: p.rate, daysInYear: p.days_in_year, penalty: p.penalty })),
+      })),
+      ratePeriods: r.rate_periods.map((p) => ({ from: p.from, to: p.to, rate: p.rate, daysInYear: p.days_in_year, quarter: p.quarter, revenueRuling: p.revenue_ruling, sourceUrl: p.source_url })),
+      penaltyEndsOn: r.penalty_ends_on,
+      notes: r.notes,
+      ratesUrl: r.rates_url,
+      ...creditFields(sources, pageUrl, warnings),
+    });
+  });
+}
+
 /* ------------------------------------------------------------------ registration ------------------------------------------------------------- */
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true } as const;
@@ -2668,6 +2926,57 @@ export function registerTools(server: McpServer, client: CalcBlocClient): void {
       annotations: { ...READ_ONLY },
     },
     async (args) => taxTreaties(client, args),
+  );
+
+  server.registerTool(
+    "get_irs_interest_rates",
+    {
+      title: "Get IRS quarterly interest rates",
+      description:
+        "The IRS interest rates under IRC 6621 for each calendar quarter from 2020: the underpayment rate (one figure for individuals and corporations, also the rate of the estimated tax penalty), the large corporate underpayment rate, the non-corporate and corporate overpayment rates and the rate on the part of a corporate overpayment over $10,000. Each quarter cites its Revenue Ruling and Internal Revenue Bulletin on irs.gov. With date, the quarter in force on that day; with year, that year's quarters. Only quarters the IRS has published are returned: nothing is projected. Needs CalcBloc API 1.14.",
+      inputSchema: z.object({
+        year: z.number().int().min(2000).max(2100).optional().describe("Calendar year, e.g. 2026. Omit for every stored quarter."),
+        date: dateArg.optional().describe("A day (YYYY-MM-DD): returns the quarter in force on that day. Not with year."),
+      }),
+      outputSchema: IrsRatesOutput,
+      annotations: { ...READ_ONLY },
+    },
+    async (args) => irsInterestRates(client, args),
+  );
+
+  server.registerTool(
+    "calculate_estimated_tax_penalty",
+    {
+      title: "Calculate the US estimated tax penalty (Form 2210)",
+      description:
+        "The IRS penalty for underpaying estimated tax (IRC 6654) for an individual, by the regular method of Form 2210, for tax years 2024, 2025 and 2026 (default: the latest). Works out the required annual payment (the smaller of 90% of this year's tax and 100% of last year's, or 110% when last year's AGI was over $150,000, $75,000 married filing separately), the exceptions (tax under $1,000, no tax last year, withholding covers it), the four installments, payments applied to the earliest unpaid installment, and the penalty on each installment day by day at the IRS quarterly underpayment rate (simple interest; 366-day years in leap years; due dates on weekends or legal holidays move to the next business day). Withholding counts as paid evenly unless withholding_dates is actual. Not covered: Schedule AI (annualized income), waivers, farmers and fishers (Form 2210-F), estates and trusts, Form 1040-NR filers without wages, disaster postponements. Returns each installment's periods and rates with their Revenue Rulings, the official sources and the calcbloc.com page. An estimate, not tax advice. Needs CalcBloc API 1.14.",
+      inputSchema: z.object({
+        tax_year: z.number().int().min(2000).max(2100).optional().describe("Tax year: 2024, 2025 or 2026 (default: the latest the API covers)."),
+        filing_status: z.string().max(40).optional().describe('single (default), mfj, mfs, hoh or qss; names such as "Married filing jointly" also work. mfs uses the $75,000 AGI threshold.'),
+        tax: z.number().min(0).max(1_000_000_000).describe("Tax for the year, Form 2210 line 4: tax after credits plus other taxes such as self-employment tax, minus refundable credits (USD)."),
+        withholding: z.number().min(0).max(1_000_000_000).optional().describe("Federal income tax withheld for the year (line 6), counted as paid in four equal parts on the due dates. Leave out with withholding_dates=actual."),
+        prior_year_tax: z.number().min(0).max(1_000_000_000).describe("Last year's tax as Form 2210 line 8 figures it (before the 110% rule)."),
+        prior_year_agi: z.number().min(0).max(10_000_000_000).describe("Adjusted gross income on last year's return."),
+        payments: z
+          .array(
+            z.object({
+              date: dateArg.describe("Date paid (YYYY-MM-DD), in the tax year or the next."),
+              amount: z.number().min(0).max(1_000_000_000),
+              type: z.enum(["estimated", "withholding"]).optional().describe("estimated (default) or withholding (only with withholding_dates=actual)."),
+            }),
+          )
+          .max(PENALTY_MAX_PAYMENTS)
+          .optional()
+          .describe(`Estimated tax payments with their dates, at most ${PENALTY_MAX_PAYMENTS}, in any order. Include a prior-year overpayment applied to this year as a payment on April 15, and tax paid with the return on the day it was paid.`),
+        withholding_dates: z.enum(["even", "actual"]).optional().describe("even (default): withholding spread over the four due dates. actual (Form 2210 box D): give each withholding amount as a payment of type withholding."),
+        filed_by_jan31: z.boolean().optional().describe("The return was filed and all tax paid by January 31 of the next year (February 1, 2027 for 2026): no penalty on the January installment."),
+        prior_year_full_year: z.boolean().optional().describe("Last year's return covered 12 months (default true); otherwise only 90% of this year's tax counts."),
+        prior_year_resident: z.boolean().optional().describe("US citizen or resident for all of last year (default true); needed for the no-tax-last-year exception."),
+      }),
+      outputSchema: PenaltyOutput,
+      annotations: { ...READ_ONLY },
+    },
+    async (args) => estimatedTaxPenalty(client, args),
   );
 
   server.registerTool(

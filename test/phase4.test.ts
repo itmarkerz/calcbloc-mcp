@@ -96,16 +96,16 @@ describe("schema: the 0.5.0 changes (API 1.10)", () => {
     }
   });
 
-  it("version 0.6.0 everywhere it is written", () => {
+  it("version 0.7.0 everywhere it is written", () => {
     const pkg = load("../../package.json");
     const server = load("../../server.json");
     const lock = load("../../package-lock.json");
-    expect(pkg.version).toBe("0.6.0");
-    expect(server.version).toBe("0.6.0");
-    expect(server.packages[0].version).toBe("0.6.0");
-    expect(lock.version).toBe("0.6.0");
-    expect(lock.packages[""].version).toBe("0.6.0");
-    expect(readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8")).toContain("## 0.6.0");
+    expect(pkg.version).toBe("0.7.0");
+    expect(server.version).toBe("0.7.0");
+    expect(server.packages[0].version).toBe("0.7.0");
+    expect(lock.version).toBe("0.7.0");
+    expect(lock.packages[""].version).toBe("0.7.0");
+    expect(readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8")).toContain("## 0.7.0");
   });
 });
 

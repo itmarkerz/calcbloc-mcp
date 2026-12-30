@@ -82,7 +82,7 @@ const usUkRsu = {
 };
 
 describe("schema: the 0.4.0 tools (API 1.9)", () => {
-  it("registers fourteen read-only tools in order (get_tax_treaties added in 0.5.0)", () => {
+  it("registers sixteen read-only tools in order (get_tax_treaties added in 0.5.0, the IRS tools in 0.7.0)", () => {
     const all = tools();
     expect(all.map((t) => t.name)).toEqual([
       "calculate_take_home_pay",
@@ -98,6 +98,8 @@ describe("schema: the 0.4.0 tools (API 1.9)", () => {
       FACTS,
       CALENDAR,
       "get_tax_treaties",
+      "get_irs_interest_rates",
+      "calculate_estimated_tax_penalty",
       "list_countries",
     ]);
     for (const t of all) expect(t.annotations?.readOnlyHint).toBe(true);

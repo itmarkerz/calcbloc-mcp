@@ -37,7 +37,7 @@ Ask your assistant things like:
 - "I exercise 1,000 EMI options worth £12 a share with an exercise price of £3: what tax do I pay?"
 - "What is the maximum withholding tax on royalties paid from India to a UK company under the treaty?"
 
-The server provides fourteen read-only tools:
+The server provides sixteen read-only tools:
 
 | Tool | What it returns |
 | --- | --- |
@@ -54,6 +54,8 @@ The server provides fourteen read-only tools:
 | `search_tax_facts` | Tax-table figures as facts, filtered by country, tax type, jurisdiction, level and year |
 | `get_tax_calendar` | Tax year in force, next tax year, enacted and announced changes and the next budget |
 | `get_tax_treaties` | Double taxation treaty withholding limits (dividends, interest, royalties, technical fees), relief method, dates and MLI status |
+| `get_irs_interest_rates` | IRS quarterly interest rates since 2020 (underpayment, overpayment, large corporate), each with its Revenue Ruling |
+| `calculate_estimated_tax_penalty` | US estimated tax underpayment penalty (Form 2210, regular method) for 2024 to 2026, per installment and rate period |
 | `list_countries` | Supported countries, tax years, regions and the options each calculation accepts |
 
 Calculations run on CalcBloc's public API ([calcbloc.com/developers](https://calcbloc.com/developers?utm_source=calcbloc-mcp&utm_medium=readme&utm_campaign=itmarkerz-oss)), the same engines and data as the calculators on calcbloc.com. Every result includes:
@@ -327,6 +329,36 @@ The double taxation treaties CalcBloc stores for a country (API 1.10: India's tr
 | `partner` | string | Only the treaty with this country: ISO code or name (`us`, `uk` or `gb`, "Singapore"). With one treaty, the answer quotes each article's wording. |
 
 Returns, for each treaty, the maximum withholding tax the source country may charge on dividends (and the lower rate for a qualifying shareholding), interest, royalties and fees for technical services, each with its condition, article and wording. It also gives each country's relief method (credit or exemption), the signature and entry-into-force dates, whether the MLI modifies the treaty, and the official source. Nothing is computed: a lower domestic rate, beneficial ownership, the MLI principal purpose test and anti-abuse rules still apply.
+
+### `get_irs_interest_rates`
+
+The IRS interest rates under IRC 6621 for each calendar quarter from 2020 Q1 (API 1.14), as published on irs.gov: the underpayment rate (one figure for individuals and corporations, which is also the estimated tax penalty rate), the large corporate underpayment rate, the non-corporate and corporate overpayment rates and the rate on the part of a corporate overpayment over $10,000. Each quarter cites its Revenue Ruling and Internal Revenue Bulletin.
+
+| Argument | Type | Notes |
+| --- | --- | --- |
+| `year` | integer | Only that year's quarters, e.g. `2026`. |
+| `date` | string | A day (YYYY-MM-DD): the quarter in force on that day. Not with `year`. |
+
+Only published quarters are returned; nothing is projected. A date in a quarter the IRS has not published yet says so.
+
+### `calculate_estimated_tax_penalty`
+
+The penalty for underpaying US estimated tax (IRC 6654) for an individual, by the regular method of Form 2210, for tax years 2024, 2025 and 2026 (API 1.14).
+
+| Argument | Type | Notes |
+| --- | --- | --- |
+| `tax` | number, required | Tax for the year, Form 2210 line 4 (tax after credits plus other taxes, minus refundable credits). |
+| `prior_year_tax` | number, required | Last year's tax as line 8 figures it, before the 110% rule. |
+| `prior_year_agi` | number, required | Last year's AGI: over $150,000 ($75,000 married filing separately) means 110% of last year's tax. |
+| `tax_year` | integer | `2024`, `2025` or `2026` (default: the latest). |
+| `filing_status` | string | `single` (default), `mfj`, `mfs`, `hoh` or `qss`. |
+| `withholding` | number | Federal income tax withheld, counted as paid evenly on the four due dates. |
+| `payments` | array | Up to 8 payments `{date, amount, type}`; `type` is `estimated` (default) or `withholding`. |
+| `withholding_dates` | string | `even` (default) or `actual` (Form 2210 box D: withholding given as payments of type `withholding`). |
+| `filed_by_jan31` | boolean | Return filed and tax paid by January 31: no penalty on the January installment. |
+| `prior_year_full_year`, `prior_year_resident` | boolean | Default true; they decide whether last year's tax and the no-tax-last-year exception can be used. |
+
+Returns the required annual payment and which test set it, whether a safe harbor or exception applies, and for each of the four installments the amount due, what was paid on time, the days late and the penalty for each rate period (late amount × days ÷ days in the year × the IRS underpayment rate; simple interest, 366-day years in leap years), with the Revenue Ruling of every rate. Weekend and legal-holiday due dates move to the next business day. Not covered: Schedule AI (annualized income), waivers, farmers and fishers (Form 2210-F), estates and trusts, Form 1040-NR filers without wages, disaster postponements. An estimate, not tax advice.
 
 ### `list_countries`
 

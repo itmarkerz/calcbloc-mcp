@@ -1,0 +1,104 @@
+{
+  "quarters": [
+    {
+      "quarter": "2026-Q1",
+      "effective_from": "2026-01-01",
+      "effective_to": "2026-03-31",
+      "underpayment": 0.07,
+      "large_corporate_underpayment": 0.09,
+      "overpayment_non_corporate": 0.07,
+      "overpayment_corporate": 0.06,
+      "overpayment_corporate_over_10000": 0.045,
+      "revenue_ruling": "Rev. Rul. 2025-22",
+      "internal_revenue_bulletin": "2025-48",
+      "irb_date": "2025-11-24",
+      "source_url": "https://www.irs.gov/irb/2025-48_IRB",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "quarter": "2026-Q2",
+      "effective_from": "2026-04-01",
+      "effective_to": "2026-06-30",
+      "underpayment": 0.06,
+      "large_corporate_underpayment": 0.08,
+      "overpayment_non_corporate": 0.06,
+      "overpayment_corporate": 0.05,
+      "overpayment_corporate_over_10000": 0.035,
+      "revenue_ruling": "Rev. Rul. 2026-5",
+      "internal_revenue_bulletin": "2026-8",
+      "irb_date": "2026-02-17",
+      "source_url": "https://www.irs.gov/irb/2026-08_IRB",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "quarter": "2026-Q3",
+      "effective_from": "2026-07-01",
+      "effective_to": "2026-09-30",
+      "underpayment": 0.07,
+      "large_corporate_underpayment": 0.09,
+      "overpayment_non_corporate": 0.07,
+      "overpayment_corporate": 0.06,
+      "overpayment_corporate_over_10000": 0.045,
+      "revenue_ruling": "Rev. Rul. 2026-10",
+      "internal_revenue_bulletin": "2026-22",
+      "irb_date": "2026-05-26",
+      "source_url": "https://www.irs.gov/irb/2026-22_IRB",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "quarter": "2026-Q4",
+      "effective_from": "2026-10-01",
+      "effective_to": "2026-12-31",
+      "underpayment": 0.07,
+      "large_corporate_underpayment": 0.09,
+      "overpayment_non_corporate": 0.07,
+      "overpayment_corporate": 0.06,
+      "overpayment_corporate_over_10000": 0.045,
+      "revenue_ruling": "Rev. Rul. 2026-15",
+      "internal_revenue_bulletin": "2026-36",
+      "irb_date": "2026-08-31",
+      "source_url": "https://www.irs.gov/irb/2026-36_irb",
+      "retrieved_at": "2026-12-30"
+    }
+  ],
+  "latest_quarter": "2027-Q1",
+  "years_available": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026,
+    2027
+  ],
+  "source": {
+    "title": "IRS: Quarterly interest rates (Page Last Reviewed or Updated: 15-Dec-2026)",
+    "url": "https://www.irs.gov/payments/quarterly-interest-rates",
+    "retrieved_at": "2026-12-30"
+  },
+  "rules": {
+    "penalty_rate": {
+      "title": "Rev. Rul. 2026-25, Internal Revenue Bulletin 2026-50 (December 7, 2026)",
+      "url": "https://www.irs.gov/irb/2026-50_irb",
+      "retrieved_at": "2026-12-30",
+      "quote": "Sections 6654(a)(1) and 6655(a)(1) provide that the underpayment rate established under section 6621 applies in determining the addition to tax under sections 6654 and 6655 for failure to pay estimated tax for any taxable year. Thus, the 8 percent rate also applies to estimated tax underpayments for the first calendar quarter beginning January 1, 2027. Pursuant to section 6621(b)(2)(B), in determining the addition to tax under section 6654 for any taxable year for an individual, the federal short-term rate that applies during the third month following the taxable year also applies during the first 15 days of the fourth month following the taxable year."
+    },
+    "no_compounding": {
+      "title": "26 U.S.C. 6622, Interest compounded daily (United States Code, 2023 Edition, govinfo.gov)",
+      "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleF-chap67-subchapC-sec6622.htm",
+      "retrieved_at": "2026-12-30",
+      "quote": "(b) Exception for penalty for failure to file estimated tax. Subsection (a) shall not apply for purposes of computing the amount of any addition to tax under section 6654 or 6655."
+    }
+  },
+  "notes": "The IRS page lists one underpayment figure per quarter, labelled \"Underpayment (corporate and non-corporate)\", so the dataset has one underpayment column for individuals and corporations. Large corporate underpayment, non-corporate overpayment, corporate overpayment and the rate on the part of a corporate overpayment over $10,000 (GATT) are the other rows of the same table. Every value was read from the synopsis of the quarter's Revenue Ruling in the Internal Revenue Bulletin and matched to the page; no value is derived.",
+  "last_verified": "2026-12-30",
+  "page_url": "https://calcbloc.com/us/irs-interest-rates/2026",
+  "calculator_url": "https://calcbloc.com/us/estimated-tax-penalty-calculator",
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/us/irs-interest-rates/2026",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

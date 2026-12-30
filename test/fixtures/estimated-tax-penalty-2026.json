@@ -1,0 +1,208 @@
+{
+  "tax_year": 2026,
+  "method": "Form 2210 regular method",
+  "instructions_final": false,
+  "total_penalty": 78.15,
+  "outcome": "penalty",
+  "outcome_text": "You paid less than the required installment by at least one due date, so a penalty applies to the late part.",
+  "safe_harbor": false,
+  "required_annual_payment": {
+    "line4_tax": 12000,
+    "line5_90_percent": 10800,
+    "line6_withholding": 0,
+    "line7_tax_minus_withholding": 12000,
+    "line8_prior_year": 10000,
+    "line9_required_annual_payment": 10000,
+    "required_installment": 2500,
+    "prior_year_share": 1,
+    "higher_income": false,
+    "basis": "prior-year"
+  },
+  "installments": [
+    {
+      "number": 1,
+      "due_date": "2026-04-15",
+      "payable_by": "2026-04-15",
+      "required": 2500,
+      "paid_on_time": 2500,
+      "underpayment": 0,
+      "days_late": 0,
+      "late_payments": [],
+      "unpaid_at_end": 0,
+      "penalty": 0,
+      "january_31_rule": false,
+      "periods": []
+    },
+    {
+      "number": 2,
+      "due_date": "2026-06-15",
+      "payable_by": "2026-06-15",
+      "required": 2500,
+      "paid_on_time": 2500,
+      "underpayment": 0,
+      "days_late": 0,
+      "late_payments": [],
+      "unpaid_at_end": 0,
+      "penalty": 0,
+      "january_31_rule": false,
+      "periods": []
+    },
+    {
+      "number": 3,
+      "due_date": "2026-09-15",
+      "payable_by": "2026-09-15",
+      "required": 2500,
+      "paid_on_time": 0,
+      "underpayment": 2500,
+      "days_late": 139,
+      "late_payments": [
+        {
+          "date": "2027-02-01",
+          "amount": 2500,
+          "days_late": 139
+        }
+      ],
+      "unpaid_at_end": 0,
+      "penalty": 68.83,
+      "january_31_rule": false,
+      "periods": [
+        {
+          "from": "2026-09-16",
+          "to": "2026-09-30",
+          "days": 15,
+          "amount": 2500,
+          "rate": 0.07,
+          "days_in_year": 365,
+          "penalty": 7.19
+        },
+        {
+          "from": "2026-10-01",
+          "to": "2026-12-31",
+          "days": 92,
+          "amount": 2500,
+          "rate": 0.07,
+          "days_in_year": 365,
+          "penalty": 44.11
+        },
+        {
+          "from": "2027-01-01",
+          "to": "2027-02-01",
+          "days": 32,
+          "amount": 2500,
+          "rate": 0.08,
+          "days_in_year": 365,
+          "penalty": 17.53
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "due_date": "2027-01-15",
+      "payable_by": "2027-01-15",
+      "required": 2500,
+      "paid_on_time": 0,
+      "underpayment": 2500,
+      "days_late": 17,
+      "late_payments": [
+        {
+          "date": "2027-02-01",
+          "amount": 2500,
+          "days_late": 17
+        }
+      ],
+      "unpaid_at_end": 0,
+      "penalty": 9.32,
+      "january_31_rule": false,
+      "periods": [
+        {
+          "from": "2027-01-16",
+          "to": "2027-02-01",
+          "days": 17,
+          "amount": 2500,
+          "rate": 0.08,
+          "days_in_year": 365,
+          "penalty": 9.32
+        }
+      ]
+    }
+  ],
+  "rate_periods": [
+    {
+      "from": "2026-04-16",
+      "to": "2026-06-30",
+      "rate": 0.06,
+      "days_in_year": 365,
+      "quarter": "2026-Q2",
+      "revenue_ruling": "Rev. Rul. 2026-5",
+      "source_url": "https://www.irs.gov/irb/2026-08_IRB"
+    },
+    {
+      "from": "2026-07-01",
+      "to": "2026-09-30",
+      "rate": 0.07,
+      "days_in_year": 365,
+      "quarter": "2026-Q3",
+      "revenue_ruling": "Rev. Rul. 2026-10",
+      "source_url": "https://www.irs.gov/irb/2026-22_IRB"
+    },
+    {
+      "from": "2026-10-01",
+      "to": "2026-12-31",
+      "rate": 0.07,
+      "days_in_year": 365,
+      "quarter": "2026-Q4",
+      "revenue_ruling": "Rev. Rul. 2026-15",
+      "source_url": "https://www.irs.gov/irb/2026-36_irb"
+    },
+    {
+      "from": "2027-01-01",
+      "to": "2027-04-15",
+      "rate": 0.08,
+      "days_in_year": 365,
+      "quarter": "2027-Q1",
+      "revenue_ruling": "Rev. Rul. 2026-25",
+      "source_url": "https://www.irs.gov/irb/2026-50_irb"
+    }
+  ],
+  "penalty_ends_on": "2027-04-15",
+  "notes": [
+    "Simple interest per rate period: late amount × days ÷ days in the year (366 in a leap year) × the IRS underpayment rate; not compounded (IRC 6622(b)). Payments go to the earliest unpaid installment.",
+    "The final Form 2210 instructions for 2026 are not published yet; the figures follow the 2026 draft Form 2210, Form 1040-ES and Publication 505.",
+    "An estimate, not tax advice. Not covered: Schedule AI (annualized income), waivers, farmers and fishers (Form 2210-F), estates and trusts, Form 1040-NR filers without wages, disaster postponements."
+  ],
+  "sources": [
+    {
+      "title": "Form 2210 (2026), early release draft (created 4/16/26), Underpayment of Estimated Tax by Individuals, Estates, and Trusts",
+      "url": "https://www.irs.gov/pub/irs-dft/f2210--dft.pdf",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Form 1040-ES (2026), Payment Due Dates; Form 2210 (2026) draft, Part III payment due dates; Publication 509 (2027), April 15",
+      "url": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Form 1040-ES (2026), General Rule and Higher income taxpayers; Form 2210 (2026) draft, Part I lines 5, 8 and 9; Publication 505 (2026), line 12c",
+      "url": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "26 U.S.C. 6654(a), (b)(2) and (b)(3) (United States Code, 2023 Edition, govinfo.gov); method of the Worksheet for Form 2210, Part III, Section B in the final 2025 instructions",
+      "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleF-chap68-subchapA-partI-sec6654.htm",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "IRS: Quarterly interest rates (Page Last Reviewed or Updated: 15-Dec-2026)",
+      "url": "https://www.irs.gov/payments/quarterly-interest-rates",
+      "retrieved_at": "2026-12-30"
+    }
+  ],
+  "page_url": "https://calcbloc.com/us/estimated-tax-penalty-calculator",
+  "rates_url": "https://calcbloc.com/us/irs-interest-rates",
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/us/estimated-tax-penalty-calculator",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

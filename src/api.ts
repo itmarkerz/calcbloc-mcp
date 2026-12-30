@@ -632,6 +632,100 @@ export interface TaxTreatiesResponse {
   attribution?: { url?: string; text?: string };
 }
 
+/** API 1.14+: one quarter of GET /irs-interest-rates (rates are decimals). */
+export interface IrsQuarter {
+  quarter: string;
+  effective_from: string;
+  effective_to: string;
+  underpayment: number;
+  large_corporate_underpayment: number;
+  overpayment_non_corporate: number;
+  overpayment_corporate: number;
+  overpayment_corporate_over_10000: number;
+  revenue_ruling: string;
+  internal_revenue_bulletin: string;
+  irb_date: string;
+  source_url: string;
+  retrieved_at: string;
+}
+
+export interface IrsRuleSource {
+  title: string;
+  url: string;
+  retrieved_at?: string;
+  quote?: string;
+}
+
+/** API 1.14+: response of GET /irs-interest-rates. */
+export interface IrsInterestRatesResponse {
+  quarters: IrsQuarter[];
+  latest_quarter: string;
+  years_available?: number[];
+  source: IrsRuleSource;
+  rules?: { penalty_rate?: IrsRuleSource; no_compounding?: IrsRuleSource };
+  notes?: string;
+  last_verified: string;
+  page_url: string;
+  calculator_url?: string;
+  attribution?: { url?: string; text?: string };
+}
+
+export interface PenaltyPeriod {
+  from: string;
+  to: string;
+  days: number;
+  amount: number;
+  rate: number;
+  days_in_year: number;
+  penalty: number;
+}
+
+export interface PenaltyInstallment {
+  number: number;
+  due_date: string;
+  payable_by: string;
+  required: number;
+  paid_on_time: number;
+  underpayment: number;
+  days_late: number;
+  late_payments: { date: string; amount: number; days_late: number }[];
+  unpaid_at_end: number;
+  penalty: number;
+  january_31_rule: boolean;
+  periods: PenaltyPeriod[];
+}
+
+/** API 1.14+: response of GET /estimated-tax-penalty (Form 2210, regular method). */
+export interface EstimatedTaxPenaltyResponse {
+  tax_year: number;
+  method: string;
+  instructions_final: boolean;
+  total_penalty: number;
+  outcome: string;
+  outcome_text: string;
+  safe_harbor: boolean;
+  required_annual_payment: {
+    line4_tax: number;
+    line5_90_percent: number;
+    line6_withholding: number;
+    line7_tax_minus_withholding: number;
+    line8_prior_year: number | null;
+    line9_required_annual_payment: number;
+    required_installment: number;
+    prior_year_share: number;
+    higher_income: boolean;
+    basis: string;
+  };
+  installments: PenaltyInstallment[];
+  rate_periods: { from: string; to: string; rate: number; days_in_year: number; quarter: string; revenue_ruling: string; source_url: string }[];
+  penalty_ends_on: string;
+  notes: string[];
+  sources: { title: string; url: string; retrieved_at?: string }[];
+  page_url: string;
+  rates_url: string;
+  attribution?: { url?: string; text?: string };
+}
+
 export type QueryValue = string | number | boolean;
 
 /** An error from the CalcBloc API (or from reaching it), with a message written for the person using the assistant. */
@@ -829,6 +923,16 @@ export class CalcBlocClient {
   /** API 1.10+: the double taxation treaties stored for a country (cached: the treaty records change rarely). */
   taxTreaties(params: Record<string, QueryValue>): Promise<TaxTreatiesResponse> {
     return this.cached(`treaties:${queryKey(params)}`, () => this.get<TaxTreatiesResponse>("/tax-treaties", params));
+  }
+
+  /** API 1.14+: the IRS quarterly interest rates (cached: a new quarter is published about every three months). */
+  irsInterestRates(params: Record<string, QueryValue>): Promise<IrsInterestRatesResponse> {
+    return this.cached(`irs-rates:${queryKey(params)}`, () => this.get<IrsInterestRatesResponse>("/irs-interest-rates", params));
+  }
+
+  /** API 1.14+: the US estimated tax penalty (Form 2210, regular method). */
+  estimatedTaxPenalty(params: Record<string, QueryValue>): Promise<EstimatedTaxPenaltyResponse> {
+    return this.get<EstimatedTaxPenaltyResponse>("/estimated-tax-penalty", params);
   }
 
   /** API 1.8+: tax-table figures as facts, filtered and paginated (cached). */
