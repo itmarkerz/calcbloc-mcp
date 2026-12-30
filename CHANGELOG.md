@@ -2,7 +2,7 @@
 
 All notable changes to this package are listed here. The package follows [semantic versioning](https://semver.org/).
 
-## 0.8.0 (unreleased)
+## 0.8.0 (2026-12-30)
 
 Twelve new tools on CalcBloc API 1.15 (twenty-eight in all, every one read-only): the tax authority interest rates and the interest (and penalties) on tax paid late or short in six countries. Every input that worked in 0.7.0 still works. Against an API older than 1.15, the twelve tools answer that the API does not offer them yet, and the other tools work as before.
 
