@@ -2,7 +2,7 @@
 
 All notable changes to this package are listed here. The package follows [semantic versioning](https://semver.org/).
 
-## 0.9.0 (unreleased)
+## 0.9.0 (2026-12-31)
 
 Twelve new tools on CalcBloc API 1.16 (forty in all, every one read-only): the tax interest rates and the interest, surcharges and penalties on tax paid late in six more countries. Every input that worked in 0.8.0 still works. Against an API older than 1.16, the twelve tools answer that the API does not offer them yet, and the other tools work as before.
 
