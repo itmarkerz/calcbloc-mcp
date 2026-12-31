@@ -1,0 +1,100 @@
+{
+  "filing": "on_time",
+  "tax_amount": 1000000,
+  "tax_base": 1000000,
+  "statutory_deadline": "2026-03-16",
+  "payment_deadline": "2026-03-16",
+  "lower_rate_until": "2026-05-16",
+  "payment_date": "2026-11-30",
+  "first_day_charged": "2026-03-17",
+  "days": 259,
+  "days_lower_rate": 61,
+  "days_higher_rate": 198,
+  "exclusion": null,
+  "no_exclusion_reason": null,
+  "rates": [
+    {
+      "band": "up_to_two_months",
+      "rate": 0.028,
+      "rate_published": "2.8%",
+      "years": [
+        2026
+      ],
+      "days": 61,
+      "amount": 4679
+    },
+    {
+      "band": "after_two_months",
+      "rate": 0.091,
+      "rate_published": "9.1%",
+      "years": [
+        2026
+      ],
+      "days": 198,
+      "amount": 49364
+    }
+  ],
+  "periods": [
+    {
+      "from": "2026-03-17",
+      "to": "2026-05-16",
+      "days": 61,
+      "band": "up_to_two_months",
+      "rate_year": 2026,
+      "rate": 0.028
+    },
+    {
+      "from": "2026-05-17",
+      "to": "2026-11-30",
+      "days": 198,
+      "band": "after_two_months",
+      "rate_year": 2026,
+      "rate": 0.091
+    }
+  ],
+  "unrounded": 54043,
+  "delinquency_tax": 54000,
+  "below_minimum": false,
+  "total": 1054000,
+  "method": "Tax rounded down to ¥10,000 × rate × days ÷ 365 (also in leap years) for the days at each rate, each rounded down to the yen; the total rounded down to ¥100 and not charged under ¥1,000. Days run from the day after the statutory deadline to the payment date; the lower rate applies up to two months after the day following the payment deadline (Act on General Rules for National Taxes arts. 10, 35, 60, 61, 118, 119; Act on Special Measures Concerning Taxation art. 94).",
+  "notes": [
+    "One payment: part-payments (art. 62) are not modelled.",
+    "The one-month deadline after a correction or determination notice is not moved to the next working day when it falls on a weekend or holiday.",
+    "Exemptions (art. 63) and the art. 61(2) exclusion after a reduction are not modelled. An estimate, not tax advice."
+  ],
+  "sources": [
+    {
+      "title": "National Tax Agency: 延滞税の割合 (delinquency tax rates), fetched 2026-12-30",
+      "url": "https://www.nta.go.jp/taxes/nozei/entaizei/keisan/entai_wariai.htm",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "National Tax Agency: 延滞税の計算方法 (calculation diagram img_00.gif)",
+      "url": "https://www.nta.go.jp/taxes/nozei/entaizei/keisan/entai.htm",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Act on General Rules for National Taxes (国税通則法) art. 60(2)",
+      "url": "https://laws.e-gov.go.jp/law/337AC0000000066",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Act on Special Measures Concerning Taxation (租税特別措置法) art. 94(1)",
+      "url": "https://laws.e-gov.go.jp/law/332AC0000000026",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Act on the Transition of the Indication of Interest Rates to Annual Rates (利率等の表示の年利建て移行に関する法律) art. 25",
+      "url": "https://laws.e-gov.go.jp/law/345AC0000000013",
+      "retrieved_at": "2026-12-30"
+    }
+  ],
+  "page_url": "https://calcbloc.com/japan/japan-delinquency-tax-calculator",
+  "rates_url": "https://calcbloc.com/japan/japan-delinquency-tax-rates",
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/japan/japan-delinquency-tax-calculator",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

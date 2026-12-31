@@ -1,0 +1,103 @@
+{
+  "amount": 10000,
+  "due_date": "2025-06-30",
+  "payment_date": "2026-01-15",
+  "days_late": 199,
+  "regime": "from-2024-09",
+  "regime_label": "Violations committed from 1 September 2024",
+  "stage": "spontaneous",
+  "deadline_basis": "years",
+  "base_penalty": {
+    "rate": 0.25,
+    "amount": 2500,
+    "rule": "full",
+    "full_rate": 0.25,
+    "provision": "D.Lgs. 18 dicembre 1997, n. 471, art. 13, comma 1, as amended by D.Lgs. 14 giugno 2024, n. 87 (text in force from 29 June 2024, Normattiva)"
+  },
+  "reduction": {
+    "letter": "b",
+    "fraction": "1/8",
+    "reason": "paid by one year after the due date (30 June 2026)",
+    "provision": "D.Lgs. 18 dicembre 1997, n. 472, art. 13, comma 1 (Ravvedimento), as amended by D.Lgs. 14 giugno 2024, n. 87 (text in force from 29 June 2024, Normattiva), lettera b)",
+    "quote": "ad un ottavo del minimo, se la regolarizzazione degli errori e delle omissioni, anche se incidenti sulla determinazione o sul pagamento del tributo, avviene entro il termine per la presentazione della dichiarazione relativa all'anno nel corso del quale è stata commessa la violazione ovvero, quando non è prevista dichiarazione periodica, entro un anno dall'omissione o dall'errore;"
+  },
+  "penalty_rate": 0.03125,
+  "penalty": 312.5,
+  "interest_periods": [
+    {
+      "year": 2025,
+      "from": "2025-06-30",
+      "to": "2025-12-31",
+      "days": 185,
+      "rate": 0.02,
+      "interest": 101.37
+    },
+    {
+      "year": 2026,
+      "from": "2026-01-01",
+      "to": "2026-01-14",
+      "days": 14,
+      "rate": 0.016,
+      "interest": 6.14
+    }
+  ],
+  "interest": 107.51,
+  "extra": 420.01,
+  "total": 10420.01,
+  "method": "Penalty: the minimum penalty for a late payment (art. 13, comma 1, D.Lgs. 471/1997: 30% before 1 September 2024, 25% from then; halved up to 90 days late; up to 15 days late, one fifteenth of the halved penalty per day) times the ravvedimento reduction (art. 13, comma 1, D.Lgs. 472/1997). Interest: tax × legal rate × days ÷ 36500 for the days of each calendar year at that year's rate, from the due date (counted) to the payment date (not counted), as in the Agenzia delle Entrate formula and spreadsheet. From 1 January 2027 the same rules are artt. 38 and 14 of the Testo unico delle sanzioni tributarie (D.Lgs. 173/2024).",
+  "notes": [
+    "Ravvedimento is barred once a liquidation or assessment notice has been served (art. 13, comma 1-ter, D.Lgs. 472/1997); an audit or a draft assessment does not bar it but sets the reduction (stage).",
+    "The tax, the penalty and the interest are paid together; partial payments (ravvedimento parziale) are not modelled.",
+    "An estimate, not tax advice."
+  ],
+  "sources": [
+    {
+      "title": "D.Lgs. 18 dicembre 1997, n. 471, art. 13, comma 1, as amended by D.Lgs. 14 giugno 2024, n. 87 (text in force from 29 June 2024, Normattiva)",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1997-12-18;471~art13!vig=2026-12-30",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "D.Lgs. 18 dicembre 1997, n. 472, art. 13, comma 1 (Ravvedimento), as amended by D.Lgs. 14 giugno 2024, n. 87 (text in force from 29 June 2024, Normattiva)",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1997-12-18;472~art13!vig=2026-12-30",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "D.Lgs. 18 dicembre 1997, n. 472, art. 13, comma 2 (Normattiva); from 1 January 2027 art. 14, comma 4, of the Testo unico delle sanzioni tributarie",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1997-12-18;472~art13!vig=2026-12-30",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Agenzia delle Entrate: Ravvedimento - Come regolarizzare, formula for the interest",
+      "url": "https://www.agenziaentrate.gov.it/portale/schede/accertamenti/ravvedimento-operoso/come-regolarizzare-versimpo",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "D.Lgs. 14 giugno 2024, n. 87, art. 5, comma 1 (Normattiva)",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2024-06-14;87~art5",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "D.Lgs. 5 novembre 2024, n. 173, Testo unico delle sanzioni tributarie amministrative e penali, artt. 14, 38 and 102 (consolidated text in force from 1 January 2027, Normattiva)",
+      "url": "https://www.normattiva.it/eli/id/2024/11/28/24G00191/CONSOLIDATED/20270101",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Gazzetta Ufficiale: MEF decree of 10 December 2024, \"Determinazione del saggio degli interessi legali\" (Serie Generale n. 294, 16 December 2024)",
+      "url": "https://www.gazzettaufficiale.it/eli/id/2024/12/16/24A06721/sg",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Gazzetta Ufficiale: MEF decree of 10 December 2025, \"Determinazione del saggio degli interessi legali per l'anno 2026\" (Serie Generale n. 289, 13 December 2025)",
+      "url": "https://www.gazzettaufficiale.it/eli/id/2025/12/13/25A06705/sg",
+      "retrieved_at": "2026-12-30"
+    }
+  ],
+  "page_url": "https://calcbloc.com/italy/ravvedimento-operoso-calculator",
+  "rates_url": "https://calcbloc.com/italy/italy-legal-interest-rate",
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/italy/ravvedimento-operoso-calculator",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

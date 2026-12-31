@@ -1,0 +1,13 @@
+{
+  "error": {
+    "code": "unsupported_year",
+    "message": "Due dates from 1 January 2023 are covered (violations from 2023).",
+    "docs": "https://calcbloc.com/developers#parameters"
+  },
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/developers",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

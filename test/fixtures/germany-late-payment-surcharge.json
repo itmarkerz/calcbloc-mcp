@@ -1,0 +1,67 @@
+{
+  "type": "surcharge",
+  "amount": 10000,
+  "amount_rounded": 10000,
+  "payment_method": "transfer",
+  "due_date": "2026-06-10",
+  "effective_due_date": "2026-06-10",
+  "paid_on": "2026-08-14",
+  "deemed_paid_on": "2026-08-14",
+  "days_late": 65,
+  "grace_available": true,
+  "within_grace": false,
+  "months": 3,
+  "monthly_rate": 0.01,
+  "periods": [
+    {
+      "month": 1,
+      "from": "2026-06-11",
+      "to": "2026-07-10"
+    },
+    {
+      "month": 2,
+      "from": "2026-07-11",
+      "to": "2026-08-10"
+    },
+    {
+      "month": 3,
+      "from": "2026-08-11",
+      "to": "2026-09-10"
+    }
+  ],
+  "total": 300,
+  "method": "1% of the tax rounded down to a multiple of 50 euros for each started month after the due date (§ 240(1) AO); none when a transfer is at most 3 days late (§ 240(3)); payment day under § 224(2); months under § 108(1) AO with §§ 187, 188 BGB.",
+  "notes": [
+    "Public holidays are not detected. For self-assessed taxes filed after the due date, the surcharge counts from the day after the return is received (AEAO zu § 240 Nr. 1). Waivers (§ 227 AO) are not modelled. An estimate, not tax advice."
+  ],
+  "sources": [
+    {
+      "title": "Abgabenordnung (AO) § 240 Säumniszuschläge",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__240.html",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Abgabenordnung (AO) § 224 Absatz 2",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__224.html",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Bürgerliches Gesetzbuch (BGB) §§ 187 and 188, applied by § 108(1) AO",
+      "url": "https://www.gesetze-im-internet.de/bgb/__188.html",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Abgabenordnung (AO) § 108 Absatz 3, with AEAO zu § 108 Nr. 1",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__108.html",
+      "retrieved_at": "2026-12-30"
+    }
+  ],
+  "page_url": "https://calcbloc.com/germany/germany-tax-interest-calculator",
+  "rates_url": "https://calcbloc.com/germany/germany-tax-interest-rates",
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/germany/germany-tax-interest-calculator",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

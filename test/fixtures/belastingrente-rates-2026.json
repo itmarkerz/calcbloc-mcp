@@ -1,0 +1,155 @@
+{
+  "periods": [
+    {
+      "table": "general",
+      "effective_from": "2026-01-01",
+      "effective_to": null,
+      "rate": 0.05,
+      "previous_rate": null,
+      "published_period": "Vanaf 1-1-2026",
+      "published_rate": "5",
+      "source_url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/standaard_functies/prive/contact/rechten_en_plichten_bij_de_belastingdienst/belastingrente/overzicht_percentages_belastingrente",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "table": "corporate",
+      "effective_from": "2026-01-01",
+      "effective_to": null,
+      "rate": 0.05,
+      "previous_rate": 0.075,
+      "published_period": "Vanaf 1-1-2026",
+      "published_rate": "5 (was 7,5)",
+      "source_url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/standaard_functies/prive/contact/rechten_en_plichten_bij_de_belastingdienst/belastingrente/overzicht_percentages_belastingrente",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "table": "collection",
+      "effective_from": "2026-01-01",
+      "effective_to": null,
+      "rate": 0.043,
+      "previous_rate": null,
+      "published_period": "Vanaf 1-1-2026",
+      "published_rate": "4,3",
+      "source_url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/standaard_functies/prive/contact/rechten_en_plichten_bij_de_belastingdienst/invorderingsrente",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "table": "collection-refund",
+      "effective_from": "2026-01-01",
+      "effective_to": null,
+      "rate": 0.043,
+      "previous_rate": null,
+      "published_period": "Vanaf 1-1-2026",
+      "published_rate": "4,3",
+      "source_url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/standaard_functies/prive/contact/rechten_en_plichten_bij_de_belastingdienst/invorderingsrente",
+      "retrieved_at": "2026-12-30"
+    }
+  ],
+  "current": {
+    "effective_from": "2026-01-01",
+    "belastingrente": 0.05,
+    "belastingrente_corporate": 0.05,
+    "invorderingsrente": 0.043,
+    "invorderingsrente_refund": 0.043
+  },
+  "years_available": [
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "published_through": "2026-12-31",
+  "source": {
+    "title": "Belastingdienst: Overzicht percentages belastingrente (page modified 20 March 2026)",
+    "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/standaard_functies/prive/contact/rechten_en_plichten_bij_de_belastingdienst/belastingrente/overzicht_percentages_belastingrente",
+    "retrieved_at": "2026-12-30"
+  },
+  "hoge_raad": {
+    "ecli": "ECLI:NL:HR:2026:59",
+    "date": "2026-01-16",
+    "ruling_url": "http://deeplink.rechtspraak.nl/uitspraak?id=ECLI:NL:HR:2026:59",
+    "ruling_quote": "De onverbindendheid van de bijzondere regel van artikel 1, letter b, van het Besluit heeft tot gevolg dat het voor de vennootschapsbelasting geldende percentage van de belastingrente moet worden bepaald met toepassing van de algemene regel van artikel 1, letter a, van het Besluit, dus naar het percentage dat ook geldt voor andere belastingen.",
+    "title": "Belastingdienst: Massaal bezwaar voor de hoogte van het belastingrentepercentage (update 15 December 2026)",
+    "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/standaard_functies/prive/contact/rechten_en_plichten_bij_de_belastingdienst/belastingrente/massaal-bezwaar-voor-de-hoogte-van-het-belastingrentepercentage",
+    "retrieved_at": "2026-12-30",
+    "quote": "De Hoge Raad heeft op 16 januari 2026 namelijk beslist dat wij het hogere belastingrentepercentage niet mogen toepassen op deze belastingen. Volgens de Hoge Raad is er geen goede reden om alleen voor deze belastingen een hoger belastingrentepercentage te gebruiken dan voor andere belastingen."
+  },
+  "rules": {
+    "rate_setting": {
+      "title": "Belastingdienst: Overzicht percentages belastingrente (page modified 20 March 2026)",
+      "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/standaard_functies/prive/contact/rechten_en_plichten_bij_de_belastingdienst/belastingrente/overzicht_percentages_belastingrente",
+      "retrieved_at": "2026-12-30",
+      "quote": "Het percentage van de belastingrente wordt 1 maal per jaar vastgesteld. Deze zal in werking treden vanaf 1 januari van het daaropvolgende jaar. Het percentage van de belastingrente is gekoppeld aan het percentage van de herfinancieringsrente van de Europese Centrale Bank (ECB). Het gaat om de laatst gepubliceerde ECB-rentevoor 1 november van dat jaar: voor de vennootschapsbelasting, de bronbelasting, de minimumbelasting en de solidariteitsbijdrage komt er 5,5% bovenop, afgerond op halve procenten. Het minimum belastingrentepercentage is 5,5%. voor de overige belastingen komt er 3% bovenop, afgerond op halve procenten. Het minimum belastingrentepercentage is 4,5%."
+    },
+    "rate_setting_before_2024": {
+      "title": "Belastingdienst: Overzicht percentages belastingrente (page modified 20 March 2026)",
+      "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/standaard_functies/prive/contact/rechten_en_plichten_bij_de_belastingdienst/belastingrente/overzicht_percentages_belastingrente",
+      "retrieved_at": "2026-12-30",
+      "quote": "Van 1 april 2014 tot en met 31 december 2023 gold dat: het percentage voor de vennootschapsbelasting was gekoppeld aan de wettelijke rente voor handelstransacties. Het minimum belastingrentepercentage was 8%. het percentage voor de overige belastingen was gekoppeld aan de wettelijke rente voor niet-handelstransacties. Het minimum belastingrentepercentage was 4%."
+    },
+    "rate_delegation": {
+      "title": "Algemene wet inzake rijksbelastingen (AWR), chapter VA, articles 30f–30hb (text in force on 1 January 2026), wetten.overheid.nl",
+      "url": "https://wetten.overheid.nl/BWBR0002320/2026-01-01",
+      "retrieved_at": "2026-12-30",
+      "quote": "Het percentage van de belastingrente bedraagt een bij algemene maatregel van bestuur vast te stellen percentage, dat voor verschillende belastingen en voor in rekening te brengen rente en te vergoeden rente verschillend kan worden vastgesteld."
+    },
+    "day_count": {
+      "title": "Belastingdienst: Belastingrente betalen bij inkomstenbelasting (page modified 24 September 2026)",
+      "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/standaard_functies/prive/contact/rechten_en_plichten_bij_de_belastingdienst/belastingrente/belastingrente_betalen_bij_inkomstenbelasting",
+      "retrieved_at": "2026-12-30",
+      "quote": "Voor de berekening van de belastingrente rekenen wij met 30 dagen per maand en 360 dagen per jaar. Bij het betalen van belastingrente ronden we de uitkomst van de berekening af naar beneden op hele euro's."
+    },
+    "statutory_period": {
+      "title": "Algemene wet inzake rijksbelastingen (AWR), chapter VA, articles 30f–30hb (text in force on 1 January 2026), wetten.overheid.nl",
+      "url": "https://wetten.overheid.nl/BWBR0002320/2026-01-01",
+      "retrieved_at": "2026-12-30",
+      "quote": "De belastingrente wordt enkelvoudig berekend over het tijdvak dat aanvangt 6 maanden te rekenen vanaf het einde van het tijdvak waarover de belasting wordt geheven en eindigt op de dag voorafgaand aan de dag waarop de aanslag, onderscheidenlijk de navorderingsaanslag, invorderbaar is ingevolge artikel 9 van de Invorderingswet 1990 en heeft als grondslag het te betalen bedrag aan belasting."
+    },
+    "collection_period": {
+      "title": "Belastingdienst: Invorderingsrente (page modified 9 December 2026)",
+      "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/standaard_functies/prive/contact/rechten_en_plichten_bij_de_belastingdienst/invorderingsrente",
+      "retrieved_at": "2026-12-30",
+      "quote": "U betaalt invorderingsrente vanaf de dag na de uiterste betaaldatum van een belastingaanslag of een laatste betalingstermijn. En loopt tot de dag dat het geld op onze rekening staat."
+    },
+    "collection_formula": {
+      "title": "Belastingdienst: Invorderingsrente (page modified 9 December 2026)",
+      "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/standaard_functies/prive/contact/rechten_en_plichten_bij_de_belastingdienst/invorderingsrente",
+      "retrieved_at": "2026-12-30",
+      "quote": "Voor de berekening hoeveel invorderingsrente u moet betalen, gebruiken we de volgende formule: (A x P) x te betalen bedrag / 36.000 A = aantal dagen waarover invorderingsrente moet worden betaald, gerekend vanaf de dag na de uiterste betaaldatum. Voor een volle maand tellen wij 30 dagen (voor februari 28 dagen). Een jaar telt 360 dagen. P = het geldende rentepercentage Dit wordt elk half jaar opnieuw vastgesteld."
+    },
+    "collection_threshold": {
+      "title": "Belastingdienst: Invorderingsrente (page modified 9 December 2026)",
+      "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/standaard_functies/prive/contact/rechten_en_plichten_bij_de_belastingdienst/invorderingsrente",
+      "retrieved_at": "2026-12-30",
+      "quote": "Is het te betalen bedrag aan invorderingsrente op uw aanslag € 49 of minder? En is dit uw enige of laatste betaling van deze aanslag? Dan hoeft u deze rente niet te betalen.",
+      "amount": 49
+    },
+    "collection_law": {
+      "title": "Invorderingswet 1990, articles 9, 28 and 29 (text in force on 1 January 2026), wetten.overheid.nl",
+      "url": "https://wetten.overheid.nl/BWBR0004770/2026-01-01",
+      "retrieved_at": "2026-12-30",
+      "quote": "De invorderingsrente wordt enkelvoudig berekend over het tijdvak dat aanvangt op de dag waarop de belastingaanslag invorderbaar is ingevolge artikel 9 en eindigt op de dag voorafgaand aan die van de betaling."
+    }
+  },
+  "page_modified": "2026-03-20",
+  "last_verified": "2026-12-30",
+  "page_url": "https://calcbloc.com/netherlands/belastingrente-rates/2026",
+  "calculator_url": "https://calcbloc.com/netherlands/belastingrente-calculator",
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/netherlands/belastingrente-rates/2026",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

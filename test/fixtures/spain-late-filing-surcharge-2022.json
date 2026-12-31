@@ -1,0 +1,13 @@
+{
+  "error": {
+    "code": "unsupported_year",
+    "message": "Filing deadlines from 2023 to 2026 are covered; 30 June 2022 is outside them.",
+    "docs": "https://calcbloc.com/developers#parameters"
+  },
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/developers",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

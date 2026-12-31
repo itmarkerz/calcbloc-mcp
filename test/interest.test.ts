@@ -170,7 +170,7 @@ describe("schema: the 0.8.0 tools (API 1.15)", () => {
       expect(readme).toContain(`| \`${n}\` |`);
       expect(readme).toContain(`### \`${n}\``);
     }
-    expect(readme).toContain("twenty-eight read-only tools");
+    expect(readme).toContain("forty read-only tools");
   });
 });
 

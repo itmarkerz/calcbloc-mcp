@@ -1128,6 +1128,383 @@ export interface AtoInterestChargeResponse {
   attribution?: Attribution;
 }
 
+/* API 1.16+: tax interest for the Netherlands, Germany, Ireland, Japan, Spain and Italy. */
+
+/** An official source with the notes some 1.16 rules carry. */
+type ApiRule = ApiSourceRef & { notes?: string };
+
+/** GET /belastingrente-rates: one Belastingdienst percentage period of one table. */
+export interface BelastingrentePeriod {
+  table: string;
+  effective_from: string;
+  effective_to: string | null;
+  rate: number;
+  previous_rate: number | null;
+  published_period: string;
+  published_rate: string;
+  source_url: string;
+  retrieved_at: string;
+}
+
+export interface BelastingrenteRatesResponse {
+  periods: BelastingrentePeriod[];
+  current: { effective_from: string; belastingrente: number; belastingrente_corporate: number; invorderingsrente: number; invorderingsrente_refund: number };
+  years_available: number[];
+  published_through?: string;
+  source: ApiSourceRef;
+  hoge_raad?: { ecli: string; date: string; ruling_url: string; ruling_quote?: string; title: string; url: string; retrieved_at?: string; quote?: string };
+  rules?: Record<string, ApiSourceRef & { amount?: number }>;
+  page_modified?: string;
+  last_verified: string;
+  page_url: string;
+  calculator_url?: string;
+  attribution?: Attribution;
+}
+
+export interface BelastingrenteResponse {
+  tax: string;
+  tax_year: number;
+  assessment: string;
+  basis: string;
+  amount: number;
+  assessment_date: string;
+  received_date: string | null;
+  charged: boolean;
+  outcome: string;
+  reason: string;
+  interest_from: string | null;
+  interest_to: string | null;
+  end_rule: string | null;
+  days: number;
+  interest: number;
+  periods: { from: string; to: string; days: number; rate: number; interest: number; published_period: string; published_rate: string }[];
+  method: string;
+  notes: string[];
+  sources: ApiSourceRef[];
+  page_url: string;
+  rates_url: string;
+  attribution?: Attribution;
+}
+
+/** GET /germany-tax-interest-rates: one § 238(1a) AO range (effective_from null: the provision gives no start date). */
+export interface GermanyInterestRange {
+  effective_from: string | null;
+  effective_to: string | null;
+  monthly_rate: number;
+  published: string;
+  provision: string;
+  source_url: string;
+  retrieved_at: string;
+}
+
+export interface GermanyTaxInterestRatesResponse {
+  ranges: GermanyInterestRange[];
+  current: { date: string; effective_from: string | null; effective_to: string | null; monthly_rate: number; published: string; provision?: string };
+  general_interest?: { provision: string; monthly_rate: number; published: string; applies_to: { provision: string; name: string }[]; source: ApiSourceRef };
+  late_payment_surcharge: {
+    provision: string;
+    monthly_rate: number;
+    published: string;
+    per: string;
+    round_down_to: number;
+    grace_days: number;
+    grace_excludes: string[];
+    effective_from: string;
+    source: ApiSourceRef;
+  };
+  interest_start: { tax_year: number; months: number; start: string; agriculture_months: number; agriculture_start: string; source_url: string; retrieved_at: string }[];
+  years_available?: number[];
+  source: ApiSourceRef;
+  rules?: Record<string, ApiRule>;
+  notes?: string;
+  last_verified: string;
+  page_url: string;
+  calculator_url?: string;
+  attribution?: Attribution;
+}
+
+/** GET /germany-late-payment: type=interest (§ 233a AO) or type=surcharge (§ 240 AO); the fields of the other type are absent. */
+export interface GermanyLatePaymentResponse {
+  type: "interest" | "surcharge";
+  amount: number;
+  amount_rounded: number;
+  total: number;
+  tax_year?: number;
+  direction?: string;
+  agriculture?: boolean;
+  interest_start?: string;
+  grace_months?: number;
+  paid_on?: string | null;
+  interest_from?: string;
+  notified_on?: string;
+  full_months?: number;
+  last_interest_day?: string | null;
+  parts?: { from: string; to: string; interest_days: number; monthly_rate: number; provision: string; interest: number }[];
+  interest_exact?: number;
+  below_minimum?: boolean;
+  payment_method?: string;
+  due_date?: string;
+  effective_due_date?: string;
+  deemed_paid_on?: string;
+  days_late?: number;
+  grace_available?: boolean;
+  within_grace?: boolean;
+  months?: number;
+  monthly_rate?: number;
+  periods?: { month: number; from: string; to: string }[];
+  method: string;
+  notes: string[];
+  sources: ApiSourceRef[];
+  page_url: string;
+  rates_url: string;
+  attribution?: Attribution;
+}
+
+/** GET /revenue-interest-rates: one dated daily rate of one Irish tax head. */
+export interface RevenueRateRow {
+  schedule: string;
+  title: string;
+  legal_basis: string;
+  kind: string;
+  effective_from: string;
+  effective_to: string | null;
+  daily_rate: number;
+  daily_rate_published: string;
+  source_title: string;
+  source_url: string;
+  retrieved_at: string;
+}
+
+export interface RevenueInterestRatesResponse {
+  schedules: {
+    id: string;
+    title: string;
+    taxes: string[];
+    legal_basis: string;
+    kind: string;
+    source: ApiSourceRef;
+    current_rate: number;
+    current_rate_published: string;
+    rows: RevenueRateRow[];
+  }[];
+  current: Record<string, number>;
+  rules?: Record<string, ApiSourceRef>;
+  source: ApiSourceRef;
+  last_verified: string;
+  page_url: string;
+  calculator_url?: string;
+  attribution?: Attribution;
+}
+
+export interface IrelandPreliminaryTaxResponse {
+  tax_year: number;
+  outcome: "met" | "short";
+  outcome_text: string;
+  interest: number;
+  interest_from: string;
+  preliminary_tax: {
+    due_date: string;
+    on_time_by: string;
+    required: number;
+    paid_on_time: number;
+    tests: { id: string; label: string; percent: number; base: number; amount: number; applies: boolean }[];
+  };
+  balance: { due_date: string; on_time_by: string; ros_date_announced: boolean };
+  tax_payable: number;
+  total_paid: number;
+  paid_towards_year: number;
+  overpaid: number;
+  unpaid: number;
+  interest_to: string | null;
+  daily_rate: number;
+  daily_rate_published: string;
+  lines: {
+    part: string;
+    amount: number;
+    due_date: string;
+    on_time_by: string;
+    paid_on: string | null;
+    late: boolean;
+    days: number;
+    interest: number;
+    periods: { from: string; to: string; days: number; daily_rate: number; interest: number }[];
+  }[];
+  years_available?: number[];
+  method: string;
+  notes: string[];
+  sources: ApiSourceRef[];
+  page_url: string;
+  rates_url: string;
+  attribution?: Attribution;
+}
+
+/** GET /japan-delinquency-tax-rates: one calendar year as the National Tax Agency publishes it. */
+export interface JapanDelinquencyYear {
+  year: number;
+  effective_from: string;
+  effective_to: string;
+  rate_up_to_two_months: number;
+  rate_after_two_months: number;
+  rate_up_to_two_months_published: string;
+  rate_after_two_months_published: string;
+  interest_tax_rate: number;
+  refund_addition_rate: number;
+  average_lending_rate: number | null;
+  period_label: string;
+  source_url: string;
+  retrieved_at: string;
+}
+
+export interface JapanDelinquencyRatesResponse {
+  years: JapanDelinquencyYear[];
+  current?: { year: number; rate_up_to_two_months: number; rate_after_two_months: number; effective_from: string; effective_to: string };
+  latest_year?: number;
+  years_available?: number[];
+  source: ApiSourceRef;
+  rules?: Record<string, ApiSourceRef>;
+  last_verified: string;
+  page_url: string;
+  calculator_url?: string;
+  attribution?: Attribution;
+}
+
+export interface JapanDelinquencyTaxResponse {
+  filing: string;
+  tax_amount: number;
+  tax_base: number;
+  statutory_deadline: string;
+  payment_deadline: string;
+  lower_rate_until: string;
+  payment_date: string;
+  first_day_charged: string | null;
+  days: number;
+  days_lower_rate: number;
+  days_higher_rate: number;
+  exclusion: { from: string; to: string; days: number } | null;
+  no_exclusion_reason: string | null;
+  rates: { band: string; rate: number; rate_published: string; years: number[]; days: number; amount: number }[];
+  periods: { from: string; to: string; days: number; band: string; rate_year: number; rate: number }[];
+  unrounded: number;
+  delinquency_tax: number;
+  below_minimum: boolean;
+  total: number;
+  method: string;
+  notes: string[];
+  sources: ApiSourceRef[];
+  page_url: string;
+  rates_url: string;
+  attribution?: Attribution;
+}
+
+/** GET /spain-interest-rates: one calendar year with the budget law provisions in force. */
+export interface SpainRateYear {
+  year: number;
+  effective_from: string;
+  effective_to: string;
+  late_payment_interest: number;
+  legal_interest: number;
+  late_payment_interest_published: string;
+  legal_interest_published: string;
+  budget: string;
+  instrument: string;
+  provision: string;
+  boe_ref: string;
+  source_url: string;
+  retrieved_at: string;
+  instruments: { from: string; to: string; kind: string; law: string; provision: string; boe_ref: string; url: string; quote?: string }[];
+  aeat: ApiSourceRef | null;
+}
+
+export interface SpainInterestRatesResponse {
+  years: SpainRateYear[];
+  current: { year: number; late_payment_interest: number; legal_interest: number; budget: string; instrument?: string };
+  years_available: number[];
+  source: ApiSourceRef;
+  rules?: Record<string, ApiSourceRef>;
+  last_verified: string;
+  page_url: string;
+  calculator_url?: string;
+  attribution?: Attribution;
+}
+
+export interface SpainLateFilingResponse {
+  amount: number;
+  deadline: string;
+  filing_date: string;
+  days_late: number;
+  full_months_late: number;
+  after_12_months: boolean;
+  twelve_months_end: string;
+  band: string;
+  surcharge_rate: number;
+  surcharge: number;
+  reduction_applied: boolean;
+  reduction: number;
+  surcharge_payable: number;
+  interest: number;
+  interest_period: { from: string; to: string; days: number } | null;
+  interest_by_year: { year: number; from: string; to: string; days: number; days_in_year: number; rate: number; interest: number }[];
+  total: number;
+  total_with_tax: number;
+  method: string;
+  notes: string[];
+  sources: ApiSourceRef[];
+  page_url: string;
+  rates_url: string;
+  attribution?: Attribution;
+}
+
+/** GET /italy-legal-interest-rates: the legal rate of one calendar year with its MEF decree. */
+export interface ItalyLegalRate {
+  year: number;
+  effective_from: string;
+  effective_to: string | null;
+  rate: number;
+  rate_published: string;
+  decree: string;
+  gazette: string;
+  gazette_code: string;
+  source_url: string;
+  retrieved_at: string;
+}
+
+export interface ItalyLegalInterestRatesResponse {
+  rates: ItalyLegalRate[];
+  current: { year: number; rate: number; effective_from: string; published: string };
+  years_available: number[];
+  source: ApiSourceRef;
+  rules?: Record<string, ApiSourceRef>;
+  last_verified: string;
+  page_url: string;
+  calculator_url?: string;
+  attribution?: Attribution;
+}
+
+export interface RavvedimentoResponse {
+  amount: number;
+  due_date: string;
+  payment_date: string;
+  days_late: number;
+  regime: string;
+  regime_label: string;
+  stage: string;
+  deadline_basis: string;
+  base_penalty: { rate: number; amount: number; rule: string; full_rate: number; provision: string };
+  reduction: { letter: string; fraction: string; reason: string; provision: string; quote?: string };
+  penalty_rate: number;
+  penalty: number;
+  interest_periods: { year: number; from: string; to: string; days: number; rate: number; interest: number }[];
+  interest: number;
+  extra: number;
+  total: number;
+  method: string;
+  notes: string[];
+  sources: ApiSourceRef[];
+  page_url: string;
+  rates_url: string;
+  attribution?: Attribution;
+}
+
 export type QueryValue = string | number | boolean;
 
 /** An error from the CalcBloc API (or from reaching it), with a message written for the person using the assistant. */
@@ -1395,6 +1772,66 @@ export class CalcBlocClient {
   /** API 1.15+: ATO general interest charge or shortfall interest charge on an amount. */
   atoInterestCharge(params: Record<string, QueryValue>): Promise<AtoInterestChargeResponse> {
     return this.get<AtoInterestChargeResponse>("/ato-interest-charge", params);
+  }
+
+  /** API 1.16+: Belastingdienst belastingrente and invorderingsrente percentages (cached). */
+  belastingrenteRates(params: Record<string, QueryValue>): Promise<BelastingrenteRatesResponse> {
+    return this.cached(`nl-br-rates:${queryKey(params)}`, () => this.get<BelastingrenteRatesResponse>("/belastingrente-rates", params));
+  }
+
+  /** API 1.16+: belastingrente on a Dutch income tax or corporate tax assessment. */
+  belastingrente(params: Record<string, QueryValue>): Promise<BelastingrenteResponse> {
+    return this.get<BelastingrenteResponse>("/belastingrente", params);
+  }
+
+  /** API 1.16+: German tax interest rates (§ 233a/§ 238 AO), the late-payment surcharge and interest starts (cached). */
+  germanyTaxInterestRates(params: Record<string, QueryValue>): Promise<GermanyTaxInterestRatesResponse> {
+    return this.cached(`de-rates:${queryKey(params)}`, () => this.get<GermanyTaxInterestRatesResponse>("/germany-tax-interest-rates", params));
+  }
+
+  /** API 1.16+: German interest after an assessment or late-payment surcharge. */
+  germanyLatePayment(params: Record<string, QueryValue>): Promise<GermanyLatePaymentResponse> {
+    return this.get<GermanyLatePaymentResponse>("/germany-late-payment", params);
+  }
+
+  /** API 1.16+: Irish Revenue daily interest rates by tax head (cached). */
+  revenueInterestRates(params: Record<string, QueryValue>): Promise<RevenueInterestRatesResponse> {
+    return this.cached(`ie-rates:${queryKey(params)}`, () => this.get<RevenueInterestRatesResponse>("/revenue-interest-rates", params));
+  }
+
+  /** API 1.16+: Irish preliminary tax test and interest on late income tax. */
+  irelandPreliminaryTaxInterest(params: Record<string, QueryValue>): Promise<IrelandPreliminaryTaxResponse> {
+    return this.get<IrelandPreliminaryTaxResponse>("/ireland-preliminary-tax-interest", params);
+  }
+
+  /** API 1.16+: Japan delinquency tax rates by year (cached). */
+  japanDelinquencyTaxRates(params: Record<string, QueryValue>): Promise<JapanDelinquencyRatesResponse> {
+    return this.cached(`jp-rates:${queryKey(params)}`, () => this.get<JapanDelinquencyRatesResponse>("/japan-delinquency-tax-rates", params));
+  }
+
+  /** API 1.16+: Japan delinquency tax on national tax paid late. */
+  japanDelinquencyTax(params: Record<string, QueryValue>): Promise<JapanDelinquencyTaxResponse> {
+    return this.get<JapanDelinquencyTaxResponse>("/japan-delinquency-tax", params);
+  }
+
+  /** API 1.16+: Spain late-payment interest and legal interest rates by year (cached). */
+  spainInterestRates(params: Record<string, QueryValue>): Promise<SpainInterestRatesResponse> {
+    return this.cached(`es-rates:${queryKey(params)}`, () => this.get<SpainInterestRatesResponse>("/spain-interest-rates", params));
+  }
+
+  /** API 1.16+: Spain late filing surcharge with late-payment interest. */
+  spainLateFilingSurcharge(params: Record<string, QueryValue>): Promise<SpainLateFilingResponse> {
+    return this.get<SpainLateFilingResponse>("/spain-late-filing-surcharge", params);
+  }
+
+  /** API 1.16+: Italy legal interest rate by year (cached). */
+  italyLegalInterestRates(params: Record<string, QueryValue>): Promise<ItalyLegalInterestRatesResponse> {
+    return this.cached(`it-rates:${queryKey(params)}`, () => this.get<ItalyLegalInterestRatesResponse>("/italy-legal-interest-rates", params));
+  }
+
+  /** API 1.16+: Italy ravvedimento operoso (reduced penalty and interest) on a late tax payment. */
+  ravvedimentoOperoso(params: Record<string, QueryValue>): Promise<RavvedimentoResponse> {
+    return this.get<RavvedimentoResponse>("/ravvedimento-operoso", params);
   }
 
   /** API 1.8+: tax-table figures as facts, filtered and paginated (cached). */

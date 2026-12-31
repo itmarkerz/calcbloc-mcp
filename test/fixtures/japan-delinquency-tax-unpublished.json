@@ -1,0 +1,13 @@
+{
+  "error": {
+    "code": "invalid_parameter",
+    "message": "The NTA has published rates up to 31 December 2027 (the next year's rates are not published yet): pay by 31 December 2027 at the latest.",
+    "docs": "https://calcbloc.com/developers#parameters"
+  },
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/developers",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

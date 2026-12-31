@@ -1,0 +1,80 @@
+{
+  "type": "interest",
+  "tax_year": 2024,
+  "direction": "payable",
+  "agriculture": false,
+  "amount": 10000,
+  "amount_rounded": 10000,
+  "interest_start": "2026-06-01",
+  "grace_months": 17,
+  "paid_on": null,
+  "interest_from": "2026-06-01",
+  "notified_on": "2027-07-01",
+  "full_months": 13,
+  "last_interest_day": "2027-06-30",
+  "parts": [
+    {
+      "from": "2026-06-01",
+      "to": "2026-12-31",
+      "interest_days": 210,
+      "monthly_rate": 0.0015,
+      "provision": "§ 238(1a) Nr. 2 AO",
+      "interest": 105
+    },
+    {
+      "from": "2027-01-01",
+      "to": "2027-06-30",
+      "interest_days": 180,
+      "monthly_rate": 0.003,
+      "provision": "§ 238(1a) Nr. 3 AO",
+      "interest": 180
+    }
+  ],
+  "interest_exact": 285,
+  "below_minimum": false,
+  "total": 285,
+  "method": "Amount rounded down to a multiple of 50 euros (§ 238(2) AO); full months from the interest start to the day the assessment is notified (§ 238(1) Satz 2; § 233a(2) Satz 3); parts at different rates counted in interest days, 30 a month (§ 238(1b)); interest = amount × monthly rate × days ÷ 30; total rounded to whole euros in the taxpayer's favour, not set under 10 euros (§ 239(2)).",
+  "notes": [
+    "Not modelled: voluntary payments before the assessment (§ 233a(8) AO), retroactive events and loss carry-backs (§ 233a(2a)), several payment dates for a refund, waivers. An estimate, not tax advice."
+  ],
+  "sources": [
+    {
+      "title": "Abgabenordnung (AO) § 238 Absatz 1a",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__238.html",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "EGAO Art. 97 § 36 Absatz 3 Nr. 7 Buchst. d and Nr. 8 Buchst. d",
+      "url": "https://www.gesetze-im-internet.de/aoeg_1977/art_97__36.html",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "BMF Amtliches AO-Handbuch 2026: AEAO zu § 233a, Nr. 6",
+      "url": "https://ao.bundesfinanzministerium.de/ao/2026/Abgabenordnung/Fuenfter-Teil/Zweiter-Abschnitt/Erster-Unterabschnitt/Paragraf-233a/inhalt.html",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Abgabenordnung (AO) § 238 Absatz 1b",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__238.html",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Abgabenordnung (AO) § 239 Absatz 2",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__239.html",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Jahressteuergesetz 2026 vom 21. Dezember 2026, BGBl. 2026 I Nr. 408 (ausgegeben am 22. Dezember 2026), Artikel 20 Nr. 17 and Artikel 22 Nr. 2",
+      "url": "https://www.recht.bund.de/bgbl/1/2026/408/VO.html",
+      "retrieved_at": "2026-12-30"
+    }
+  ],
+  "page_url": "https://calcbloc.com/germany/germany-tax-interest-calculator",
+  "rates_url": "https://calcbloc.com/germany/germany-tax-interest-rates",
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/germany/germany-tax-interest-calculator",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

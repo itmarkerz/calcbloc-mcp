@@ -1,0 +1,71 @@
+{
+  "rates": [
+    {
+      "year": 2027,
+      "effective_from": "2027-01-01",
+      "effective_to": null,
+      "rate": 0.034,
+      "rate_published": "3,40 per cento",
+      "decree": "Decreto del Ministro dell'economia e delle finanze 14 dicembre 2026",
+      "gazette": "Gazzetta Ufficiale, Serie Generale n. 291 del 15-12-2026",
+      "gazette_code": "26A06595",
+      "source_url": "https://www.gazzettaufficiale.it/eli/id/2026/12/15/26A06595/sg",
+      "retrieved_at": "2026-12-30"
+    }
+  ],
+  "current": {
+    "year": 2027,
+    "rate": 0.034,
+    "effective_from": "2027-01-01",
+    "published": "3,40 per cento"
+  },
+  "years_available": [
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026,
+    2027
+  ],
+  "source": {
+    "title": "Agenzia delle Entrate: Ravvedimento - Come regolarizzare (list of legal interest rates and the interest formula)",
+    "url": "https://www.agenziaentrate.gov.it/portale/schede/accertamenti/ravvedimento-operoso/come-regolarizzare-versimpo",
+    "retrieved_at": "2026-12-30"
+  },
+  "rules": {
+    "legal_rate": {
+      "title": "Gazzetta Ufficiale: MEF decree of 14 December 2026 (Serie Generale n. 291), preamble",
+      "url": "https://www.gazzettaufficiale.it/eli/id/2026/12/15/26A06595/sg",
+      "retrieved_at": "2026-12-30",
+      "quote": "Visto l'art. 1284, primo comma, del codice civile, come sostituito dall'art. 2, comma 185, della legge 23 dicembre 1996, n. 662, recante «Misure di razionalizzazione della finanza pubblica», secondo cui il Ministro dell'economia e delle finanze puo' modificare annualmente la misura del saggio degli interessi legali sulla base del rendimento medio annuo lordo dei titoli di Stato di durata non superiore a dodici mesi e tenuto conto del tasso di inflazione registrato nell'anno;"
+    },
+    "ravvedimento_interest": {
+      "title": "D.Lgs. 18 dicembre 1997, n. 472, art. 13, comma 2 (Normattiva); from 1 January 2027 art. 14, comma 4, of the Testo unico delle sanzioni tributarie",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1997-12-18;472~art13!vig=2026-12-30",
+      "retrieved_at": "2026-12-30",
+      "quote": "2. Il pagamento della sanzione ridotta deve essere eseguito contestualmente alla regolarizzazione del pagamento del tributo o della differenza, quando dovuti, nonché al pagamento degli interessi moratori calcolati al tasso legale con maturazione giorno per giorno."
+    },
+    "interest_formula": {
+      "title": "Agenzia delle Entrate: Ravvedimento - Come regolarizzare, formula for the interest",
+      "url": "https://www.agenziaentrate.gov.it/portale/schede/accertamenti/ravvedimento-operoso/come-regolarizzare-versimpo",
+      "retrieved_at": "2026-12-30",
+      "quote": "Formula per il calcolo degli interessi al tasso legale annuo: Imposta da versare x tasso legale d’interesse x giorni di ritardo/36500"
+    }
+  },
+  "last_verified": "2026-12-30",
+  "page_url": "https://calcbloc.com/italy/italy-legal-interest-rate/2027",
+  "calculator_url": "https://calcbloc.com/italy/ravvedimento-operoso-calculator",
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/italy/italy-legal-interest-rate/2027",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

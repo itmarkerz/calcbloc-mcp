@@ -1,0 +1,142 @@
+{
+  "country": "ie",
+  "tax_year": 2025,
+  "outcome": "short",
+  "outcome_text": "Preliminary tax paid on time (12000.00) is less than 16000.00: all the tax for 2025 is treated as due on 2025-10-31 (TCA 1997 s.959AO(3)).",
+  "interest": 671.01,
+  "interest_from": "2025-10-31",
+  "preliminary_tax": {
+    "due_date": "2025-10-31",
+    "on_time_by": "2025-11-19",
+    "required": 16000,
+    "paid_on_time": 12000,
+    "tests": [
+      {
+        "id": "current-year",
+        "label": "90% of the tax for 2025",
+        "percent": 0.9,
+        "base": 20000,
+        "amount": 18000,
+        "applies": true
+      },
+      {
+        "id": "prior-year",
+        "label": "100% of the tax for 2024",
+        "percent": 1,
+        "base": 16000,
+        "amount": 16000,
+        "applies": true
+      },
+      {
+        "id": "pre-preceding-year",
+        "label": "105% of the tax for 2023 (direct debit only)",
+        "percent": 1.05,
+        "base": 0,
+        "amount": 0,
+        "applies": false
+      }
+    ]
+  },
+  "balance": {
+    "due_date": "2026-10-31",
+    "on_time_by": "2026-11-18",
+    "ros_date_announced": true
+  },
+  "tax_payable": 20000,
+  "total_paid": 20000,
+  "paid_towards_year": 20000,
+  "overpaid": 0,
+  "unpaid": 0,
+  "interest_to": null,
+  "daily_rate": 0.000219,
+  "daily_rate_published": "0.0219%",
+  "lines": [
+    {
+      "part": "all",
+      "amount": 12000,
+      "due_date": "2025-10-31",
+      "on_time_by": "2025-11-19",
+      "paid_on": "2025-11-19",
+      "late": false,
+      "days": 0,
+      "interest": 0,
+      "periods": []
+    },
+    {
+      "part": "all",
+      "amount": 8000,
+      "due_date": "2025-10-31",
+      "on_time_by": "2025-11-19",
+      "paid_on": "2026-11-18",
+      "late": true,
+      "days": 383,
+      "interest": 671.01,
+      "periods": [
+        {
+          "from": "2025-11-01",
+          "to": "2026-11-18",
+          "days": 383,
+          "daily_rate": 0.000219,
+          "interest": 671.016
+        }
+      ]
+    }
+  ],
+  "years_available": [
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "method": "TCA 1997 s.959AO: preliminary tax must reach the least of 90% of this year's tax, 100% of last year's and (direct debit) 105% of the year before's, paid by 31 October (or the ROS date); otherwise all the year's tax is due on 31 October of the tax year. Interest: s.1080 simple interest, amount × days × daily rate, each day after the due date up to and including the day of payment, rounded down to the cent. Payments are matched in date order, preliminary tax first.",
+  "notes": [
+    "A payment made by the ROS extended date (when paying and filing through ROS) counts as on time; a later payment is charged from 31 October, as Revenue's interest guidelines (para 7.4) say for the ROS extension of other taxes.",
+    "The interest cannot be deducted for tax (s.1080(3)(a)). Late filing surcharges, amended assessments and capital gains tax are not modelled.",
+    "An estimate, not tax advice."
+  ],
+  "sources": [
+    {
+      "title": "Finance Act 2005 (No. 5 of 2005), s.145: s.1080(2)(c) TCA 1997 (Irish Statute Book)",
+      "url": "https://www.irishstatutebook.ie/eli/2005/act/5/section/145/enacted/en/html",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Finance Act 2012 (No. 9 of 2012), Schedule 4: s.959AO(3) TCA 1997 (Irish Statute Book)",
+      "url": "https://www.irishstatutebook.ie/eli/2012/act/9/schedule/4/enacted/en/html",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Revenue: What is preliminary tax? (published 15 October 2026)",
+      "url": "https://www.revenue.ie/en/self-assessment-and-self-employment/guide-to-self-assessment/preliminary-tax.aspx",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Revenue Tax and Duty Manual: Guidelines for charging interest on late payment (updated May 2025), para 7.4",
+      "url": "https://www.revenue.ie/en/tax-professionals/tdm/collection/debt-management/guidelines-for-charging-interest-on-late-payment.pdf",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Revenue eBrief No. 034/26 (16 February 2026): Pay and File Extension Date - 2026",
+      "url": "https://www.revenue.ie/en/tax-professionals/ebrief/2026/no-0342026.aspx",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Revenue eBrief No. 088/25 (24 April 2025) and No. 034/26 (16 February 2026): ROS pay and file extension",
+      "url": "https://www.revenue.ie/en/tax-professionals/ebrief/2026/no-0342026.aspx",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Finance Act 2009 (No. 12 of 2009), s.29(1)(h): Table to s.1080(2) TCA 1997 (Irish Statute Book)",
+      "url": "https://www.irishstatutebook.ie/eli/2009/act/12/section/29/enacted/en/html",
+      "retrieved_at": "2026-12-30"
+    }
+  ],
+  "page_url": "https://calcbloc.com/ireland/ireland-preliminary-tax-interest-calculator",
+  "rates_url": "https://calcbloc.com/ireland/revenue-interest-rates",
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/ireland/ireland-preliminary-tax-interest-calculator",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

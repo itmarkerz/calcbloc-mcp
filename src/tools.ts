@@ -36,6 +36,18 @@ import {
   type NzProvisionalInterestResponse,
   type SarsInterestRatesResponse,
   type SarsProvisionalPenaltyResponse,
+  type BelastingrenteRatesResponse,
+  type BelastingrenteResponse,
+  type GermanyLatePaymentResponse,
+  type GermanyTaxInterestRatesResponse,
+  type IrelandPreliminaryTaxResponse,
+  type ItalyLegalInterestRatesResponse,
+  type JapanDelinquencyRatesResponse,
+  type JapanDelinquencyTaxResponse,
+  type RavvedimentoResponse,
+  type RevenueInterestRatesResponse,
+  type SpainInterestRatesResponse,
+  type SpainLateFilingResponse,
   type TradeAgreement,
   type TradeMeasure,
   type Treaty,
@@ -4000,6 +4012,1231 @@ export async function atoInterestCharge(client: CalcBlocClient, args: AtoChargeA
   });
 }
 
+/* ------------------------- API 1.16: tax interest (Netherlands, Germany, Ireland, Japan, Spain, Italy) ------------------------- */
+
+/** A 404 from an API older than 1.16 becomes a plain answer. */
+function needsApi116(e: unknown, what: string): never {
+  if (e instanceof CalcBlocApiError && e.status === 404 && e.code === "not_found") throw new ToolInputError(`${what} is not offered by the CalcBloc API in use (it needs API 1.16 or later).`);
+  throw e;
+}
+
+const RuleWithNotesSchema = RuleSchema.extend({ notes: z.string().nullable() });
+
+/** Like ruleList(), with the notes some rules carry. */
+function ruleNotesList(rules: Record<string, (ApiSourceRef & { notes?: string }) | undefined> | undefined) {
+  return Object.entries(rules ?? {})
+    .filter((e): e is [string, ApiSourceRef & { notes?: string }] => !!e[1])
+    .map(([id, r]) => ({ id, title: r.title, url: r.url, quote: r.quote ?? null, notes: r.notes ?? null }));
+}
+
+const eur = (n: number) => money(n, "EUR");
+
+/* ---- Netherlands (Belastingdienst) ---- */
+
+const BR_TABLE_LABEL: Record<string, string> = {
+  general: "Belastingrente, all taxes except corporate tax and allowances",
+  corporate: "Belastingrente, corporate tax (vennootschapsbelasting)",
+  collection: "Invorderingsrente charged on late payment",
+  "collection-refund": "Invorderingsrente paid on late refunds",
+};
+
+const BelastingrentePeriodSchema = z.object({
+  table: z.string().describe("general, corporate, collection or collection-refund."),
+  effectiveFrom: z.string(),
+  effectiveTo: z.string().nullable().describe("null: in force until changed."),
+  rate: z.number().describe("Annual percentage as a decimal (0.05 = 5%)."),
+  previousRate: z.number().nullable().describe("Corporate tax from 2022: the higher percentage applied before the Hoge Raad ruling of 16 January 2026."),
+  publishedPeriod: z.string().describe("The period as printed on belastingdienst.nl."),
+  publishedRate: z.string().describe("The percentage as printed."),
+  sourceUrl: z.string(),
+  retrievedAt: z.string(),
+});
+
+const BelastingrenteRatesOutput = z.object({
+  periods: z.array(BelastingrentePeriodSchema),
+  current: z.object({ effectiveFrom: z.string(), belastingrente: z.number(), belastingrenteCorporate: z.number(), invorderingsrente: z.number(), invorderingsrenteRefund: z.number() }).describe("The latest percentages of the four tables."),
+  yearsAvailable: z.array(z.number()),
+  publishedThrough: z.string().nullable(),
+  hogeRaad: z
+    .object({ ecli: z.string(), date: z.string(), rulingUrl: z.string(), title: z.string(), url: z.string(), quote: z.string().nullable() })
+    .nullable()
+    .describe("The Hoge Raad ruling on the corporate tax percentage, with the Belastingdienst's statement on it."),
+  collectionThreshold: z.number().nullable().describe("EUR: invorderingsrente of this amount or less on the only or last payment is not charged."),
+  rules: z.array(RuleSchema),
+  pageModified: z.string().nullable(),
+  lastVerified: z.string(),
+  calculatorUrl: z.string(),
+  ...CREDIT,
+});
+
+const BelastingrenteOutput = z.object({
+  tax: z.string().describe("income (inkomstenbelasting) or corporate (vennootschapsbelasting)."),
+  taxYear: z.number(),
+  assessment: z.string().describe("final, provisional or additional."),
+  basis: z.string().describe("return, request or inspector."),
+  amount: z.number().describe("EUR: tax to pay on the assessment."),
+  assessmentDate: z.string(),
+  receivedDate: z.string().nullable(),
+  charged: z.boolean(),
+  outcome: z.string().describe("charged, none-return-on-time or none-request-on-time."),
+  reason: z.string(),
+  interestFrom: z.string().nullable(),
+  interestTo: z.string().nullable(),
+  endRule: z.string().nullable().describe("six-weeks, one-month, 19-weeks, 14-weeks or 12-weeks; null when none is charged."),
+  days: z.number().describe("Days counted 30 a month, 360 a year."),
+  interest: z.number().describe("EUR, whole euros (each rate period rounded down)."),
+  periods: z.array(z.object({ from: z.string(), to: z.string(), days: z.number(), rate: z.number(), interest: z.number(), publishedPeriod: z.string(), publishedRate: z.string() })),
+  method: z.string(),
+  notes: z.array(z.string()),
+  ratesUrl: z.string(),
+  ...CREDIT,
+});
+
+export interface BelastingrenteRatesArgs {
+  table?: "general" | "corporate" | "collection" | "collection-refund";
+  year?: number;
+  from?: string;
+  to?: string;
+}
+
+export async function belastingrenteRates(client: CalcBlocClient, args: BelastingrenteRatesArgs): Promise<ToolResult> {
+  return guarded(async () => {
+    let r: BelastingrenteRatesResponse;
+    try {
+      r = await client.belastingrenteRates(setArgs(args, ["table", "year", "from", "to"]));
+    } catch (e) {
+      needsApi116(e, "The Belastingdienst interest percentage table");
+    }
+    const warnings: string[] = [];
+    const pageUrl = r.attribution?.url ?? r.page_url;
+    const periods = r.periods.map((p) => ({
+      table: p.table,
+      effectiveFrom: p.effective_from,
+      effectiveTo: p.effective_to,
+      rate: p.rate,
+      previousRate: p.previous_rate ?? null,
+      publishedPeriod: p.published_period,
+      publishedRate: p.published_rate,
+      sourceUrl: p.source_url,
+      retrievedAt: p.retrieved_at,
+    }));
+    if (!periods.length) warnings.push(`No percentages stored for that period. Years: ${r.years_available.join(", ")}.`);
+    const hr = r.hoge_raad;
+    const sources = capSources(
+      uniqueSources([apiSource(r.source), ...Object.values(r.rules ?? {}).map(apiSource), ...(hr ? [{ url: hr.url, title: hr.title, retrievedAt: hr.retrieved_at }] : []), ...periods.map((p) => ({ url: p.sourceUrl, retrievedAt: p.retrievedAt }))]),
+      pageUrl,
+      warnings,
+    );
+    const c = r.current;
+    const scope = [args.year ? `${args.year}` : "", args.from || args.to ? `${args.from ?? "start"} to ${args.to ?? "latest"}` : ""].filter(Boolean).join(", ");
+    const lines = [
+      `Belastingdienst tax interest (belastingrente) and collection interest (invorderingsrente) percentages (Netherlands)${scope ? `, ${scope}` : ""}`,
+      `Current from ${c.effective_from}: belastingrente ${pct(c.belastingrente)} (corporate tax ${pct(c.belastingrente_corporate)}), invorderingsrente ${pct(c.invorderingsrente)} charged and ${pct(c.invorderingsrente_refund)} paid on refunds. Simple interest; nothing is projected.`,
+    ];
+    for (const t of Object.keys(BR_TABLE_LABEL)) {
+      const list = r.periods.filter((p) => p.table === t);
+      if (!list.length) continue;
+      lines.push(
+        "",
+        `${BR_TABLE_LABEL[t]}:`,
+        "Period | Rate | As printed",
+        ...[...list].reverse().map((p) => `${spanText(p.effective_from, p.effective_to)} | ${pct(p.rate)}${p.previous_rate !== null && p.previous_rate !== undefined ? ` (${pct(p.previous_rate)} before the Hoge Raad ruling)` : ""} | ${p.published_rate} (${p.published_period})`),
+      );
+    }
+    if (hr) lines.push("", `Hoge Raad ${hr.date} (${hr.ecli}): corporate tax belastingrente at the general percentage. Ruling: ${hr.ruling_url}`);
+    lines.push("", `Last verified: ${r.last_verified}`, `Page: ${r.page_url}`, ...(r.calculator_url ? [`Belastingrente calculator: ${r.calculator_url}`] : []), ...creditFooter(sources, pageUrl, warnings));
+    return ok(lines.join("\n"), {
+      periods,
+      current: { effectiveFrom: c.effective_from, belastingrente: c.belastingrente, belastingrenteCorporate: c.belastingrente_corporate, invorderingsrente: c.invorderingsrente, invorderingsrenteRefund: c.invorderingsrente_refund },
+      yearsAvailable: r.years_available,
+      publishedThrough: r.published_through ?? null,
+      hogeRaad: hr ? { ecli: hr.ecli, date: hr.date, rulingUrl: hr.ruling_url, title: hr.title, url: hr.url, quote: hr.quote ?? null } : null,
+      collectionThreshold: r.rules?.collection_threshold?.amount ?? null,
+      rules: ruleList(r.rules),
+      pageModified: r.page_modified ?? null,
+      lastVerified: r.last_verified,
+      calculatorUrl: r.calculator_url ?? pageUrl,
+      ...creditFields(sources, pageUrl, warnings),
+    });
+  });
+}
+
+export interface BelastingrenteArgs {
+  tax?: "income" | "corporate";
+  tax_year?: number;
+  assessment?: "final" | "provisional" | "additional";
+  basis?: "return" | "request" | "inspector";
+  amount: number;
+  assessment_date: string;
+  received_date?: string;
+}
+
+const NL_TAX_LABEL: Record<string, string> = { income: "income tax (inkomstenbelasting)", corporate: "corporate tax (vennootschapsbelasting)" };
+const NL_ASSESSMENT_LABEL: Record<string, string> = { final: "final assessment (aanslag)", provisional: "provisional assessment (voorlopige aanslag)", additional: "additional assessment (navorderingsaanslag)" };
+
+export async function belastingrente(client: CalcBlocClient, args: BelastingrenteArgs): Promise<ToolResult> {
+  return guarded(async () => {
+    if ((args.basis === "return" || args.basis === "request") && args.received_date === undefined) throw new ToolInputError(`basis ${args.basis} needs received_date (the date the ${args.basis} was received).`);
+    let r: BelastingrenteResponse;
+    try {
+      r = await client.belastingrente(setArgs(args, ["tax", "tax_year", "assessment", "basis", "amount", "assessment_date", "received_date"]));
+    } catch (e) {
+      needsApi116(e, "The belastingrente calculation");
+    }
+    const warnings: string[] = [];
+    const pageUrl = r.attribution?.url ?? r.page_url;
+    const sources = capSources(uniqueSources(r.sources.map(apiSource)), pageUrl, warnings);
+    const lines = [
+      `Belastingrente (Netherlands) on ${NL_TAX_LABEL[r.tax] ?? r.tax}, ${NL_ASSESSMENT_LABEL[r.assessment] ?? r.assessment}, tax year ${r.tax_year}: ${eur(r.interest)}`,
+      `Tax to pay ${eur(r.amount)}, assessment dated ${r.assessment_date}${r.received_date ? `, ${r.basis === "request" ? "request" : "return"} received ${r.received_date}` : ""}. ${r.reason}`,
+    ];
+    if (r.charged) {
+      lines.push(
+        "",
+        `Interest from ${r.interest_from} to ${r.interest_to} (${r.days} days, 30 a month and 360 a year):`,
+        ...r.periods.map((p) => `- ${p.from} to ${p.to}: ${eur(r.amount)} × ${p.days} days ÷ 360 × ${pct(p.rate)} = ${eur(p.interest)} (rounded down to whole euros)`),
+      );
+    }
+    lines.push("", r.method, "", ...r.notes.map((n) => `Note: ${n}`), "", `Calculator: ${r.page_url}`, `Belastingrente percentages: ${r.rates_url}`, ...creditFooter(sources, pageUrl, warnings));
+    return ok(lines.join("\n"), {
+      tax: r.tax,
+      taxYear: r.tax_year,
+      assessment: r.assessment,
+      basis: r.basis,
+      amount: r.amount,
+      assessmentDate: r.assessment_date,
+      receivedDate: r.received_date,
+      charged: r.charged,
+      outcome: r.outcome,
+      reason: r.reason,
+      interestFrom: r.interest_from,
+      interestTo: r.interest_to,
+      endRule: r.end_rule,
+      days: r.days,
+      interest: r.interest,
+      periods: r.periods.map((p) => ({ from: p.from, to: p.to, days: p.days, rate: p.rate, interest: p.interest, publishedPeriod: p.published_period, publishedRate: p.published_rate })),
+      method: r.method,
+      notes: r.notes,
+      ratesUrl: r.rates_url,
+      ...creditFields(sources, pageUrl, warnings),
+    });
+  });
+}
+
+/* ---- Germany (Abgabenordnung) ---- */
+
+const DeRangeSchema = z.object({
+  effectiveFrom: z.string().nullable().describe("null: the provision gives no start date."),
+  effectiveTo: z.string().nullable().describe("null: in force until changed."),
+  monthlyRate: z.number().describe("Rate per full month, as a decimal (0.0015 = 0.15%)."),
+  published: z.string().describe("The rate as printed in the law."),
+  provision: z.string(),
+  sourceUrl: z.string(),
+  retrievedAt: z.string(),
+});
+
+const GermanyRatesOutput = z.object({
+  ranges: z.array(DeRangeSchema).describe("Interest after an assessment (§ 233a with § 238(1a) AO)."),
+  current: z.object({ date: z.string(), effectiveFrom: z.string().nullable(), effectiveTo: z.string().nullable(), monthlyRate: z.number(), published: z.string(), provision: z.string().nullable() }).describe("The § 233a rate in force on date."),
+  generalInterest: z
+    .object({ provision: z.string(), monthlyRate: z.number(), published: z.string(), appliesTo: z.array(z.object({ provision: z.string(), name: z.string() })) })
+    .nullable()
+    .describe("§ 238(1) AO: 0.5% a month for deferral, evasion, litigation and suspension interest (§§ 234–237)."),
+  latePaymentSurcharge: z.object({
+    provision: z.string(),
+    monthlyRate: z.number(),
+    published: z.string(),
+    per: z.string(),
+    roundDownTo: z.number().describe("EUR: the arrears are rounded down to a multiple of this."),
+    graceDays: z.number(),
+    graceExcludes: z.array(z.string()),
+    effectiveFrom: z.string(),
+  }),
+  interestStart: z.array(z.object({ taxYear: z.number(), months: z.number(), start: z.string(), agricultureMonths: z.number(), agricultureStart: z.string(), sourceUrl: z.string(), retrievedAt: z.string() })),
+  yearsAvailable: z.array(z.number()),
+  rules: z.array(RuleWithNotesSchema),
+  notes: z.string().nullable(),
+  lastVerified: z.string(),
+  calculatorUrl: z.string(),
+  ...CREDIT,
+});
+
+const GermanyLatePaymentOutput = z.object({
+  type: z.string().describe("interest (§ 233a AO) or surcharge (§ 240 AO)."),
+  amount: z.number().describe("EUR."),
+  amountRounded: z.number().describe("EUR, rounded down to a multiple of 50 euros."),
+  total: z.number().describe("EUR: the interest set (whole euros) or the surcharge."),
+  interest: z
+    .object({
+      taxYear: z.number(),
+      direction: z.string().describe("payable (Nachzahlungszinsen) or refund (Erstattungszinsen)."),
+      agriculture: z.boolean(),
+      interestStart: z.string(),
+      graceMonths: z.number(),
+      paidOn: z.string().nullable(),
+      interestFrom: z.string(),
+      notifiedOn: z.string(),
+      fullMonths: z.number(),
+      lastInterestDay: z.string().nullable(),
+      parts: z.array(z.object({ from: z.string(), to: z.string(), interestDays: z.number(), monthlyRate: z.number(), provision: z.string(), interest: z.number() })),
+      interestExact: z.number(),
+      belowMinimum: z.boolean().describe("true when the interest is under 10 euros and not set."),
+    })
+    .nullable()
+    .describe("type=interest only."),
+  surcharge: z
+    .object({
+      paymentMethod: z.string(),
+      dueDate: z.string(),
+      effectiveDueDate: z.string(),
+      paidOn: z.string(),
+      deemedPaidOn: z.string(),
+      daysLate: z.number(),
+      graceAvailable: z.boolean(),
+      withinGrace: z.boolean(),
+      months: z.number().describe("Started months of late payment."),
+      monthlyRate: z.number(),
+      periods: z.array(z.object({ month: z.number(), from: z.string(), to: z.string() })),
+    })
+    .nullable()
+    .describe("type=surcharge only."),
+  method: z.string(),
+  notes: z.array(z.string()),
+  ratesUrl: z.string(),
+  ...CREDIT,
+});
+
+export interface GermanyRatesArgs {
+  tax_year?: number;
+  date?: string;
+}
+
+export async function germanyTaxInterestRates(client: CalcBlocClient, args: GermanyRatesArgs): Promise<ToolResult> {
+  return guarded(async () => {
+    let r: GermanyTaxInterestRatesResponse;
+    try {
+      r = await client.germanyTaxInterestRates(setArgs(args, ["tax_year", "date"]));
+    } catch (e) {
+      needsApi116(e, "The German tax interest rate table");
+    }
+    const warnings: string[] = [];
+    const pageUrl = r.attribution?.url ?? r.page_url;
+    const g = r.general_interest;
+    const s = r.late_payment_surcharge;
+    const sources = capSources(
+      uniqueSources([
+        apiSource(r.source),
+        ...r.ranges.map((x) => ({ url: x.source_url, retrievedAt: x.retrieved_at })),
+        ...(g ? [apiSource(g.source)] : []),
+        apiSource(s.source),
+        ...Object.values(r.rules ?? {}).map(apiSource),
+        ...r.interest_start.map((x) => ({ url: x.source_url, retrievedAt: x.retrieved_at })),
+      ]),
+      pageUrl,
+      warnings,
+    );
+    const c = r.current;
+    const span = (from: string | null, to: string | null) => (from ? spanText(from, to) : `to ${to}`);
+    const lines = [
+      `German tax interest (Abgabenordnung): interest after an assessment (§ 233a with § 238(1a) AO)${args.tax_year ? `, interest start for tax year ${args.tax_year}` : ""}`,
+      `On ${c.date}: ${pct(c.monthly_rate)} a month (${c.published}${c.provision ? `, ${c.provision}` : ""}), in force ${span(c.effective_from, c.effective_to)}. Per full month; rates as printed in the law, no annual rate is derived.`,
+      "",
+      "Period | Monthly rate | Provision",
+      ...[...r.ranges].reverse().map((x) => `${span(x.effective_from, x.effective_to)} | ${pct(x.monthly_rate)} (${x.published}) | ${x.provision}`),
+    ];
+    if (g) lines.push("", `${g.provision}: ${pct(g.monthly_rate)} a month (${g.published}) for ${g.applies_to.map((a) => `${a.name}, ${a.provision}`).join("; ")}.`);
+    lines.push(
+      "",
+      `Late-payment surcharge (Säumniszuschlag, ${s.provision}): ${pct(s.monthly_rate)} (${s.published}) per ${s.per} of the arrears rounded down to EUR ${s.round_down_to}; ${s.grace_days} days of grace, not for ${s.grace_excludes.join(" or ")}.`,
+    );
+    if (r.interest_start.length) {
+      lines.push(
+        "",
+        "Interest after an assessment starts (§ 233a(2) AO; EGAO Art. 97 § 36):",
+        "Tax year | Starts | Agriculture and forestry",
+        ...r.interest_start.map((x) => `${x.tax_year} | ${x.start} (${x.months} months after the year) | ${x.agriculture_start} (${x.agriculture_months} months)`),
+      );
+    }
+    if (r.notes) lines.push("", r.notes);
+    lines.push("", `Last verified: ${r.last_verified}`, `Page: ${r.page_url}`, ...(r.calculator_url ? [`Interest and surcharge calculator: ${r.calculator_url}`] : []), ...creditFooter(sources, pageUrl, warnings));
+    return ok(lines.join("\n"), {
+      ranges: r.ranges.map((x) => ({ effectiveFrom: x.effective_from, effectiveTo: x.effective_to, monthlyRate: x.monthly_rate, published: x.published, provision: x.provision, sourceUrl: x.source_url, retrievedAt: x.retrieved_at })),
+      current: { date: c.date, effectiveFrom: c.effective_from, effectiveTo: c.effective_to, monthlyRate: c.monthly_rate, published: c.published, provision: c.provision ?? null },
+      generalInterest: g ? { provision: g.provision, monthlyRate: g.monthly_rate, published: g.published, appliesTo: g.applies_to.map((a) => ({ provision: a.provision, name: a.name })) } : null,
+      latePaymentSurcharge: {
+        provision: s.provision,
+        monthlyRate: s.monthly_rate,
+        published: s.published,
+        per: s.per,
+        roundDownTo: s.round_down_to,
+        graceDays: s.grace_days,
+        graceExcludes: s.grace_excludes,
+        effectiveFrom: s.effective_from,
+      },
+      interestStart: r.interest_start.map((x) => ({ taxYear: x.tax_year, months: x.months, start: x.start, agricultureMonths: x.agriculture_months, agricultureStart: x.agriculture_start, sourceUrl: x.source_url, retrievedAt: x.retrieved_at })),
+      yearsAvailable: r.years_available ?? [],
+      rules: ruleNotesList(r.rules),
+      notes: r.notes ?? null,
+      lastVerified: r.last_verified,
+      calculatorUrl: r.calculator_url ?? pageUrl,
+      ...creditFields(sources, pageUrl, warnings),
+    });
+  });
+}
+
+export interface GermanyLatePaymentArgs {
+  type?: "interest" | "surcharge";
+  amount: number;
+  tax_year?: number;
+  notified_on?: string;
+  direction?: "payable" | "refund";
+  agriculture?: boolean;
+  paid_on?: string;
+  due_date?: string;
+  payment_method?: "transfer" | "cash" | "cheque" | "direct_debit";
+}
+
+export async function germanyLatePayment(client: CalcBlocClient, args: GermanyLatePaymentArgs): Promise<ToolResult> {
+  return guarded(async () => {
+    if (args.type === "surcharge") {
+      if (args.due_date === undefined) throw new ToolInputError("type surcharge needs due_date.");
+      if (args.payment_method !== "direct_debit" && args.paid_on === undefined) throw new ToolInputError("type surcharge needs paid_on (unless payment_method is direct_debit).");
+    } else {
+      if (args.tax_year === undefined) throw new ToolInputError("type interest needs tax_year.");
+      if (args.notified_on === undefined) throw new ToolInputError("type interest needs notified_on (the day the assessment was notified).");
+    }
+    let r: GermanyLatePaymentResponse;
+    try {
+      r = await client.germanyLatePayment(setArgs(args, ["type", "amount", "tax_year", "notified_on", "direction", "agriculture", "paid_on", "due_date", "payment_method"]));
+    } catch (e) {
+      needsApi116(e, "The German interest and late-payment surcharge calculation");
+    }
+    const warnings: string[] = [];
+    const pageUrl = r.attribution?.url ?? r.page_url;
+    const sources = capSources(uniqueSources(r.sources.map(apiSource)), pageUrl, warnings);
+    const isInterest = r.type === "interest";
+    const lines: string[] = [];
+    if (isInterest) {
+      const refund = r.direction === "refund";
+      lines.push(
+        `German interest after a tax assessment (${refund ? "Erstattungszinsen, on a refund" : "Nachzahlungszinsen, on extra tax"}; § 233a AO), tax year ${r.tax_year}: ${eur(r.total)}`,
+        `Amount ${eur(r.amount)}, rounded down to ${eur(r.amount_rounded)}. Interest starts ${r.interest_start} (${r.grace_months} months after the tax year${r.agriculture ? ", agriculture and forestry" : ""})${r.paid_on ? `; refunded tax paid ${r.paid_on}` : ""}; the assessment was notified ${r.notified_on}: ${r.full_months} full month(s)${r.last_interest_day ? `, to ${r.last_interest_day}` : ""}.`,
+        "",
+        ...(r.parts ?? []).map((p) => `- ${p.from} to ${p.to}: ${eur(r.amount_rounded)} × ${pct(p.monthly_rate)} a month × ${p.interest_days} interest days ÷ 30 = ${eur(p.interest)} (${p.provision})`),
+        `Interest before rounding ${eur(r.interest_exact ?? 0)}; set at ${eur(r.total)}${r.below_minimum ? " (under 10 euros: not set)" : " (whole euros, in the taxpayer's favour)"}.`,
+      );
+    } else {
+      lines.push(
+        `German late-payment surcharge (Säumniszuschlag, § 240 AO): ${eur(r.total)}`,
+        `Tax ${eur(r.amount)} (rounded down to ${eur(r.amount_rounded)}) due ${r.due_date}${r.effective_due_date && r.effective_due_date !== r.due_date ? ` (moved to ${r.effective_due_date})` : ""}, paid ${r.paid_on} by ${(r.payment_method ?? "transfer").replace("_", " ")} (counts as paid ${r.deemed_paid_on}), ${r.days_late} day(s) late${r.within_grace ? ": within the three days of grace, no surcharge" : ""}.`,
+        `${r.months} started month(s) × ${pct(r.monthly_rate)} of ${eur(r.amount_rounded)} = ${eur(r.total)}`,
+        ...(r.periods ?? []).map((p) => `- Month ${p.month}: ${p.from} to ${p.to}`),
+      );
+    }
+    lines.push("", r.method, "", ...r.notes.map((n) => `Note: ${n}`), "", `Calculator: ${r.page_url}`, `German tax interest rates: ${r.rates_url}`, ...creditFooter(sources, pageUrl, warnings));
+    return ok(lines.join("\n"), {
+      type: r.type,
+      amount: r.amount,
+      amountRounded: r.amount_rounded,
+      total: r.total,
+      interest: isInterest
+        ? {
+            taxYear: r.tax_year ?? 0,
+            direction: r.direction ?? "payable",
+            agriculture: r.agriculture ?? false,
+            interestStart: r.interest_start ?? "",
+            graceMonths: r.grace_months ?? 0,
+            paidOn: r.paid_on ?? null,
+            interestFrom: r.interest_from ?? "",
+            notifiedOn: r.notified_on ?? "",
+            fullMonths: r.full_months ?? 0,
+            lastInterestDay: r.last_interest_day ?? null,
+            parts: (r.parts ?? []).map((p) => ({ from: p.from, to: p.to, interestDays: p.interest_days, monthlyRate: p.monthly_rate, provision: p.provision, interest: p.interest })),
+            interestExact: r.interest_exact ?? 0,
+            belowMinimum: r.below_minimum ?? false,
+          }
+        : null,
+      surcharge: isInterest
+        ? null
+        : {
+            paymentMethod: r.payment_method ?? "transfer",
+            dueDate: r.due_date ?? "",
+            effectiveDueDate: r.effective_due_date ?? r.due_date ?? "",
+            paidOn: r.paid_on ?? "",
+            deemedPaidOn: r.deemed_paid_on ?? "",
+            daysLate: r.days_late ?? 0,
+            graceAvailable: r.grace_available ?? false,
+            withinGrace: r.within_grace ?? false,
+            months: r.months ?? 0,
+            monthlyRate: r.monthly_rate ?? 0,
+            periods: (r.periods ?? []).map((p) => ({ month: p.month, from: p.from, to: p.to })),
+          },
+      method: r.method,
+      notes: r.notes,
+      ratesUrl: r.rates_url,
+      ...creditFields(sources, pageUrl, warnings),
+    });
+  });
+}
+
+/* ---- Ireland (Revenue) ---- */
+
+const RevenueRowSchema = z.object({
+  effectiveFrom: z.string(),
+  effectiveTo: z.string().nullable().describe("null: to the date of payment (in force until the law changes)."),
+  dailyRate: z.number().describe("Daily simple-interest rate as a decimal (0.000219 = 0.0219% a day)."),
+  dailyRatePublished: z.string(),
+  sourceTitle: z.string(),
+  sourceUrl: z.string(),
+  retrievedAt: z.string(),
+});
+
+const RevenueRatesOutput = z.object({
+  schedules: z.array(
+    z.object({
+      id: z.string().describe("income-corporation-cgt, employer, vat, rct, cat or repayment."),
+      title: z.string(),
+      taxes: z.array(z.string()),
+      legalBasis: z.string(),
+      kind: z.string().describe("late-payment or repayment."),
+      currentRate: z.number(),
+      currentRatePublished: z.string(),
+      rows: z.array(RevenueRowSchema),
+    }),
+  ),
+  current: z.record(z.string(), z.number()).describe("Daily rate in force now for each tax head, by schedule id."),
+  rules: z.array(RuleSchema),
+  lastVerified: z.string(),
+  calculatorUrl: z.string(),
+  ...CREDIT,
+});
+
+const IrelandPreliminaryOutput = z.object({
+  taxYear: z.number(),
+  outcome: z.string().describe("met (preliminary tax paid on time was enough) or short (all the year's tax is treated as due on 31 October of the tax year)."),
+  outcomeText: z.string(),
+  interest: z.number().describe("EUR."),
+  interestFrom: z.string(),
+  preliminaryTax: z.object({
+    dueDate: z.string(),
+    onTimeBy: z.string(),
+    required: z.number(),
+    paidOnTime: z.number(),
+    tests: z.array(z.object({ id: z.string(), label: z.string(), percent: z.number(), base: z.number(), amount: z.number(), applies: z.boolean() })),
+  }),
+  balance: z.object({ dueDate: z.string(), onTimeBy: z.string(), rosDateAnnounced: z.boolean() }),
+  taxPayable: z.number(),
+  totalPaid: z.number(),
+  paidTowardsYear: z.number(),
+  overpaid: z.number(),
+  unpaid: z.number(),
+  interestTo: z.string().nullable(),
+  dailyRate: z.number(),
+  dailyRatePublished: z.string(),
+  lines: z.array(
+    z.object({
+      part: z.string().describe("preliminary, balance or all."),
+      amount: z.number(),
+      dueDate: z.string(),
+      onTimeBy: z.string(),
+      paidOn: z.string().nullable().describe("null: still unpaid (interest to interestTo)."),
+      late: z.boolean(),
+      days: z.number(),
+      interest: z.number(),
+      periods: z.array(z.object({ from: z.string(), to: z.string(), days: z.number(), dailyRate: z.number(), interest: z.number() })),
+    }),
+  ),
+  yearsAvailable: z.array(z.number()),
+  method: z.string(),
+  notes: z.array(z.string()),
+  ratesUrl: z.string(),
+  ...CREDIT,
+});
+
+export interface RevenueRatesArgs {
+  schedule?: "income-corporation-cgt" | "employer" | "vat" | "rct" | "cat" | "repayment";
+  date?: string;
+}
+
+export async function revenueInterestRates(client: CalcBlocClient, args: RevenueRatesArgs): Promise<ToolResult> {
+  return guarded(async () => {
+    let r: RevenueInterestRatesResponse;
+    try {
+      r = await client.revenueInterestRates(setArgs(args, ["schedule", "date"]));
+    } catch (e) {
+      needsApi116(e, "The Irish Revenue interest rate table");
+    }
+    const warnings: string[] = [];
+    const pageUrl = r.attribution?.url ?? r.page_url;
+    if (r.schedules.every((s) => !s.rows.length)) warnings.push("No rates stored for that date.");
+    const sources = capSources(
+      uniqueSources([apiSource(r.source), ...r.schedules.flatMap((s) => [apiSource(s.source), ...s.rows.map((x) => ({ url: x.source_url, title: x.source_title, retrievedAt: x.retrieved_at }))]), ...Object.values(r.rules ?? {}).map(apiSource)]),
+      pageUrl,
+      warnings,
+    );
+    const lines = [
+      `Irish Revenue interest rates on late payment and repayments${args.date ? ` in force on ${args.date}` : ""} (Ireland)`,
+      "Daily simple interest: amount × days × daily rate, for each day after the due date up to the day of payment. Rates as set in law; nothing is projected.",
+    ];
+    for (const s of r.schedules) {
+      lines.push(
+        "",
+        `${s.title} (${s.legal_basis}): ${s.current_rate_published} a day now`,
+        ...[...s.rows].reverse().map((x) => `- ${x.effective_to ? `${x.effective_from} to ${x.effective_to}` : `${x.effective_from} to the date of payment`}: ${x.daily_rate_published} a day`),
+      );
+    }
+    lines.push("", `Last verified: ${r.last_verified}`, `Page: ${r.page_url}`, ...(r.calculator_url ? [`Preliminary tax interest calculator: ${r.calculator_url}`] : []), ...creditFooter(sources, pageUrl, warnings));
+    return ok(lines.join("\n"), {
+      schedules: r.schedules.map((s) => ({
+        id: s.id,
+        title: s.title,
+        taxes: s.taxes,
+        legalBasis: s.legal_basis,
+        kind: s.kind,
+        currentRate: s.current_rate,
+        currentRatePublished: s.current_rate_published,
+        rows: s.rows.map((x) => ({ effectiveFrom: x.effective_from, effectiveTo: x.effective_to, dailyRate: x.daily_rate, dailyRatePublished: x.daily_rate_published, sourceTitle: x.source_title, sourceUrl: x.source_url, retrievedAt: x.retrieved_at })),
+      })),
+      current: r.current,
+      rules: ruleList(r.rules),
+      lastVerified: r.last_verified,
+      calculatorUrl: r.calculator_url ?? pageUrl,
+      ...creditFields(sources, pageUrl, warnings),
+    });
+  });
+}
+
+export interface IrelandPreliminaryArgs {
+  year?: number;
+  tax_payable: number;
+  prior_year_tax_payable: number;
+  pre_preceding_year_tax_payable?: number;
+  direct_debit?: boolean;
+  direct_debit_amount?: number;
+  ros?: boolean;
+  payments?: { date: string; amount: number }[];
+  interest_to?: string;
+}
+
+const PT_PART_LABEL: Record<string, string> = { preliminary: "preliminary tax", balance: "the balance", all: "the year's tax (all due 31 October)" };
+
+export async function irelandPreliminaryTaxInterest(client: CalcBlocClient, args: IrelandPreliminaryArgs): Promise<ToolResult> {
+  return guarded(async () => {
+    const params = setArgs(args, ["year", "tax_payable", "prior_year_tax_payable", "pre_preceding_year_tax_payable", "direct_debit", "direct_debit_amount", "ros", "interest_to"]);
+    paymentParams(params, args.payments);
+    let r: IrelandPreliminaryTaxResponse;
+    try {
+      r = await client.irelandPreliminaryTaxInterest(params);
+    } catch (e) {
+      needsApi116(e, "The Irish preliminary tax interest calculation");
+    }
+    const warnings: string[] = [];
+    const pageUrl = r.attribution?.url ?? r.page_url;
+    const sources = capSources(uniqueSources(r.sources.map(apiSource)), pageUrl, warnings);
+    const p = r.preliminary_tax;
+    const lines = [
+      `Ireland preliminary tax and interest on late income tax (Form 11), tax year ${r.tax_year}: interest ${eur(r.interest)}`,
+      r.outcome_text,
+      "",
+      `Preliminary tax due ${p.due_date} (on time by ${p.on_time_by}): at least ${eur(p.required)}, the least of:`,
+      ...p.tests.map((t) => `- ${t.label}: ${eur(t.amount)}${t.applies ? "" : " (does not apply)"}`),
+      `Balance due ${r.balance.due_date} (on time by ${r.balance.on_time_by}${r.balance.ros_date_announced ? "" : "; Revenue's ROS date is not announced yet"}).`,
+      "",
+      `Tax payable ${eur(r.tax_payable)}; paid ${eur(r.total_paid)}${r.overpaid > 0 ? `, overpaid ${eur(r.overpaid)}` : ""}${r.unpaid > 0 ? `, unpaid ${eur(r.unpaid)}${r.interest_to ? ` (interest to ${r.interest_to})` : ""}` : ""}. Interest at ${r.daily_rate_published} a day.`,
+      "Payments matched to the tax:",
+      ...r.lines.map(
+        (l) =>
+          `- ${eur(l.amount)} of ${PT_PART_LABEL[l.part] ?? l.part}, due ${l.due_date}, ${l.paid_on ? `paid ${l.paid_on}` : "unpaid"}${l.late ? `: ${l.days} days late × ${r.daily_rate_published} a day = ${eur(l.interest)}` : " (on time)"}`,
+      ),
+      "",
+      r.method,
+      "",
+      ...r.notes.map((n) => `Note: ${n}`),
+      "",
+      `Calculator: ${r.page_url}`,
+      `Revenue interest rates: ${r.rates_url}`,
+      ...creditFooter(sources, pageUrl, warnings),
+    ];
+    return ok(lines.join("\n"), {
+      taxYear: r.tax_year,
+      outcome: r.outcome,
+      outcomeText: r.outcome_text,
+      interest: r.interest,
+      interestFrom: r.interest_from,
+      preliminaryTax: {
+        dueDate: p.due_date,
+        onTimeBy: p.on_time_by,
+        required: p.required,
+        paidOnTime: p.paid_on_time,
+        tests: p.tests.map((t) => ({ id: t.id, label: t.label, percent: t.percent, base: t.base, amount: t.amount, applies: t.applies })),
+      },
+      balance: { dueDate: r.balance.due_date, onTimeBy: r.balance.on_time_by, rosDateAnnounced: r.balance.ros_date_announced },
+      taxPayable: r.tax_payable,
+      totalPaid: r.total_paid,
+      paidTowardsYear: r.paid_towards_year,
+      overpaid: r.overpaid,
+      unpaid: r.unpaid,
+      interestTo: r.interest_to,
+      dailyRate: r.daily_rate,
+      dailyRatePublished: r.daily_rate_published,
+      lines: r.lines.map((l) => ({
+        part: l.part,
+        amount: l.amount,
+        dueDate: l.due_date,
+        onTimeBy: l.on_time_by,
+        paidOn: l.paid_on,
+        late: l.late,
+        days: l.days,
+        interest: l.interest,
+        periods: l.periods.map((x) => ({ from: x.from, to: x.to, days: x.days, dailyRate: x.daily_rate, interest: x.interest })),
+      })),
+      yearsAvailable: r.years_available ?? [],
+      method: r.method,
+      notes: r.notes,
+      ratesUrl: r.rates_url,
+      ...creditFields(sources, pageUrl, warnings),
+    });
+  });
+}
+
+/* ---- Japan (National Tax Agency) ---- */
+
+const jpy = (n: number) => `JPY ${n.toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
+
+const JapanYearSchema = z.object({
+  year: z.number(),
+  effectiveFrom: z.string(),
+  effectiveTo: z.string(),
+  rateUpToTwoMonths: z.number().describe("Delinquency tax rate up to the payment deadline and for two months after it, as a decimal."),
+  rateAfterTwoMonths: z.number().describe("Delinquency tax rate after that."),
+  rateUpToTwoMonthsPublished: z.string(),
+  rateAfterTwoMonthsPublished: z.string(),
+  interestTaxRate: z.number().describe("Interest tax (利子税) rate."),
+  refundAdditionRate: z.number().describe("Refund addition (還付加算金) rate."),
+  averageLendingRate: z.number().nullable().describe("Average lending rate notified by the Minister of Finance (from 2023)."),
+  periodLabel: z.string().describe("The period as the NTA prints it."),
+  sourceUrl: z.string(),
+  retrievedAt: z.string(),
+});
+
+const JapanRatesOutput = z.object({
+  years: z.array(JapanYearSchema),
+  current: z.object({ year: z.number(), rateUpToTwoMonths: z.number(), rateAfterTwoMonths: z.number(), effectiveFrom: z.string(), effectiveTo: z.string() }).nullable().describe("The rates in force today in Japan."),
+  latestYear: z.number().nullable().describe("The latest year the NTA has published; later years are not projected."),
+  yearsAvailable: z.array(z.number()),
+  rules: z.array(RuleSchema),
+  lastVerified: z.string(),
+  calculatorUrl: z.string(),
+  ...CREDIT,
+});
+
+const JapanDelinquencyOutput = z.object({
+  filing: z.string().describe("on_time, late_return, amended_return, correction or determination."),
+  taxAmount: z.number().describe("JPY: the national tax paid late."),
+  taxBase: z.number().describe("JPY: the tax rounded down to ¥10,000."),
+  statutoryDeadline: z.string(),
+  paymentDeadline: z.string(),
+  lowerRateUntil: z.string(),
+  paymentDate: z.string(),
+  firstDayCharged: z.string().nullable(),
+  days: z.number(),
+  daysLowerRate: z.number(),
+  daysHigherRate: z.number(),
+  exclusion: z.object({ from: z.string(), to: z.string(), days: z.number() }).nullable().describe("The one-year exclusion period (art. 61(1)) for an amended return or correction."),
+  noExclusionReason: z.string().nullable(),
+  rates: z.array(z.object({ band: z.string().describe("up_to_two_months or after_two_months."), rate: z.number(), ratePublished: z.string(), years: z.array(z.number()), days: z.number(), amount: z.number() })),
+  periods: z.array(z.object({ from: z.string(), to: z.string(), days: z.number(), band: z.string(), rateYear: z.number(), rate: z.number() })),
+  unrounded: z.number(),
+  delinquencyTax: z.number().describe("JPY: rounded down to ¥100; 0 under ¥1,000."),
+  belowMinimum: z.boolean(),
+  total: z.number().describe("JPY: the tax plus the delinquency tax."),
+  method: z.string(),
+  notes: z.array(z.string()),
+  ratesUrl: z.string(),
+  ...CREDIT,
+});
+
+export interface JapanRatesArgs {
+  year?: number;
+}
+
+export async function japanDelinquencyTaxRates(client: CalcBlocClient, args: JapanRatesArgs): Promise<ToolResult> {
+  return guarded(async () => {
+    let r: JapanDelinquencyRatesResponse;
+    try {
+      r = await client.japanDelinquencyTaxRates(setArgs(args, ["year"]));
+    } catch (e) {
+      needsApi116(e, "The Japan delinquency tax rate table");
+    }
+    const warnings: string[] = [];
+    const pageUrl = r.attribution?.url ?? r.page_url;
+    const sources = capSources(uniqueSources([apiSource(r.source), ...Object.values(r.rules ?? {}).map(apiSource), ...r.years.map((y) => ({ url: y.source_url, retrievedAt: y.retrieved_at }))]), pageUrl, warnings);
+    const c = r.current;
+    const lines = [
+      `Japan delinquency tax (延滞税) rates by calendar year${args.year ? ` for ${args.year}` : ""}, as the National Tax Agency publishes them`,
+      `${c ? `In force now (${c.year}): ${pct(c.rate_up_to_two_months)} up to two months after the payment deadline, ${pct(c.rate_after_two_months)} after. ` : ""}Delinquency tax = tax (rounded down to ¥10,000) × rate × days ÷ 365. Only published years; nothing is projected${r.latest_year ? ` (latest: ${r.latest_year})` : ""}.`,
+      "",
+      "Year | Up to two months | After two months | Interest tax | Refund addition | Average lending rate",
+      ...[...r.years].reverse().map((y) => `${y.year} | ${y.rate_up_to_two_months_published} | ${y.rate_after_two_months_published} | ${pct(y.interest_tax_rate)} | ${pct(y.refund_addition_rate)} | ${y.average_lending_rate === null ? "n/a" : pct(y.average_lending_rate)}`),
+      "",
+      `Last verified: ${r.last_verified}`,
+      `Page: ${r.page_url}`,
+      ...(r.calculator_url ? [`Delinquency tax calculator: ${r.calculator_url}`] : []),
+      ...creditFooter(sources, pageUrl, warnings),
+    ];
+    return ok(lines.join("\n"), {
+      years: r.years.map((y) => ({
+        year: y.year,
+        effectiveFrom: y.effective_from,
+        effectiveTo: y.effective_to,
+        rateUpToTwoMonths: y.rate_up_to_two_months,
+        rateAfterTwoMonths: y.rate_after_two_months,
+        rateUpToTwoMonthsPublished: y.rate_up_to_two_months_published,
+        rateAfterTwoMonthsPublished: y.rate_after_two_months_published,
+        interestTaxRate: y.interest_tax_rate,
+        refundAdditionRate: y.refund_addition_rate,
+        averageLendingRate: y.average_lending_rate,
+        periodLabel: y.period_label,
+        sourceUrl: y.source_url,
+        retrievedAt: y.retrieved_at,
+      })),
+      current: c ? { year: c.year, rateUpToTwoMonths: c.rate_up_to_two_months, rateAfterTwoMonths: c.rate_after_two_months, effectiveFrom: c.effective_from, effectiveTo: c.effective_to } : null,
+      latestYear: r.latest_year ?? null,
+      yearsAvailable: r.years_available ?? r.years.map((y) => y.year),
+      rules: ruleList(r.rules),
+      lastVerified: r.last_verified,
+      calculatorUrl: r.calculator_url ?? pageUrl,
+      ...creditFields(sources, pageUrl, warnings),
+    });
+  });
+}
+
+export interface JapanDelinquencyArgs {
+  tax_amount: number;
+  statutory_deadline: string;
+  payment_date: string;
+  filing?: "on_time" | "late_return" | "amended_return" | "correction" | "determination";
+  filing_date?: string;
+  notice_date?: string;
+  original_return?: "on_time" | "late";
+  original_filing_date?: string;
+  fraud?: boolean;
+}
+
+const JP_FILING_LABEL: Record<string, string> = {
+  on_time: "return filed on time, tax paid late",
+  late_return: "late return",
+  amended_return: "amended return",
+  correction: "correction (更正)",
+  determination: "determination (決定)",
+};
+const JP_BAND_LABEL: Record<string, string> = { up_to_two_months: "up to two months after the payment deadline", after_two_months: "after two months" };
+
+export async function japanDelinquencyTax(client: CalcBlocClient, args: JapanDelinquencyArgs): Promise<ToolResult> {
+  return guarded(async () => {
+    const filing = args.filing ?? "on_time";
+    if ((filing === "late_return" || filing === "amended_return") && args.filing_date === undefined) throw new ToolInputError(`filing ${filing} needs filing_date.`);
+    if ((filing === "correction" || filing === "determination") && args.notice_date === undefined) throw new ToolInputError(`filing ${filing} needs notice_date.`);
+    if ((filing === "amended_return" || filing === "correction") && args.original_return === "late" && args.original_filing_date === undefined) throw new ToolInputError("original_return late needs original_filing_date.");
+    let r: JapanDelinquencyTaxResponse;
+    try {
+      r = await client.japanDelinquencyTax(setArgs(args, ["tax_amount", "statutory_deadline", "payment_date", "filing", "filing_date", "notice_date", "original_return", "original_filing_date", "fraud"]));
+    } catch (e) {
+      needsApi116(e, "The Japan delinquency tax calculation");
+    }
+    const warnings: string[] = [];
+    const pageUrl = r.attribution?.url ?? r.page_url;
+    const sources = capSources(uniqueSources(r.sources.map(apiSource)), pageUrl, warnings);
+    const lines = [
+      `Japan delinquency tax (延滞税) on ${jpy(r.tax_amount)} paid ${r.payment_date} (${JP_FILING_LABEL[r.filing] ?? r.filing}): ${jpy(r.delinquency_tax)}`,
+      `Statutory deadline ${r.statutory_deadline}, payment deadline ${r.payment_deadline}; the lower rate applies to ${r.lower_rate_until}. ${r.days} day(s) charged${r.first_day_charged ? ` from ${r.first_day_charged}` : ""}: ${r.days_lower_rate} at the lower rate, ${r.days_higher_rate} at the higher rate. Tax base ${jpy(r.tax_base)} (rounded down to ¥10,000).`,
+      ...(r.exclusion ? [`Excluded (art. 61(1)): ${r.exclusion.from} to ${r.exclusion.to}, ${r.exclusion.days} days.`] : []),
+      ...(r.no_exclusion_reason ? [`No exclusion period: ${r.no_exclusion_reason}`] : []),
+      "",
+      ...r.rates.map((x) => `- ${JP_BAND_LABEL[x.band] ?? x.band} (${x.years.join(", ")}): ${jpy(r.tax_base)} × ${x.rate_published} × ${x.days} days ÷ 365 = ${jpy(x.amount)}`),
+      `Total ${jpy(r.unrounded)}, rounded down to ¥100: ${jpy(r.delinquency_tax)}${r.below_minimum ? " (under ¥1,000: not charged)" : ""}. With the tax: ${jpy(r.total)}.`,
+      "",
+      r.method,
+      "",
+      ...r.notes.map((n) => `Note: ${n}`),
+      "",
+      `Calculator: ${r.page_url}`,
+      `Delinquency tax rates: ${r.rates_url}`,
+      ...creditFooter(sources, pageUrl, warnings),
+    ];
+    return ok(lines.join("\n"), {
+      filing: r.filing,
+      taxAmount: r.tax_amount,
+      taxBase: r.tax_base,
+      statutoryDeadline: r.statutory_deadline,
+      paymentDeadline: r.payment_deadline,
+      lowerRateUntil: r.lower_rate_until,
+      paymentDate: r.payment_date,
+      firstDayCharged: r.first_day_charged,
+      days: r.days,
+      daysLowerRate: r.days_lower_rate,
+      daysHigherRate: r.days_higher_rate,
+      exclusion: r.exclusion ? { from: r.exclusion.from, to: r.exclusion.to, days: r.exclusion.days } : null,
+      noExclusionReason: r.no_exclusion_reason,
+      rates: r.rates.map((x) => ({ band: x.band, rate: x.rate, ratePublished: x.rate_published, years: x.years, days: x.days, amount: x.amount })),
+      periods: r.periods.map((x) => ({ from: x.from, to: x.to, days: x.days, band: x.band, rateYear: x.rate_year, rate: x.rate })),
+      unrounded: r.unrounded,
+      delinquencyTax: r.delinquency_tax,
+      belowMinimum: r.below_minimum,
+      total: r.total,
+      method: r.method,
+      notes: r.notes,
+      ratesUrl: r.rates_url,
+      ...creditFields(sources, pageUrl, warnings),
+    });
+  });
+}
+
+/* ---- Spain (Agencia Tributaria) ---- */
+
+const SpainYearSchema = z.object({
+  year: z.number(),
+  effectiveFrom: z.string(),
+  effectiveTo: z.string(),
+  latePaymentInterest: z.number().describe("Interés de demora (Ley 58/2003 art. 26.6), as a decimal."),
+  legalInterest: z.number().describe("Interés legal del dinero, as a decimal."),
+  latePaymentInterestPublished: z.string(),
+  legalInterestPublished: z.string(),
+  budget: z.string().describe("enacted, enacted-mid-year or extended (no new budget law: the previous one stays in force)."),
+  instrument: z.string(),
+  provision: z.string(),
+  boeRef: z.string(),
+  sourceUrl: z.string(),
+  retrievedAt: z.string(),
+  instruments: z.array(z.object({ from: z.string(), to: z.string(), kind: z.string(), law: z.string(), provision: z.string(), boeRef: z.string(), url: z.string() })),
+});
+
+const SpainRatesOutput = z.object({
+  years: z.array(SpainYearSchema),
+  current: z.object({ year: z.number(), latePaymentInterest: z.number(), legalInterest: z.number(), budget: z.string(), instrument: z.string().nullable() }),
+  yearsAvailable: z.array(z.number()),
+  rules: z.array(RuleSchema),
+  lastVerified: z.string(),
+  calculatorUrl: z.string(),
+  ...CREDIT,
+});
+
+const SpainSurchargeOutput = z.object({
+  amount: z.number().describe("EUR: tax payable on the late return."),
+  deadline: z.string(),
+  filingDate: z.string(),
+  daysLate: z.number(),
+  fullMonthsLate: z.number(),
+  after12Months: z.boolean(),
+  twelveMonthsEnd: z.string(),
+  band: z.string(),
+  surchargeRate: z.number(),
+  surcharge: z.number(),
+  reductionApplied: z.boolean(),
+  reduction: z.number(),
+  surchargePayable: z.number(),
+  interest: z.number().describe("EUR: late-payment interest (after 12 months only)."),
+  interestPeriod: z.object({ from: z.string(), to: z.string(), days: z.number() }).nullable(),
+  interestByYear: z.array(z.object({ year: z.number(), from: z.string(), to: z.string(), days: z.number(), daysInYear: z.number(), rate: z.number(), interest: z.number() })),
+  total: z.number().describe("EUR: surcharge payable plus interest (without the tax)."),
+  totalWithTax: z.number(),
+  method: z.string(),
+  notes: z.array(z.string()),
+  ratesUrl: z.string(),
+  ...CREDIT,
+});
+
+export interface SpainRatesArgs {
+  year?: number;
+}
+
+export async function spainInterestRates(client: CalcBlocClient, args: SpainRatesArgs): Promise<ToolResult> {
+  return guarded(async () => {
+    let r: SpainInterestRatesResponse;
+    try {
+      r = await client.spainInterestRates(setArgs(args, ["year"]));
+    } catch (e) {
+      needsApi116(e, "The Spain interest rate table");
+    }
+    const warnings: string[] = [];
+    const pageUrl = r.attribution?.url ?? r.page_url;
+    const sources = capSources(
+      uniqueSources([
+        apiSource(r.source),
+        ...Object.values(r.rules ?? {}).map(apiSource),
+        ...r.years.flatMap((y) => [{ url: y.source_url, retrievedAt: y.retrieved_at }, ...(y.aeat ? [apiSource(y.aeat)] : []), ...y.instruments.map((x) => ({ url: x.url, title: x.law }))]),
+      ]),
+      pageUrl,
+      warnings,
+    );
+    const c = r.current;
+    const lines = [
+      `Spain late-payment interest (interés de demora) and legal interest (interés legal del dinero) by year${args.year ? ` for ${args.year}` : ""}, as the State budget law sets them`,
+      `Latest stored year ${c.year}: interés de demora ${pct(c.late_payment_interest, 4)}, interés legal ${pct(c.legal_interest, 4)}${c.budget === "extended" ? " (budget law extended from the previous year)" : ""}. Not the commercial late-payment rate. Nothing is projected.`,
+      "",
+      "Year | Interés de demora | Interés legal | Budget law in force",
+      ...[...r.years].reverse().map((y) => `${y.year} | ${pct(y.late_payment_interest, 4)} | ${pct(y.legal_interest, 4)} | ${y.instrument}, ${y.provision} (${y.boe_ref}; ${y.budget})`),
+      "",
+      `Last verified: ${r.last_verified}`,
+      `Page: ${r.page_url}`,
+      ...(r.calculator_url ? [`Late filing surcharge calculator: ${r.calculator_url}`] : []),
+      ...creditFooter(sources, pageUrl, warnings),
+    ];
+    return ok(lines.join("\n"), {
+      years: r.years.map((y) => ({
+        year: y.year,
+        effectiveFrom: y.effective_from,
+        effectiveTo: y.effective_to,
+        latePaymentInterest: y.late_payment_interest,
+        legalInterest: y.legal_interest,
+        latePaymentInterestPublished: y.late_payment_interest_published,
+        legalInterestPublished: y.legal_interest_published,
+        budget: y.budget,
+        instrument: y.instrument,
+        provision: y.provision,
+        boeRef: y.boe_ref,
+        sourceUrl: y.source_url,
+        retrievedAt: y.retrieved_at,
+        instruments: y.instruments.map((x) => ({ from: x.from, to: x.to, kind: x.kind, law: x.law, provision: x.provision, boeRef: x.boe_ref, url: x.url })),
+      })),
+      current: { year: c.year, latePaymentInterest: c.late_payment_interest, legalInterest: c.legal_interest, budget: c.budget, instrument: c.instrument ?? null },
+      yearsAvailable: r.years_available,
+      rules: ruleList(r.rules),
+      lastVerified: r.last_verified,
+      calculatorUrl: r.calculator_url ?? pageUrl,
+      ...creditFields(sources, pageUrl, warnings),
+    });
+  });
+}
+
+export interface SpainSurchargeArgs {
+  amount: number;
+  deadline: string;
+  filing_date: string;
+  reduction?: boolean;
+}
+
+export async function spainLateFilingSurcharge(client: CalcBlocClient, args: SpainSurchargeArgs): Promise<ToolResult> {
+  return guarded(async () => {
+    let r: SpainLateFilingResponse;
+    try {
+      r = await client.spainLateFilingSurcharge(setArgs(args, ["amount", "deadline", "filing_date", "reduction"]));
+    } catch (e) {
+      needsApi116(e, "The Spain late filing surcharge calculation");
+    }
+    const warnings: string[] = [];
+    const pageUrl = r.attribution?.url ?? r.page_url;
+    const sources = capSources(uniqueSources(r.sources.map(apiSource)), pageUrl, warnings);
+    const lines = [
+      `Spain late filing surcharge (recargo por declaración extemporánea, Ley 58/2003 art. 27): ${eur(r.total)}`,
+      `Return due ${r.deadline}, filed ${r.filing_date}: ${r.days_late} days late (${r.full_months_late} full month(s); ${r.band}).`,
+      `Surcharge ${pct(r.surcharge_rate)} of ${eur(r.amount)} = ${eur(r.surcharge)}${r.reduction_applied ? `, less the 25% reduction ${eur(r.reduction)}` : " (no reduction)"} = ${eur(r.surcharge_payable)}`,
+      r.interest_period
+        ? `Late-payment interest (interés de demora) from ${r.interest_period.from} to ${r.interest_period.to} (${r.interest_period.days} days): ${eur(r.interest)}`
+        : "Late-payment interest: none (filed within 12 months).",
+      ...r.interest_by_year.map((y) => `- ${y.year}: ${eur(r.amount)} × ${pct(y.rate, 4)} × ${y.days} ÷ ${y.days_in_year} = ${eur(y.interest)}`),
+      `Total ${eur(r.total)}; with the tax ${eur(r.total_with_tax)}.`,
+      "",
+      r.method,
+      "",
+      ...r.notes.map((n) => `Note: ${n}`),
+      "",
+      `Calculator: ${r.page_url}`,
+      `Spain interest rates: ${r.rates_url}`,
+      ...creditFooter(sources, pageUrl, warnings),
+    ];
+    return ok(lines.join("\n"), {
+      amount: r.amount,
+      deadline: r.deadline,
+      filingDate: r.filing_date,
+      daysLate: r.days_late,
+      fullMonthsLate: r.full_months_late,
+      after12Months: r.after_12_months,
+      twelveMonthsEnd: r.twelve_months_end,
+      band: r.band,
+      surchargeRate: r.surcharge_rate,
+      surcharge: r.surcharge,
+      reductionApplied: r.reduction_applied,
+      reduction: r.reduction,
+      surchargePayable: r.surcharge_payable,
+      interest: r.interest,
+      interestPeriod: r.interest_period ? { from: r.interest_period.from, to: r.interest_period.to, days: r.interest_period.days } : null,
+      interestByYear: r.interest_by_year.map((y) => ({ year: y.year, from: y.from, to: y.to, days: y.days, daysInYear: y.days_in_year, rate: y.rate, interest: y.interest })),
+      total: r.total,
+      totalWithTax: r.total_with_tax,
+      method: r.method,
+      notes: r.notes,
+      ratesUrl: r.rates_url,
+      ...creditFields(sources, pageUrl, warnings),
+    });
+  });
+}
+
+/* ---- Italy (Agenzia delle Entrate) ---- */
+
+const ItalyRateSchema = z.object({
+  year: z.number(),
+  effectiveFrom: z.string(),
+  effectiveTo: z.string().nullable(),
+  rate: z.number().describe("Legal interest rate (art. 1284 codice civile), as a decimal."),
+  ratePublished: z.string(),
+  decree: z.string(),
+  gazette: z.string(),
+  gazetteCode: z.string(),
+  sourceUrl: z.string(),
+  retrievedAt: z.string(),
+});
+
+const ItalyRatesOutput = z.object({
+  rates: z.array(ItalyRateSchema),
+  current: z.object({ year: z.number(), rate: z.number(), effectiveFrom: z.string(), published: z.string() }).describe("The latest published rate."),
+  yearsAvailable: z.array(z.number()),
+  rules: z.array(RuleSchema),
+  lastVerified: z.string(),
+  calculatorUrl: z.string(),
+  ...CREDIT,
+});
+
+const RavvedimentoOutput = z.object({
+  amount: z.number().describe("EUR: tax not paid on the due date."),
+  dueDate: z.string(),
+  paymentDate: z.string(),
+  daysLate: z.number(),
+  regime: z.string().describe("before-2024-09 or from-2024-09 (violations from 1 September 2024)."),
+  regimeLabel: z.string(),
+  stage: z.string().describe("spontaneous, after_pvc, after_schema or after_pvc_schema."),
+  deadlineBasis: z.string(),
+  basePenalty: z.object({ rate: z.number(), amount: z.number(), rule: z.string().describe("full, half or per-day."), fullRate: z.number(), provision: z.string() }),
+  reduction: z.object({ letter: z.string(), fraction: z.string(), reason: z.string(), provision: z.string(), quote: z.string().nullable() }),
+  penaltyRate: z.number(),
+  penalty: z.number(),
+  interestPeriods: z.array(z.object({ year: z.number(), from: z.string(), to: z.string(), days: z.number(), rate: z.number(), interest: z.number() })),
+  interest: z.number(),
+  extra: z.number().describe("EUR: penalty plus interest."),
+  total: z.number().describe("EUR: tax plus penalty plus interest."),
+  method: z.string(),
+  notes: z.array(z.string()),
+  ratesUrl: z.string(),
+  ...CREDIT,
+});
+
+export interface ItalyRatesArgs {
+  year?: number;
+}
+
+export async function italyLegalInterestRates(client: CalcBlocClient, args: ItalyRatesArgs): Promise<ToolResult> {
+  return guarded(async () => {
+    let r: ItalyLegalInterestRatesResponse;
+    try {
+      r = await client.italyLegalInterestRates(setArgs(args, ["year"]));
+    } catch (e) {
+      needsApi116(e, "The Italy legal interest rate table");
+    }
+    const warnings: string[] = [];
+    const pageUrl = r.attribution?.url ?? r.page_url;
+    const sources = capSources(uniqueSources([apiSource(r.source), ...Object.values(r.rules ?? {}).map(apiSource), ...r.rates.map((x) => ({ url: x.source_url, title: x.decree, retrievedAt: x.retrieved_at }))]), pageUrl, warnings);
+    const c = r.current;
+    const lines = [
+      `Italy legal interest rate (tasso legale, art. 1284 codice civile)${args.year ? ` for ${args.year}` : " by year"}`,
+      `Latest: ${pct(c.rate)} from ${c.effective_from} (${c.published}). The rate of the interest added under ravvedimento operoso. Only years with a published MEF decree; nothing is projected.`,
+      "",
+      "Year | Rate | Decree | Gazzetta Ufficiale",
+      ...[...r.rates].reverse().map((x) => `${x.year} | ${pct(x.rate)} (${x.rate_published}) | ${x.decree} | ${x.gazette}`),
+      "",
+      `Last verified: ${r.last_verified}`,
+      `Page: ${r.page_url}`,
+      ...(r.calculator_url ? [`Ravvedimento operoso calculator: ${r.calculator_url}`] : []),
+      ...creditFooter(sources, pageUrl, warnings),
+    ];
+    return ok(lines.join("\n"), {
+      rates: r.rates.map((x) => ({
+        year: x.year,
+        effectiveFrom: x.effective_from,
+        effectiveTo: x.effective_to,
+        rate: x.rate,
+        ratePublished: x.rate_published,
+        decree: x.decree,
+        gazette: x.gazette,
+        gazetteCode: x.gazette_code,
+        sourceUrl: x.source_url,
+        retrievedAt: x.retrieved_at,
+      })),
+      current: { year: c.year, rate: c.rate, effectiveFrom: c.effective_from, published: c.published },
+      yearsAvailable: r.years_available,
+      rules: ruleList(r.rules),
+      lastVerified: r.last_verified,
+      calculatorUrl: r.calculator_url ?? pageUrl,
+      ...creditFields(sources, pageUrl, warnings),
+    });
+  });
+}
+
+export interface RavvedimentoArgs {
+  amount: number;
+  due_date: string;
+  payment_date: string;
+  stage?: "spontaneous" | "after_pvc" | "after_schema" | "after_pvc_schema";
+  deadline_basis?: "years" | "returns";
+  return_deadline?: string;
+  next_return_deadline?: string;
+}
+
+const BASE_RULE_LABEL: Record<string, string> = { full: "full", half: "halved: up to 90 days late", "per-day": "one fifteenth of the halved penalty per day: up to 15 days late" };
+
+export async function ravvedimentoOperoso(client: CalcBlocClient, args: RavvedimentoArgs): Promise<ToolResult> {
+  return guarded(async () => {
+    if (args.deadline_basis === "returns" && args.return_deadline === undefined) throw new ToolInputError("deadline_basis returns needs return_deadline.");
+    let r: RavvedimentoResponse;
+    try {
+      r = await client.ravvedimentoOperoso(setArgs(args, ["amount", "due_date", "payment_date", "stage", "deadline_basis", "return_deadline", "next_return_deadline"]));
+    } catch (e) {
+      needsApi116(e, "The ravvedimento operoso calculation");
+    }
+    const warnings: string[] = [];
+    const pageUrl = r.attribution?.url ?? r.page_url;
+    const sources = capSources(uniqueSources(r.sources.map(apiSource)), pageUrl, warnings);
+    const b = r.base_penalty;
+    const lines = [
+      `Italy ravvedimento operoso on ${eur(r.amount)} due ${r.due_date}, paid ${r.payment_date} (${r.days_late} days late): ${eur(r.extra)} penalty and interest (${eur(r.total)} with the tax)`,
+      `${r.regime_label}; stage ${r.stage.replace(/_/g, " ")}.`,
+      "",
+      `Penalty: base ${pct(b.rate, 4)} (${BASE_RULE_LABEL[b.rule] ?? b.rule}; full rate ${pct(b.full_rate)}) = ${eur(b.amount)}, reduced to ${r.reduction.fraction} (lettera ${r.reduction.letter}: ${r.reduction.reason}) = ${pct(r.penalty_rate, 4)} of the tax = ${eur(r.penalty)}`,
+      `Interest at the legal rate: ${eur(r.interest)}`,
+      ...r.interest_periods.map((p) => `- ${p.year}: ${p.from} to ${p.to}: ${eur(r.amount)} × ${pct(p.rate)} × ${p.days} days ÷ 365 = ${eur(p.interest)}`),
+      "",
+      r.method,
+      "",
+      ...r.notes.map((n) => `Note: ${n}`),
+      "",
+      `Calculator: ${r.page_url}`,
+      `Legal interest rates: ${r.rates_url}`,
+      ...creditFooter(sources, pageUrl, warnings),
+    ];
+    return ok(lines.join("\n"), {
+      amount: r.amount,
+      dueDate: r.due_date,
+      paymentDate: r.payment_date,
+      daysLate: r.days_late,
+      regime: r.regime,
+      regimeLabel: r.regime_label,
+      stage: r.stage,
+      deadlineBasis: r.deadline_basis,
+      basePenalty: { rate: b.rate, amount: b.amount, rule: b.rule, fullRate: b.full_rate, provision: b.provision },
+      reduction: { letter: r.reduction.letter, fraction: r.reduction.fraction, reason: r.reduction.reason, provision: r.reduction.provision, quote: r.reduction.quote ?? null },
+      penaltyRate: r.penalty_rate,
+      penalty: r.penalty,
+      interestPeriods: r.interest_periods.map((p) => ({ year: p.year, from: p.from, to: p.to, days: p.days, rate: p.rate, interest: p.interest })),
+      interest: r.interest,
+      extra: r.extra,
+      total: r.total,
+      method: r.method,
+      notes: r.notes,
+      ratesUrl: r.rates_url,
+      ...creditFields(sources, pageUrl, warnings),
+    });
+  });
+}
+
 /* ------------------------------------------------------------------ registration ------------------------------------------------------------- */
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true } as const;
@@ -4685,6 +5922,257 @@ export function registerTools(server: McpServer, client: CalcBlocClient): void {
       annotations: { ...READ_ONLY },
     },
     async (args) => atoInterestCharge(client, args),
+  );
+
+  /* API 1.16: tax interest for the Netherlands, Germany, Ireland, Japan, Spain and Italy. */
+
+  const calendarYear = (what: string) => z.number().int().min(2000).max(2100).optional().describe(what);
+
+  server.registerTool(
+    "get_belastingrente_rates",
+    {
+      title: "Get Dutch tax interest (belastingrente) and collection interest (invorderingsrente) percentages",
+      description:
+        "The Belastingdienst's belastingrente percentages from 1 January 2012 (for all taxes except corporate tax and allowances, and for corporate tax) and its invorderingsrente percentages charged on late payment (from 2013) and paid on late refunds (from June 2020), by effective date, with the table cells as printed on belastingdienst.nl. Corporate tax rows from 2022 also give the higher percentage applied before the Hoge Raad ruling of 16 January 2026 (ECLI:NL:HR:2026:59), after which the general percentage applies. With year (calendar year, 2012 to 2026), only the percentages in force during it; table picks one table; from and to filter by date. The rules quote the Belastingdienst and the AWR and Invorderingswet 1990 (30/360 day count, the € 49 invorderingsrente threshold). Only published percentages are returned: nothing is projected. The rates are official figures; any interest worked out from them is an estimate, not tax advice. Needs CalcBloc API 1.16.",
+      inputSchema: z.object({
+        table: z
+          .enum(["general", "corporate", "collection", "collection-refund"])
+          .optional()
+          .describe("general (belastingrente, all taxes except corporate tax and allowances), corporate (belastingrente, corporate tax), collection (invorderingsrente charged) or collection-refund (invorderingsrente paid). All four when omitted."),
+        year: calendarYear("Calendar year, 2012 to 2026: only the percentages in force on at least one day of it."),
+        from: dateArg.optional().describe("Only percentages in force on or after this date (YYYY-MM-DD)."),
+        to: dateArg.optional().describe("Only percentages in force on or before this date (YYYY-MM-DD)."),
+      }),
+      outputSchema: BelastingrenteRatesOutput,
+      annotations: { ...READ_ONLY },
+    },
+    async (args) => belastingrenteRates(client, args),
+  );
+
+  server.registerTool(
+    "calculate_belastingrente",
+    {
+      title: "Calculate Dutch tax interest (belastingrente) on an income tax or corporate tax assessment",
+      description:
+        "Belastingrente on a Dutch income tax (inkomstenbelasting) or corporate tax (vennootschapsbelasting) assessment for tax years 2022, 2023, 2024 and 2025 (default 2023): whether it applies (none when the assessment follows a return received before 1 May for income tax or 1 June for corporate tax, or a provisional assessment follows a request received before 1 May), the interest period from 1 July after the tax year to 6 weeks after the assessment date (1 month for an additional assessment; capped at 19 weeks after the return or 14/12 weeks after a request), and the interest at the Belastingdienst's percentages, counted 30 days a month and 360 a year, each rate period rounded down to whole euros. Reproduces the Belastingdienst's worked examples. Assessments dated before 1 July after the tax year, and periods past the last published percentage, are refused with the reason. Not covered: financial years other than the calendar year, earlier provisional assessments, payments before the assessment, interest paid to the taxpayer. Rates and rules from the Belastingdienst and the AWR, cited in the answer with the calcbloc.com page. An estimate, not tax advice. Needs CalcBloc API 1.16.",
+      inputSchema: z.object({
+        tax: z.enum(["income", "corporate"]).optional().describe("income (inkomstenbelasting, default) or corporate (vennootschapsbelasting, financial year = calendar year)."),
+        tax_year: z.number().int().min(2000).max(2100).optional().describe("Tax year: 2022, 2023, 2024 or 2025 (default 2023). Belastingrente starts on 1 July of the next year."),
+        assessment: z.enum(["final", "provisional", "additional"]).optional().describe("final (aanslag, default), provisional (voorlopige aanslag) or additional (navorderingsaanslag)."),
+        basis: z
+          .enum(["return", "request", "inspector"])
+          .optional()
+          .describe("What the assessment follows: return (the return as filed), request (your request: provisional or additional only) or inspector (the inspector's own figures, default)."),
+        amount: z.number().min(0).max(10_000_000_000).describe("Tax to pay on the assessment (EUR)."),
+        assessment_date: dateArg.describe("Date on the assessment (dagtekening), on or after 1 July of the year after the tax year."),
+        received_date: dateArg.optional().describe("Date the return or request was received; needed with basis return or request."),
+      }),
+      outputSchema: BelastingrenteOutput,
+      annotations: { ...READ_ONLY },
+    },
+    async (args) => belastingrente(client, args),
+  );
+
+  server.registerTool(
+    "get_germany_tax_interest_rates",
+    {
+      title: "Get German tax interest rates (§ 233a and § 238 AO) and the late-payment surcharge (§ 240 AO)",
+      description:
+        "Interest on German tax arrears and refunds after an assessment (Nachzahlungs- und Erstattungszinsen, § 233a with § 238(1a) Abgabenordnung) as dated ranges per full month: 0.5% to 31 December 2018, 0.15% from 1 January 2019 to 31 December 2026 and 0.3% from 1 January 2027 (Jahressteuergesetz 2026). Also the 0.5% a month of § 238(1) for deferral, evasion, litigation and suspension interest, the late-payment surcharge (Säumniszuschlag, § 240: 1% per started month on the arrears rounded down to 50 euros, three days of grace for transfers) and the day interest starts for tax years 2019 to 2025 (15 months after the year; extended for 2019 to 2024 by EGAO Art. 97 § 36). With date, the rate in force on that day (default today); with tax_year, only that year's interest start. Rates are monthly decimals as printed in the law; no annual rate is derived. The rules quote the AO and the BMF's AO-Handbuch. The rates are official figures; any interest worked out from them is an estimate, not tax advice. Needs CalcBloc API 1.16.",
+      inputSchema: z.object({
+        tax_year: z.number().int().min(2000).max(2100).optional().describe("Tax year 2019 to 2025: only its interest start."),
+        date: dateArg.optional().describe("The date for the current rate (YYYY-MM-DD); default today."),
+      }),
+      outputSchema: GermanyRatesOutput,
+      annotations: { ...READ_ONLY },
+    },
+    async (args) => germanyTaxInterestRates(client, args),
+  );
+
+  server.registerTool(
+    "calculate_germany_late_payment",
+    {
+      title: "Calculate German interest after a tax assessment (§ 233a AO) or the late-payment surcharge (§ 240 AO)",
+      description:
+        "type interest (default): interest on extra tax (Nachzahlungszinsen) or on a refund (Erstattungszinsen) after a German tax assessment for tax years 2019 to 2025: the amount rounded down to 50 euros, full months from the tax year's interest start to the day the assessment is notified, 0.15% a month to 31 December 2026 and 0.3% from 1 January 2027 (split by interest days, 30 a month), rounded to whole euros in the taxpayer's favour, nothing under 10 euros. Needs tax_year and notified_on. type surcharge: the late-payment surcharge (Säumniszuschlag), 1% of the arrears rounded down to 50 euros for each started month after the due date, with three days of grace for transfers; needs due_date and paid_on (not for direct debit). Saturday and Sunday due dates move to the Monday; public holidays are not detected. Not covered: voluntary payments before the assessment, retroactive events and loss carry-backs, several refund payment dates, waivers. Rules from the Abgabenordnung and the BMF's AO-Handbuch, cited in the answer with the calcbloc.com page. An estimate, not tax advice. Needs CalcBloc API 1.16.",
+      inputSchema: z.object({
+        type: z.enum(["interest", "surcharge"]).optional().describe("interest (default): interest after an assessment (§ 233a AO). surcharge: late-payment surcharge (§ 240 AO)."),
+        amount: z.number().min(0).max(1_000_000_000).describe("EUR. interest: the extra tax in the assessment, or the amount refunded. surcharge: the tax unpaid on the due date. Rounded down to a multiple of 50 euros."),
+        tax_year: z.number().int().min(2000).max(2100).optional().describe("interest: the tax year, 2019 to 2025 (required)."),
+        notified_on: dateArg.optional().describe("interest: the day the assessment was notified (Bekanntgabe), which ends the interest period (required)."),
+        direction: z.enum(["payable", "refund"]).optional().describe("interest: payable (default, Nachzahlungszinsen) or refund (Erstattungszinsen)."),
+        agriculture: z.boolean().optional().describe("interest: income or corporation tax with predominant agricultural and forestry income (later interest start)."),
+        paid_on: dateArg
+          .optional()
+          .describe("interest with direction refund: the day the refunded tax was paid (interest starts no earlier). surcharge: the day the payment counts as received (credit date for a transfer, day received for cash or a cheque); required unless payment_method is direct_debit."),
+        due_date: dateArg.optional().describe("surcharge: the due date (required)."),
+        payment_method: z
+          .enum(["transfer", "cash", "cheque", "direct_debit"])
+          .optional()
+          .describe("surcharge: transfer (default; three days of grace), cash or cheque (no grace; a cheque counts as paid three days after receipt) or direct_debit (paid on the due date)."),
+      }),
+      outputSchema: GermanyLatePaymentOutput,
+      annotations: { ...READ_ONLY },
+    },
+    async (args) => germanyLatePayment(client, args),
+  );
+
+  server.registerTool(
+    "get_revenue_interest_rates",
+    {
+      title: "Get Irish Revenue interest rates on late payment and repayments (Ireland)",
+      description:
+        "The daily simple-interest rates Ireland's Revenue Commissioners charge on late payment, as dated ranges by tax head: income tax, corporation tax and capital gains tax (TCA 1997 s.1080, from 1963; 0.0219% a day since 1 July 2009), employer PAYE, PRSI, USC and LPT (s.991), VAT (VATCA 2010 s.114), RCT (s.530Q) and capital acquisitions tax (CATCA 2003 s.51), and the rate Revenue pays on repayments (s.865A, 0.011% a day). Each row gives the percentage as printed and its statute or Revenue manual; the rules quote the T × D × P formula and Revenue's guidelines. schedule picks one tax head; with date, only the rate in force on that day. Rates as set in law: nothing is projected. The rates are official figures; any interest worked out from them is an estimate, not tax advice. Needs CalcBloc API 1.16.",
+      inputSchema: z.object({
+        schedule: z
+          .enum(["income-corporation-cgt", "employer", "vat", "rct", "cat", "repayment"])
+          .optional()
+          .describe("income-corporation-cgt (s.1080), employer (PAYE, PRSI, USC and LPT deducted from pay, s.991), vat, rct, cat, or repayment (interest Revenue pays, s.865A). All when omitted."),
+        date: dateArg.optional().describe("Only the rate in force on this date (YYYY-MM-DD) for each tax head."),
+      }),
+      outputSchema: RevenueRatesOutput,
+      annotations: { ...READ_ONLY },
+    },
+    async (args) => revenueInterestRates(client, args),
+  );
+
+  server.registerTool(
+    "calculate_ireland_preliminary_tax_interest",
+    {
+      title: "Calculate Irish preliminary tax and interest on late income tax (Revenue, Form 11)",
+      description:
+        "The Form 11 preliminary tax test for a self-assessed individual in Ireland for tax years 2023, 2024, 2025 and 2026 (default 2025): preliminary tax paid by 31 October (or Revenue's ROS date when paying and filing through ROS) must reach the least of 90% of the year's tax, 100% of the previous year's and, by direct debit, 105% of the year before's. When the test fails, all the year's tax counts as due on 31 October of the tax year (TCA 1997 s.959AO(3)). Interest is s.1080 simple interest at 0.0219% a day for each day after the due date up to the day of payment, rounded down to the cent. Give up to 8 payments with dates; they are matched in date order, preliminary tax first. Not covered: late filing surcharges, amended assessments, capital gains tax. Rates and rules from the Taxes Consolidation Act 1997 and Revenue, cited in the answer with the calcbloc.com page. An estimate, not tax advice. Needs CalcBloc API 1.16.",
+      inputSchema: z.object({
+        year: z.number().int().min(2000).max(2100).optional().describe("Tax year: 2023, 2024, 2025 or 2026 (default 2025)."),
+        tax_payable: amountArg.describe("Income tax payable for the year with USC and PRSI (the Form 11 self-assessment), after credits and tax deducted (EUR)."),
+        prior_year_tax_payable: amountArg.describe("The same for the previous tax year (0 if not a chargeable person then)."),
+        pre_preceding_year_tax_payable: amountArg.optional().describe("The same for the year before that; used only with direct_debit (the 105% test, not if nil)."),
+        direct_debit: z.boolean().optional().describe("Pays preliminary tax by direct debit (allows the 105% test)."),
+        direct_debit_amount: amountArg.optional().describe("Preliminary tax paid by direct debit with every debit made as scheduled: treated as paid on 31 October."),
+        ros: z.boolean().optional().describe("Pays and files through ROS (default true): payments by Revenue's extended date count as on time."),
+        payments: datedPayments("Payments with their dates (EUR), on or after 1 January of the tax year; preliminary tax and balance alike"),
+        interest_to: dateArg.optional().describe("Date to work out interest to on tax the payments do not cover (YYYY-MM-DD); needed only then."),
+      }),
+      outputSchema: IrelandPreliminaryOutput,
+      annotations: { ...READ_ONLY },
+    },
+    async (args) => irelandPreliminaryTaxInterest(client, args),
+  );
+
+  server.registerTool(
+    "get_japan_delinquency_tax_rates",
+    {
+      title: "Get Japan delinquency tax (entaizei) rates by year (National Tax Agency)",
+      description:
+        "Japan's delinquency tax (延滞税) rates for each calendar year from 2014 to the latest year the National Tax Agency has published, as the NTA publishes them: the rate up to the payment deadline and for two months after it, and the rate after that. Each year also has the NTA's interest tax (利子税) and refund addition (還付加算金) rates and, from 2023, the average lending rate notified by the Minister of Finance. With year, only that year. The rules quote the Act on General Rules for National Taxes and the Act on Special Measures Concerning Taxation (rates, ÷ 365 also in leap years, rounding). Only published years are returned: nothing is projected. The rates are official figures; any delinquency tax worked out from them is an estimate, not tax advice. Needs CalcBloc API 1.16.",
+      inputSchema: z.object({
+        year: calendarYear("Calendar year, 2014 to the latest published (2027 in API 1.16)."),
+      }),
+      outputSchema: JapanRatesOutput,
+      annotations: { ...READ_ONLY },
+    },
+    async (args) => japanDelinquencyTaxRates(client, args),
+  );
+
+  server.registerTool(
+    "calculate_japan_delinquency_tax",
+    {
+      title: "Calculate Japan delinquency tax (entaizei) on national tax paid late",
+      description:
+        "Japan's delinquency tax (延滞税) on national tax paid after its statutory deadline, as the National Tax Agency calculates it: the lower rate up to two months after the payment deadline (納期限), the higher rate after, each day at the NTA's rate for its calendar year, ÷ 365, with the NTA's rounding (tax to ¥10,000, each rate's amount to the yen, the total to ¥100, nothing under ¥1,000). Handles on-time, late and amended returns, corrections and determinations, and the one-year exclusion period for amended returns and corrections (art. 61(1)). One payment only; payment dates up to the last day with a published NTA rate. Not covered: part-payments, exemptions (art. 63), the art. 61(2) exclusion. Rates and rules from the NTA and the Acts on e-Gov, cited in the answer with the calcbloc.com page. An estimate, not tax advice. Needs CalcBloc API 1.16.",
+      inputSchema: z.object({
+        tax_amount: z.number().min(0).max(100_000_000_000).describe("The national tax paid late (本税), in yen. Rounded down to ¥10,000 for the calculation."),
+        statutory_deadline: dateArg.describe("Statutory payment deadline (法定納期限), as it applies (moved to the next working day when it falls on a weekend or holiday). Delinquency tax runs from the day after it."),
+        payment_date: dateArg.describe("The day the tax is paid in full (counted); at most the last day with a published NTA rate."),
+        filing: z
+          .enum(["on_time", "late_return", "amended_return", "correction", "determination"])
+          .optional()
+          .describe("How the tax was set: on_time (default; return filed on time, paid late), late_return, amended_return, correction (更正) or determination (決定). Sets the payment deadline."),
+        filing_date: dateArg.optional().describe("late_return or amended_return: the day it was filed (the payment deadline)."),
+        notice_date: dateArg.optional().describe("correction or determination: the day the notice was sent (the payment deadline is one month after the following day)."),
+        original_return: z.enum(["on_time", "late"]).optional().describe("amended_return or correction: whether the original return was filed on time (default) or late."),
+        original_filing_date: dateArg.optional().describe("original_return late: the day the late return was filed."),
+        fraud: z.boolean().optional().describe("amended_return or correction: tax evaded by deception or fraud, so no days are excluded."),
+      }),
+      outputSchema: JapanDelinquencyOutput,
+      annotations: { ...READ_ONLY },
+    },
+    async (args) => japanDelinquencyTax(client, args),
+  );
+
+  server.registerTool(
+    "get_spain_interest_rates",
+    {
+      title: "Get Spain late-payment interest (interés de demora) and legal interest rates by year",
+      description:
+        "Spain's tax late-payment interest rate (interés de demora, Ley 58/2003 General Tributaria art. 26.6) and legal interest rate (interés legal del dinero) for each calendar year from 2015, as the State budget law (Ley de Presupuestos Generales del Estado) prints them. In years without a new budget law the previous one stays in force (Constitución art. 134.4); each year lists the law(s) and additional provision in force, with dates and BOE references, and the Agencia Tributaria's statement of the rate. With year, only that year. Not the commercial late-payment rate. Only stored years are returned: nothing is projected. The rates are official figures; any interest worked out from them is an estimate, not tax advice. Needs CalcBloc API 1.16.",
+      inputSchema: z.object({
+        year: calendarYear("Calendar year, 2015 to 2026."),
+      }),
+      outputSchema: SpainRatesOutput,
+      annotations: { ...READ_ONLY },
+    },
+    async (args) => spainInterestRates(client, args),
+  );
+
+  server.registerTool(
+    "calculate_spain_late_filing_surcharge",
+    {
+      title: "Calculate the Spanish late filing surcharge (recargo por declaración extemporánea)",
+      description:
+        "The surcharge on a Spanish tax return filed late without a prior request from the tax authorities (Ley 58/2003 General Tributaria art. 27), for filing deadlines in 2023, 2024, 2025 and 2026: 1% plus 1% for each full month of delay (months counted date to date), or 15% after 12 months with late-payment interest (interés de demora) from the end of those 12 months to the filing date, at each calendar year's rate. The 25% reduction (art. 27.5) applies unless reduction is false. Not covered: enforcement-period surcharges when the tax is not paid, the exemption for regularising identical facts in other periods, the Basque and Navarre tax administrations. Rates and rules from the BOE and the Agencia Tributaria, cited in the answer with the calcbloc.com page. An estimate, not tax advice. Needs CalcBloc API 1.16.",
+      inputSchema: z.object({
+        amount: z.number().min(0).max(10_000_000_000).describe("Tax payable on the late return (importe a ingresar), without interest or penalties (EUR)."),
+        deadline: dateArg.describe("Last day of the filing period (YYYY-MM-DD), in 2023 to 2026."),
+        filing_date: dateArg.describe("Day the return is filed (after the deadline, up to 2027-12-31). Interest after 12 months needs a published rate for every day."),
+        reduction: z.boolean().optional().describe("true (default): the tax is paid in full when filing and the surcharge on time, so the surcharge is reduced by 25%. false: no reduction."),
+      }),
+      outputSchema: SpainSurchargeOutput,
+      annotations: { ...READ_ONLY },
+    },
+    async (args) => spainLateFilingSurcharge(client, args),
+  );
+
+  server.registerTool(
+    "get_italy_legal_interest_rates",
+    {
+      title: "Get Italy's legal interest rate (tasso legale) by year",
+      description:
+        "Italy's legal interest rate (saggio degli interessi legali, art. 1284 of the Civil Code) for each calendar year from 2015 to the latest year with a published decree (2027 in API 1.16: 3.4%), as fixed by the decree of the Minister of Economy and Finance published in the Gazzetta Ufficiale, with the decree, the Gazzetta issue and its ELI link. The rate applies from 1 January of the year; it is the rate of the interest added under ravvedimento operoso, and the rules quote the Agenzia delle Entrate's formula. With year, only that year. Only years with a published decree are returned: nothing is projected. The rates are official figures; any interest worked out from them is an estimate, not tax advice. Needs CalcBloc API 1.16.",
+      inputSchema: z.object({
+        year: calendarYear("Calendar year, 2015 to the latest with a published decree (2027 in API 1.16)."),
+      }),
+      outputSchema: ItalyRatesOutput,
+      annotations: { ...READ_ONLY },
+    },
+    async (args) => italyLegalInterestRates(client, args),
+  );
+
+  server.registerTool(
+    "calculate_ravvedimento_operoso",
+    {
+      title: "Calculate Italian ravvedimento operoso (reduced penalty and interest on a late tax payment)",
+      description:
+        "Ravvedimento operoso on an Italian tax paid late or not paid (omesso o tardivo versamento), due dates from 1 January 2023: the reduced penalty (art. 13 D.Lgs. 471/1997 and art. 13 D.Lgs. 472/1997, as amended by D.Lgs. 87/2024 for violations from 1 September 2024: 25% base penalty instead of 30%, halved up to 90 days late, one fifteenth per day up to 15 days late; reductions 1/10, 1/9, 1/8, 1/7 and, after an audit report or draft assessment, 1/5, 1/6 or 1/4) and the interest at the legal rate day by day, split by calendar year (tax × rate × days ÷ 36500, as in the Agenzia delle Entrate formula). Payments up to the end of the last year with a published legal rate. Not covered: partial payments (ravvedimento parziale); ravvedimento is barred once a liquidation or assessment notice has been served. Rates and rules from Normattiva, the Gazzetta Ufficiale and the Agenzia delle Entrate, cited in the answer with the calcbloc.com page. An estimate, not tax advice. Needs CalcBloc API 1.16.",
+      inputSchema: z.object({
+        amount: z.number().min(0).max(10_000_000_000).describe("Tax not paid on the due date (imposta non versata), in EUR."),
+        due_date: dateArg.describe("Date the tax was due (YYYY-MM-DD), from 2023-01-01. Due dates from 1 September 2024 follow the new penalties."),
+        payment_date: dateArg.describe("Date the tax, penalty and interest are paid, after due_date and at most the end of the last year with a published legal rate."),
+        stage: z
+          .enum(["spontaneous", "after_pvc", "after_schema", "after_pvc_schema"])
+          .optional()
+          .describe("spontaneous (default): before any audit or notice. after_pvc: after a tax audit report (1/5). after_schema: after a draft assessment not preceded by an audit report (1/6, violations from 1 September 2024). after_pvc_schema: after a draft assessment following an audit report (1/4, violations from 1 September 2024)."),
+        deadline_basis: z
+          .enum(["years", "returns"])
+          .optional()
+          .describe("years (default): the 1/8 reduction runs to one year after the due date (before September 2024, the 1/7 to two years). returns: to the deadline of the tax return for the year of the violation (and of the following year), given in return_deadline and next_return_deadline."),
+        return_deadline: dateArg.optional().describe("deadline_basis returns: deadline of the tax return for the year in which the violation was committed."),
+        next_return_deadline: dateArg.optional().describe("deadline_basis returns, violations before 1 September 2024 only: deadline of the return for the following year."),
+      }),
+      outputSchema: RavvedimentoOutput,
+      annotations: { ...READ_ONLY },
+    },
+    async (args) => ravvedimentoOperoso(client, args),
   );
 
   server.registerTool(

@@ -1,0 +1,93 @@
+{
+  "country": "es",
+  "years": [
+    {
+      "year": 2026,
+      "effective_from": "2026-01-01",
+      "effective_to": "2026-12-31",
+      "late_payment_interest": 0.040625,
+      "legal_interest": 0.0325,
+      "late_payment_interest_published": "4,0625 por ciento",
+      "legal_interest_published": "3,25 por ciento",
+      "budget": "extended",
+      "instrument": "Ley 31/2022, de 23 de diciembre, de Presupuestos Generales del Estado para el año 2023",
+      "provision": "Disposición adicional cuadragésima segunda, extended for 2026 under article 134.4 of the Constitución",
+      "boe_ref": "BOE-A-2022-22128",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/guia-principales-novedades/otras-cuestiones-interes.html",
+      "retrieved_at": "2026-12-30",
+      "instruments": [
+        {
+          "from": "2026-01-01",
+          "to": "2026-12-31",
+          "kind": "extended-budget-law",
+          "law": "Ley 31/2022, de 23 de diciembre, de Presupuestos Generales del Estado para el año 2023",
+          "provision": "Disposición adicional cuadragésima segunda, extended for 2026 under article 134.4 of the Constitución",
+          "boe_ref": "BOE-A-2022-22128",
+          "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2022-22128",
+          "quote": "este queda establecido en el 3,25 por ciento hasta el 31 de diciembre del año 2023. Dos. Durante el mismo periodo, el interés de demora a que se refiere al artículo 26.6 de la Ley 58/2003, de 17 de diciembre, General Tributaria, será el 4,0625 por ciento."
+        }
+      ],
+      "aeat": {
+        "title": "Agencia Tributaria: Manual práctico de Renta 2025, Otras cuestiones de interés (page updated 17 March 2026)",
+        "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/guia-principales-novedades/otras-cuestiones-interes.html",
+        "retrieved_at": "2026-12-30",
+        "quote": "Para 2026, se mantiene el interés legal en el 3,25 por 100 y el interés de demora en el 4,0625 por 100, que estarán vigentes hasta que se apruebe y entre en vigor la Ley de Presupuestos Generales del Estado para 2026"
+      }
+    }
+  ],
+  "current": {
+    "year": 2026,
+    "late_payment_interest": 0.040625,
+    "legal_interest": 0.0325,
+    "budget": "extended",
+    "instrument": "Ley 31/2022, de 23 de diciembre, de Presupuestos Generales del Estado para el año 2023"
+  },
+  "years_available": [
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "source": {
+    "title": "Agencia Tributaria: Manual práctico de Renta 2025, Reglas de cálculo de los intereses de demora (page updated 17 March 2026)",
+    "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c18-cuota-liquida-resultante-autoliquidacion/incremento-cuotas-liquidas-estatal-autonomica/calculo-intereses-demora/reglas-calculo.html",
+    "retrieved_at": "2026-12-30"
+  },
+  "rules": {
+    "late_payment_interest": {
+      "title": "BOE: Ley 58/2003, General Tributaria, artículo 26.6",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2003-23186",
+      "retrieved_at": "2026-12-30",
+      "quote": "El interés de demora será el interés legal del dinero vigente a lo largo del período en el que aquél resulte exigible, incrementado en un 25 por ciento, salvo que la Ley de Presupuestos Generales del Estado establezca otro diferente."
+    },
+    "guaranteed_deferral": {
+      "title": "BOE: Ley 58/2003, General Tributaria, artículo 26.6 (second paragraph)",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2003-23186",
+      "retrieved_at": "2026-12-30",
+      "quote": "No obstante, en los supuestos de aplazamiento, fraccionamiento o suspensión de deudas garantizadas en su totalidad mediante aval solidario de entidad de crédito o sociedad de garantía recíproca o mediante certificado de seguro de caución, el interés de demora exigible será el interés legal."
+    },
+    "budget_extension": {
+      "title": "BOE: Constitución Española, artículo 134.4",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229",
+      "retrieved_at": "2026-12-30",
+      "quote": "Si la Ley de Presupuestos no se aprobara antes del primer día del ejercicio económico correspondiente, se considerarán automáticamente prorrogados los Presupuestos del ejercicio anterior hasta la aprobación de los nuevos."
+    }
+  },
+  "last_verified": "2026-12-30",
+  "page_url": "https://calcbloc.com/spain/spain-late-payment-interest-rates/2026",
+  "calculator_url": "https://calcbloc.com/spain/spain-late-filing-surcharge-calculator",
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/spain/spain-late-payment-interest-rates/2026",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

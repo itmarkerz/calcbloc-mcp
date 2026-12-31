@@ -2,6 +2,25 @@
 
 All notable changes to this package are listed here. The package follows [semantic versioning](https://semver.org/).
 
+## 0.9.0 (unreleased)
+
+Twelve new tools on CalcBloc API 1.16 (forty in all, every one read-only): the tax interest rates and the interest, surcharges and penalties on tax paid late in six more countries. Every input that worked in 0.8.0 still works. Against an API older than 1.16, the twelve tools answer that the API does not offer them yet, and the other tools work as before.
+
+- **`get_belastingrente_rates`.** The Belastingdienst's belastingrente and invorderingsrente percentages for the Netherlands (`/belastingrente-rates`) from 2012, by effective date with the table cells as printed, including the corporate tax percentage before the Hoge Raad ruling of 16 January 2026. Filters: `table`, `year`, `from`, `to`.
+- **`calculate_belastingrente`.** Belastingrente on a Dutch income tax or corporate tax assessment (`/belastingrente`) for tax years 2022 to 2025: whether it applies, the interest period and the interest counted 30/360, rounded down to whole euros per rate period.
+- **`get_germany_tax_interest_rates`.** The German § 233a/§ 238(1a) AO interest rates per month (0.3% from 1 January 2027), the § 238(1) rate, the § 240 AO late-payment surcharge and the interest starts for tax years 2019 to 2025 (`/germany-tax-interest-rates`). Arguments: `date`, `tax_year`.
+- **`calculate_germany_late_payment`.** Interest after a German tax assessment for tax years 2019 to 2025, or the late-payment surcharge (Säumniszuschlag) on one payment (`/germany-late-payment`, `type=interest` or `type=surcharge`).
+- **`get_revenue_interest_rates`.** Irish Revenue's daily interest rates on late payment by tax head and on repayments (`/revenue-interest-rates`), each with its statute or Revenue manual. Filters: `schedule`, `date`.
+- **`calculate_ireland_preliminary_tax_interest`.** The Form 11 preliminary tax test and s.1080 interest on late or short payments (`/ireland-preliminary-tax-interest`) for tax years 2023 to 2026, with up to 8 payments.
+- **`get_japan_delinquency_tax_rates`.** Japan's delinquency tax (延滞税) rates by calendar year from 2014 as the National Tax Agency publishes them, with the interest tax, refund addition and average lending rates (`/japan-delinquency-tax-rates`).
+- **`calculate_japan_delinquency_tax`.** Delinquency tax on national tax paid late (`/japan-delinquency-tax`), with the NTA's rounding, late and amended returns, corrections, determinations and the art. 61(1) exclusion period.
+- **`get_spain_interest_rates`.** Spain's interés de demora and interés legal del dinero by year from 2015, with the budget law in force (`/spain-interest-rates`).
+- **`calculate_spain_late_filing_surcharge`.** The Spanish late filing surcharge (art. 27 LGT) with interés de demora after 12 months (`/spain-late-filing-surcharge`), filing deadlines 2023 to 2026.
+- **`get_italy_legal_interest_rates`.** Italy's legal interest rate by year from 2015, each with its MEF decree in the Gazzetta Ufficiale (`/italy-legal-interest-rates`).
+- **`calculate_ravvedimento_operoso`.** Ravvedimento operoso on an Italian tax paid late (`/ravvedimento-operoso`), due dates from 2023: the reduced penalty and the interest at the legal rate by calendar year.
+- **Server instructions** name the twelve tools.
+- **Tests.** `test/interest2.test.ts` adds schema, behaviour and golden tests on answers captured from the API 1.16 code with the site's own handlers: each endpoint's worked example (Netherlands €102, Germany €285 interest and €300 surcharge, Ireland €671.01, Japan ¥54,000, Spain €1,244.09, Italy €10,420.01), the rates of each authority and one API error per country. `test:schema` and `test:golden` include the new file.
+
 ## 0.8.0 (2026-12-30)
 
 Twelve new tools on CalcBloc API 1.15 (twenty-eight in all, every one read-only): the tax authority interest rates and the interest (and penalties) on tax paid late or short in six countries. Every input that worked in 0.7.0 still works. Against an API older than 1.15, the twelve tools answer that the API does not offer them yet, and the other tools work as before.

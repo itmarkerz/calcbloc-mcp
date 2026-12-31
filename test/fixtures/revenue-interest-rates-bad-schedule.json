@@ -1,0 +1,13 @@
+{
+  "error": {
+    "code": "invalid_parameter",
+    "message": "Parameter \"schedule\" must be one of: income-corporation-cgt (Income tax, corporation tax and capital gains tax), employer (Employer income tax (PAYE), PRSI, USC and LPT deducted from pay), vat (Value-added tax (VAT)), rct (Relevant contracts tax (RCT)), cat (Capital acquisitions tax (gift and inheritance tax)), repayment (Interest Revenue pays on repayments of income tax, corporation tax and capital gains tax).",
+    "docs": "https://calcbloc.com/developers#parameters"
+  },
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/developers",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

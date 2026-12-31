@@ -1,0 +1,72 @@
+{
+  "tax": "income",
+  "tax_year": 2023,
+  "assessment": "final",
+  "basis": "inspector",
+  "amount": 2500,
+  "assessment_date": "2024-12-11",
+  "received_date": null,
+  "charged": true,
+  "outcome": "charged",
+  "reason": "Belastingrente runs from 1 July 2024 to 22 January 2025, 6 weeks after the assessment date.",
+  "interest_from": "2024-07-01",
+  "interest_to": "2025-01-22",
+  "end_rule": "six-weeks",
+  "days": 202,
+  "interest": 102,
+  "periods": [
+    {
+      "from": "2024-07-01",
+      "to": "2024-12-31",
+      "days": 180,
+      "rate": 0.075,
+      "interest": 93,
+      "published_period": "1-1-2024 tot en met 31-12-2024*",
+      "published_rate": "7,5"
+    },
+    {
+      "from": "2025-01-01",
+      "to": "2025-01-22",
+      "days": 22,
+      "rate": 0.065,
+      "interest": 9,
+      "published_period": "1-1-2025 tot en met 31-12-2025*",
+      "published_rate": "6,5"
+    }
+  ],
+  "method": "Simple interest on the tax to pay, from 1 July after the tax year to 6 weeks after the assessment date (1 month for an additional assessment, end date included as in the Belastingdienst's examples), capped at 19 weeks after the return or 14/12 weeks after a request when the assessment follows it; 30 days a month, 360 a year, each rate period rounded down to whole euros (AWR art. 30f, 30fc; Invorderingswet 1990 art. 9).",
+  "notes": [
+    "Not modelled: financial years other than the calendar year, earlier provisional assessments, payments before the assessment (AWR art. 30ia), conserving assessments, interest paid to the taxpayer.",
+    "An estimate, not tax advice."
+  ],
+  "sources": [
+    {
+      "title": "Belastingdienst: Overzicht percentages belastingrente (page modified 20 March 2026)",
+      "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/standaard_functies/prive/contact/rechten_en_plichten_bij_de_belastingdienst/belastingrente/overzicht_percentages_belastingrente",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Belastingdienst: Belastingrente betalen bij inkomstenbelasting (page modified 24 September 2026)",
+      "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/standaard_functies/prive/contact/rechten_en_plichten_bij_de_belastingdienst/belastingrente/belastingrente_betalen_bij_inkomstenbelasting",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Algemene wet inzake rijksbelastingen (AWR), chapter VA, articles 30f–30hb (text in force on 1 January 2026), wetten.overheid.nl",
+      "url": "https://wetten.overheid.nl/BWBR0002320/2026-01-01",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "title": "Invorderingswet 1990, articles 9, 28 and 29 (text in force on 1 January 2026), wetten.overheid.nl",
+      "url": "https://wetten.overheid.nl/BWBR0004770/2026-01-01",
+      "retrieved_at": "2026-12-30"
+    }
+  ],
+  "page_url": "https://calcbloc.com/netherlands/belastingrente-calculator",
+  "rates_url": "https://calcbloc.com/netherlands/belastingrente-rates",
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/netherlands/belastingrente-calculator",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

@@ -1,0 +1,276 @@
+{
+  "ranges": [
+    {
+      "effective_from": null,
+      "effective_to": "2018-12-31",
+      "monthly_rate": 0.005,
+      "published": "0,5 Prozent",
+      "provision": "§ 238(1a) Nr. 1 AO",
+      "source_url": "https://www.gesetze-im-internet.de/ao_1977/__238.html",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "effective_from": "2019-01-01",
+      "effective_to": "2026-12-31",
+      "monthly_rate": 0.0015,
+      "published": "0,15 Prozent",
+      "provision": "§ 238(1a) Nr. 2 AO",
+      "source_url": "https://www.gesetze-im-internet.de/ao_1977/__238.html",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "effective_from": "2027-01-01",
+      "effective_to": null,
+      "monthly_rate": 0.003,
+      "published": "0,3 Prozent",
+      "provision": "§ 238(1a) Nr. 3 AO",
+      "source_url": "https://www.recht.bund.de/bgbl/1/2026/408/VO.html",
+      "retrieved_at": "2026-12-30"
+    }
+  ],
+  "current": {
+    "date": "2026-12-30",
+    "effective_from": "2019-01-01",
+    "effective_to": "2026-12-31",
+    "monthly_rate": 0.0015,
+    "published": "0,15 Prozent",
+    "provision": "§ 238(1a) Nr. 2 AO"
+  },
+  "general_interest": {
+    "provision": "§ 238(1) Satz 1 AO",
+    "monthly_rate": 0.005,
+    "published": "einhalb Prozent",
+    "applies_to": [
+      {
+        "provision": "§ 234 AO",
+        "name": "Deferral interest (Stundungszinsen)"
+      },
+      {
+        "provision": "§ 235 AO",
+        "name": "Interest on evaded taxes (Hinterziehungszinsen)"
+      },
+      {
+        "provision": "§ 236 AO",
+        "name": "Interest on refunds after litigation (Prozesszinsen)"
+      },
+      {
+        "provision": "§ 237 AO",
+        "name": "Interest on suspended tax (Aussetzungszinsen)"
+      }
+    ],
+    "source": {
+      "title": "Abgabenordnung (AO) § 238 Absatz 1",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__238.html",
+      "retrieved_at": "2026-12-30",
+      "quote": "(1) Die Zinsen betragen für jeden Monat einhalb Prozent. Sie sind von dem Tag an, an dem der Zinslauf beginnt, nur für volle Monate zu zahlen; angefangene Monate bleiben außer Ansatz."
+    }
+  },
+  "late_payment_surcharge": {
+    "provision": "§ 240 AO",
+    "monthly_rate": 0.01,
+    "published": "1 Prozent",
+    "per": "started month",
+    "round_down_to": 50,
+    "grace_days": 3,
+    "grace_excludes": [
+      "cash",
+      "cheque"
+    ],
+    "effective_from": "2004-01-01",
+    "source": {
+      "title": "Abgabenordnung (AO) § 240 Säumniszuschläge",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__240.html",
+      "retrieved_at": "2026-12-30",
+      "quote": "(1) Wird eine Steuer nicht bis zum Ablauf des Fälligkeitstages entrichtet, so ist für jeden angefangenen Monat der Säumnis ein Säumniszuschlag von 1 Prozent des abgerundeten rückständigen Steuerbetrags zu entrichten; abzurunden ist auf den nächsten durch 50 Euro teilbaren Betrag. […] (3) Ein Säumniszuschlag wird bei einer Säumnis bis zu drei Tagen nicht erhoben. Dies gilt nicht bei Zahlung nach § 224 Absatz 2 Nummer 1."
+    }
+  },
+  "interest_start": [
+    {
+      "tax_year": 2019,
+      "months": 21,
+      "start": "2021-10-01",
+      "agriculture_months": 28,
+      "agriculture_start": "2022-05-01",
+      "source_url": "https://www.gesetze-im-internet.de/aoeg_1977/art_97__36.html",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "tax_year": 2020,
+      "months": 21,
+      "start": "2022-10-01",
+      "agriculture_months": 29,
+      "agriculture_start": "2023-06-01",
+      "source_url": "https://www.gesetze-im-internet.de/aoeg_1977/art_97__36.html",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "tax_year": 2021,
+      "months": 21,
+      "start": "2023-10-01",
+      "agriculture_months": 29,
+      "agriculture_start": "2024-06-01",
+      "source_url": "https://www.gesetze-im-internet.de/aoeg_1977/art_97__36.html",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "tax_year": 2022,
+      "months": 20,
+      "start": "2024-09-01",
+      "agriculture_months": 28,
+      "agriculture_start": "2025-05-01",
+      "source_url": "https://www.gesetze-im-internet.de/aoeg_1977/art_97__36.html",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "tax_year": 2023,
+      "months": 18,
+      "start": "2025-07-01",
+      "agriculture_months": 26,
+      "agriculture_start": "2026-03-01",
+      "source_url": "https://www.gesetze-im-internet.de/aoeg_1977/art_97__36.html",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "tax_year": 2024,
+      "months": 17,
+      "start": "2026-06-01",
+      "agriculture_months": 25,
+      "agriculture_start": "2027-02-01",
+      "source_url": "https://www.gesetze-im-internet.de/aoeg_1977/art_97__36.html",
+      "retrieved_at": "2026-12-30"
+    },
+    {
+      "tax_year": 2025,
+      "months": 15,
+      "start": "2027-04-01",
+      "agriculture_months": 23,
+      "agriculture_start": "2027-12-01",
+      "source_url": "https://www.gesetze-im-internet.de/ao_1977/__233a.html",
+      "retrieved_at": "2026-12-30"
+    }
+  ],
+  "years_available": [
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "source": {
+    "title": "Abgabenordnung (AO) § 238 Höhe und Berechnung der Zinsen (gesetze-im-internet.de; Stand: Neugefasst durch Bek. v. 23.1.2025 I Nr. 24, zuletzt geändert durch Art. 6 G v. 22.10.2026 I Nr. 320; Änderung durch Art. 20 G v. 21.12.2026 I Nr. 408 textlich nachgewiesen)",
+    "url": "https://www.gesetze-im-internet.de/ao_1977/__238.html",
+    "retrieved_at": "2026-12-30"
+  },
+  "rules": {
+    "full_months": {
+      "title": "Abgabenordnung (AO) § 238 Absatz 1 Satz 2",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__238.html",
+      "retrieved_at": "2026-12-30",
+      "quote": "Sie sind von dem Tag an, an dem der Zinslauf beginnt, nur für volle Monate zu zahlen; angefangene Monate bleiben außer Ansatz.",
+      "notes": "Interest is paid for full months only, counted from the day the interest period starts."
+    },
+    "full_month_definition": {
+      "title": "BMF Amtliches AO-Handbuch 2026: AEAO zu § 233a, Nr. 6",
+      "url": "https://ao.bundesfinanzministerium.de/ao/2026/Abgabenordnung/Fuenfter-Teil/Zweiter-Abschnitt/Erster-Unterabschnitt/Paragraf-233a/inhalt.html",
+      "retrieved_at": "2026-12-30",
+      "quote": "Ein voller Zinsmonat (§ 238 Abs. 1 Satz 2 AO) ist erreicht, wenn der Tag, an dem der Zinslauf endet, hinsichtlich seiner Zahl dem Tag entspricht, der dem Tag vorhergeht, an dem die Frist begann (BFH-Urteil vom 24.7.1996, X R 119/92, BStBl 1997 II S. 6). Begann der Zinslauf z. B. am 1.4. und wurde die Steuerfestsetzung am 30.4. bekannt gegeben, ist bereits ein voller Zinsmonat gegeben.",
+      "notes": "Same wording in AEAO zu § 238, Nr. 1."
+    },
+    "split_periods": {
+      "title": "Abgabenordnung (AO) § 238 Absatz 1b",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__238.html",
+      "retrieved_at": "2026-12-30",
+      "quote": "(1b) Sind für einen Zinslauf unterschiedliche Zinssätze maßgeblich, ist der Zinslauf in Teilverzinsungszeiträume aufzuteilen. Die Zinsen für die Teilverzinsungszeiträume sind jeweils tageweise zu berechnen. Hierbei wird jeder Kalendermonat unabhängig von der tatsächlichen Anzahl der Kalendertage mit 30 Zinstagen und jedes Kalenderjahr mit 360 Tagen gerechnet.",
+      "notes": "When the interest period spans a rate change, each part is counted in interest days: 30 per calendar month, 360 per year."
+    },
+    "evaluation": {
+      "title": "Abgabenordnung (AO) § 238 Absatz 1c",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__238.html",
+      "retrieved_at": "2026-12-30",
+      "quote": "(1c) Die Angemessenheit des Zinssatzes nach Absatz 1a ist unter Berücksichtigung der Entwicklung des Basiszinssatzes nach § 247 des Bürgerlichen Gesetzbuchs wenigstens alle zwei Jahre zu evaluieren. Die erste Evaluierung erfolgt spätestens zum 1. Januar 2024.",
+      "notes": "The provision requires an evaluation at least every two years (not three), first by 1 January 2024. The Jahressteuergesetz 2026 set 0.3% from 1 January 2027."
+    },
+    "amount_rounding": {
+      "title": "Abgabenordnung (AO) § 238 Absatz 2",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__238.html",
+      "retrieved_at": "2026-12-30",
+      "quote": "(2) Für die Berechnung der Zinsen wird der zu verzinsende Betrag jeder Steuerart auf den nächsten durch 50 Euro teilbaren Betrag abgerundet.",
+      "notes": "AEAO zu § 233a Nr. 24 gives the example of a refund of 375 euros rounded to 350 euros."
+    },
+    "interest_rounding": {
+      "title": "Abgabenordnung (AO) § 239 Absatz 2",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__239.html",
+      "retrieved_at": "2026-12-30",
+      "quote": "(2) Zinsen sind auf volle Euro zum Vorteil des Steuerpflichtigen gerundet festzusetzen. Sie werden nur dann festgesetzt, wenn sie mindestens 10 Euro betragen.",
+      "notes": "Rounded to whole euros in the taxpayer's favour: down for interest owed, up for refund interest (AEAO zu § 233a Nr. 26, Beispiel 3: 49.50 euros set as 50 euros). Interest under 10 euros is not set."
+    },
+    "interest_end": {
+      "title": "BMF Amtliches AO-Handbuch 2026: AEAO zu § 233a, Nr. 5",
+      "url": "https://ao.bundesfinanzministerium.de/ao/2026/Abgabenordnung/Fuenfter-Teil/Zweiter-Abschnitt/Erster-Unterabschnitt/Paragraf-233a/inhalt.html",
+      "retrieved_at": "2026-12-30",
+      "quote": "Der Zinslauf endet mit Ablauf des Tages, an dem die Steuerfestsetzung wirksam wird (§ 233a Abs. 2 Satz 3 AO). Bei Steuerfestsetzungen durch Steuerbescheid endet der Zinslauf am Tag der Bekanntgabe des Steuerbescheids (§ 124 Abs. 1 Satz 1 i. V. m. § 122 AO). […] Der Zeitpunkt der Zahlung oder der Fälligkeit der Steuernachforderung oder der Steuererstattung ist grundsätzlich unbeachtlich.",
+      "notes": "A notice sent by post or electronically counts as notified on the fourth day after posting or sending (§ 122(2) Nr. 1 and (2a) AO)."
+    },
+    "refund_start": {
+      "title": "Abgabenordnung (AO) § 233a Absatz 3 Satz 3",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__233a.html",
+      "retrieved_at": "2026-12-30",
+      "quote": "Ein Unterschiedsbetrag zugunsten des Steuerpflichtigen ist nur bis zur Höhe des zu erstattenden Betrags zu verzinsen; die Verzinsung beginnt frühestens mit dem Tag der Zahlung.",
+      "notes": "Refund interest runs on the amount actually refunded, from the later of the interest start and the day it was paid (AEAO zu § 233a Nr. 21 and 22)."
+    },
+    "interest_start": {
+      "title": "Abgabenordnung (AO) § 233a Absatz 2",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__233a.html",
+      "retrieved_at": "2026-12-30",
+      "quote": "(2) Der Zinslauf beginnt 15 Monate nach Ablauf des Kalenderjahrs, in dem die Steuer entstanden ist. Er beginnt für die Einkommen- und Körperschaftsteuer 23 Monate nach diesem Zeitpunkt, wenn die Einkünfte aus Land- und Forstwirtschaft bei der erstmaligen Steuerfestsetzung die anderen Einkünfte überwiegen; […] Er endet mit Ablauf des Tages, an dem die Steuerfestsetzung wirksam wird.",
+      "notes": "The interest period (Zinslauf) starts 15 months after the end of the calendar year in which the tax arose (23 months for income and corporation tax when agricultural and forestry income predominates at the first assessment). EGAO Art. 97 § 36 extends these periods for 2019 to 2024 (COVID-19 rules); the BMF AO-Handbuch 2026 (AEAO zu § 233a, Nr. 4.1 and 8.1) prints the resulting start dates, which match the rows below."
+    },
+    "official_example": {
+      "title": "BMF Amtliches AO-Handbuch 2026: AEAO zu § 238, Nr. 3 (Beispiel)",
+      "url": "https://ao.bundesfinanzministerium.de/ao/2026/Abgabenordnung/Fuenfter-Teil/Zweiter-Abschnitt/Erster-Unterabschnitt/Paragraf-238/inhalt.html",
+      "retrieved_at": "2026-12-30",
+      "quote": "Erster Teilverzinsungszeitraum: 1.4.2018 bis 31.12.2018 = 270 Zinstage; Zweiter Teilverzinsungszeitraum: 1.1.2019 bis 3.8.2022 = 1.290 Zinstage (Hinweis: für die Zeit vom 1. bis 3.8. werden als angefangener Monat keine Zinstage mitgerechnet). Nachzahlungszinsen: 10.000 € x 6 % x 270/360 = 450 €; 10.000 € x 1,8 % x 1.290/360 = 645 €; Festzusetzen sind: (Summe) 1.095 €",
+      "notes": "Income tax 2016, assessment notified 3 August 2022, arrears 10,000 euros: interest period 1 April 2018 to 3 August 2022, 52 full months; 270 interest days at 6% a year (450 euros) and 1,290 days at 1.8% (645 euros), 1,095 euros in total. Reproduced in tests/germany/tax-interest-engine.test.ts."
+    },
+    "surcharge_start": {
+      "title": "BMF Amtliches AO-Handbuch 2026: AEAO zu § 240, Nr. 1",
+      "url": "https://ao.bundesfinanzministerium.de/ao/2026/Abgabenordnung/Fuenfter-Teil/Zweiter-Abschnitt/Zweiter-Unterabschnitt/Paragraf-240/inhalt.html",
+      "retrieved_at": "2026-12-30",
+      "quote": "Säumnis tritt ein, wenn die Steuer oder die zurückzuzahlende Steuervergütung nicht bis zum Ablauf des Fälligkeitstages entrichtet wird. […] Gibt der Steuerpflichtige seine Voranmeldung oder Anmeldung erst nach Ablauf des Fälligkeitstages ab, so sind Säumniszuschläge bei verspätet geleisteter Zahlung nicht vom Ablauf des im Einzelsteuergesetz bestimmten Fälligkeitstages an, sondern erst von dem auf den Tag des Eingangs der Voranmeldung oder Anmeldung folgenden Tag an (ggf. unter Gewährung der Zahlungs-Schonfrist nach § 240 Abs. 3 AO) zu berechnen.",
+      "notes": "For self-assessed taxes (e.g. VAT returns) filed after the due date, surcharges run from the day after the return is received, with the three-day period (§ 240(1) Satz 3 AO)."
+    },
+    "payment_day": {
+      "title": "Abgabenordnung (AO) § 224 Absatz 2",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__224.html",
+      "retrieved_at": "2026-12-30",
+      "quote": "(2) Eine wirksam geleistete Zahlung gilt als entrichtet: 1. bei Übergabe oder Übersendung von Zahlungsmitteln am Tag des Eingangs, bei Hingabe oder Übersendung von Schecks jedoch drei Tage nach dem Tag des Eingangs, 2. bei Überweisung oder Einzahlung auf ein Konto der Finanzbehörde und bei Einzahlung mit Zahlschein an dem Tag, an dem der Betrag der Finanzbehörde gutgeschrieben wird, 3. bei Vorliegen eines SEPA-Lastschriftmandats am Fälligkeitstag.",
+      "notes": "Cash: the day it is received. Cheque: three days after it is received. Transfer or paying in: the day the tax office's account is credited. SEPA direct debit mandate: the due date."
+    },
+    "month_periods": {
+      "title": "Bürgerliches Gesetzbuch (BGB) §§ 187 and 188, applied by § 108(1) AO",
+      "url": "https://www.gesetze-im-internet.de/bgb/__188.html",
+      "retrieved_at": "2026-12-30",
+      "quote": "(2) Eine Frist, die nach Wochen, nach Monaten oder nach einem mehrere Monate umfassenden Zeitraum - Jahr, halbes Jahr, Vierteljahr - bestimmt ist, endigt im Falle des § 187 Abs. 1 mit dem Ablauf desjenigen Tages der letzten Woche oder des letzten Monats, welcher durch seine Benennung oder seine Zahl dem Tage entspricht, in den das Ereignis oder der Zeitpunkt fällt […] (3) Fehlt bei einer nach Monaten bestimmten Frist in dem letzten Monat der für ihren Ablauf maßgebende Tag, so endigt die Frist mit dem Ablauf des letzten Tages dieses Monats.",
+      "notes": "§ 108(1) AO applies §§ 187 to 193 BGB to periods. A period that starts with an event (the end of the due date, § 187(1) BGB) ends, after n months, on the day of the n-th month with the same number as the due date, or on that month's last day when it has no such day (§ 188(2) and (3) BGB). Each started month of late payment is one surcharge."
+    },
+    "due_date_weekend": {
+      "title": "Abgabenordnung (AO) § 108 Absatz 3, with AEAO zu § 108 Nr. 1",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__108.html",
+      "retrieved_at": "2026-12-30",
+      "quote": "(3) Fällt das Ende einer Frist auf einen Sonntag, einen gesetzlichen Feiertag oder einen Sonnabend, so endet die Frist mit dem Ablauf des nächstfolgenden Werktags.",
+      "notes": "AEAO zu § 108 Nr. 1 (BMF AO-Handbuch 2026): \"„Fälligkeitstermine“ geben das Ende einer Frist an.\" A due date on a Saturday or Sunday therefore moves to the Monday. Public holidays differ by federal state and are not detected."
+    }
+  },
+  "notes": "The consolidated text on gesetze-im-internet.de already includes the Jahressteuergesetz 2026 change (0.3% a month from 1 January 2027). The BMF AO-Handbuch 2026 (ao.bundesfinanzministerium.de) predates it and still describes the two-rate regime (0.5% to 2018, 0.15% from 2019).",
+  "last_verified": "2026-12-30",
+  "page_url": "https://calcbloc.com/germany/germany-tax-interest-rates",
+  "calculator_url": "https://calcbloc.com/germany/germany-tax-interest-calculator",
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/germany/germany-tax-interest-rates",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

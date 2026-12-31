@@ -54,7 +54,7 @@ afterAll(async () => {
 });
 
 describe("stdio server", () => {
-  it("identifies itself and lists twenty-eight read-only tools with input and output schemas", async () => {
+  it("identifies itself and lists forty read-only tools with input and output schemas", async () => {
     expect(client.getServerVersion()?.name).toBe("calcbloc-mcp");
     expect(client.getInstructions()).toContain("Data by CalcBloc");
     const { tools } = await client.listTools();
@@ -87,6 +87,18 @@ describe("stdio server", () => {
       "calculate_cra_instalment_interest",
       "get_ato_interest_rates",
       "calculate_ato_interest_charge",
+      "get_belastingrente_rates",
+      "calculate_belastingrente",
+      "get_germany_tax_interest_rates",
+      "calculate_germany_late_payment",
+      "get_revenue_interest_rates",
+      "calculate_ireland_preliminary_tax_interest",
+      "get_japan_delinquency_tax_rates",
+      "calculate_japan_delinquency_tax",
+      "get_spain_interest_rates",
+      "calculate_spain_late_filing_surcharge",
+      "get_italy_legal_interest_rates",
+      "calculate_ravvedimento_operoso",
       "list_countries",
     ]);
     for (const t of tools) {

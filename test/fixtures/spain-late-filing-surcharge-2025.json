@@ -1,0 +1,89 @@
+{
+  "country": "es",
+  "amount": 10000,
+  "deadline": "2025-06-30",
+  "filing_date": "2026-10-15",
+  "days_late": 472,
+  "full_months_late": 12,
+  "after_12_months": true,
+  "twelve_months_end": "2026-06-30",
+  "band": "more than 12 months after the deadline",
+  "surcharge_rate": 0.15,
+  "surcharge": 1500,
+  "reduction_applied": true,
+  "reduction": 375,
+  "surcharge_payable": 1125,
+  "interest": 119.09,
+  "interest_period": {
+    "from": "2026-07-01",
+    "to": "2026-10-15",
+    "days": 107
+  },
+  "interest_by_year": [
+    {
+      "year": 2026,
+      "from": "2026-07-01",
+      "to": "2026-10-15",
+      "days": 107,
+      "days_in_year": 365,
+      "rate": 0.040625,
+      "interest": 119.09
+    }
+  ],
+  "total": 1244.09,
+  "total_with_tax": 11244.09,
+  "method": "Surcharge = amount × (1% + 1% per full month late), or 15% when filed more than 12 months after the deadline (Ley 58/2003 art. 27.2); months run date to date (Código Civil art. 5.1). The 25% reduction (art. 27.5) is taken down to the cent. After 12 months, late-payment interest (art. 26.6) runs from the day after the 12 months end to the filing date, each calendar year's days × that year's rate ÷ 365 or 366, rounded to the cent per year.",
+  "notes": [
+    "Only for a return filed late without a prior request (requerimiento previo) from the tax authorities (art. 27.1).",
+    "Filed without payment (and no deferral, instalment or set-off request): the enforcement-period surcharges and interest also apply (art. 27.3); not included.",
+    "Not modelled: the exemption for regularising identical facts in other periods (art. 27.2), and the Basque and Navarre (foral) tax administrations.",
+    "An estimate, not tax advice."
+  ],
+  "sources": [
+    {
+      "title": "BOE: Ley 58/2003, General Tributaria, artículo 27.2 (text in force from 11 July 2021, Ley 11/2021)",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2003-23186",
+      "retrieved_at": "2026-12-30",
+      "quote": "El recargo será un porcentaje igual al 1 por ciento más otro 1 por ciento adicional por cada mes completo de retraso con que se presente la autoliquidación o declaración respecto al término del plazo establecido para la presentación e ingreso."
+    },
+    {
+      "title": "BOE: Ley 58/2003, General Tributaria, artículo 27.2 (third paragraph)",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2003-23186",
+      "retrieved_at": "2026-12-30",
+      "quote": "Si la presentación de la autoliquidación o declaración se efectúa una vez transcurridos 12 meses desde el término del plazo establecido para la presentación, el recargo será del 15 por ciento y excluirá las sanciones que hubieran podido exigirse. En estos casos, se exigirán los intereses de demora por el período transcurrido desde el día siguiente al término de los 12 meses posteriores a la finalización del plazo establecido para la presentación hasta el momento en que la autoliquidación o declaración se haya presentado."
+    },
+    {
+      "title": "BOE: Ley 58/2003, General Tributaria, artículo 27.5",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2003-23186",
+      "retrieved_at": "2026-12-30",
+      "quote": "El importe de los recargos a que se refiere el apartado 2 anterior se reducirá en el 25 por ciento siempre que se realice el ingreso total del importe restante del recargo en el plazo del apartado 2 del artículo 62 de esta Ley abierto con la notificación de la liquidación de dicho recargo y siempre que se realice el ingreso total del importe de la deuda resultante de la autoliquidación extemporánea o de la liquidación practicada por la Administración derivada de la declaración extemporánea, al tiempo de su presentación o en el plazo del apartado 2 del artículo 62 de esta Ley, respectivamente"
+    },
+    {
+      "title": "BOE: Código Civil, artículo 5.1",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1889-4763",
+      "retrieved_at": "2026-12-30",
+      "quote": "si los plazos estuviesen fijados por meses o años, se computarán de fecha a fecha. Cuando en el mes del vencimiento no hubiera día equivalente al inicial del cómputo, se entenderá que el plazo expira el último del mes."
+    },
+    {
+      "title": "BOE: Ley 58/2003, General Tributaria, artículo 26.6",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2003-23186",
+      "retrieved_at": "2026-12-30",
+      "quote": "El interés de demora será el interés legal del dinero vigente a lo largo del período en el que aquél resulte exigible, incrementado en un 25 por ciento, salvo que la Ley de Presupuestos Generales del Estado establezca otro diferente."
+    },
+    {
+      "title": "Agencia Tributaria: Manual práctico de Renta 2025, Reglas de cálculo de los intereses de demora",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c18-cuota-liquida-resultante-autoliquidacion/incremento-cuotas-liquidas-estatal-autonomica/calculo-intereses-demora/reglas-calculo.html",
+      "retrieved_at": "2026-12-30",
+      "quote": "Intereses demora período inicial = Importe de la deducción x (tipo de interés ÷ 100) x (período (nº de días) ÷ 365 o 366)"
+    }
+  ],
+  "page_url": "https://calcbloc.com/spain/spain-late-filing-surcharge-calculator",
+  "calculator_url": "https://calcbloc.com/spain/spain-late-filing-surcharge-calculator",
+  "rates_url": "https://calcbloc.com/spain/spain-late-payment-interest-rates",
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/spain/spain-late-filing-surcharge-calculator",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

@@ -1,0 +1,439 @@
+{
+  "schedules": [
+    {
+      "id": "income-corporation-cgt",
+      "title": "Income tax, corporation tax and capital gains tax",
+      "taxes": [
+        "Income tax (including USC and PRSI paid through self-assessment)",
+        "Corporation tax",
+        "Capital gains tax"
+      ],
+      "legal_basis": "Taxes Consolidation Act 1997, s.1080 (Table to subsection (2))",
+      "kind": "late-payment",
+      "source": {
+        "title": "Finance Act 2009 (No. 12 of 2009), s.29(1)(h): Table to s.1080(2) TCA 1997 (Irish Statute Book)",
+        "url": "https://www.irishstatutebook.ie/eli/2009/act/12/section/29/enacted/en/html",
+        "retrieved_at": "2026-12-30"
+      },
+      "current_rate": 0.000219,
+      "current_rate_published": "0.0219%",
+      "rows": [
+        {
+          "schedule": "income-corporation-cgt",
+          "title": "Income tax, corporation tax and capital gains tax",
+          "legal_basis": "Taxes Consolidation Act 1997, s.1080 (Table to subsection (2))",
+          "kind": "late-payment",
+          "effective_from": "1963-04-06",
+          "effective_to": "1971-07-31",
+          "daily_rate": 0.000164,
+          "daily_rate_published": "0.0164%",
+          "source_title": "Finance Act 2009 (No. 12 of 2009), s.29(1)(h): Table to s.1080(2) TCA 1997 (Irish Statute Book)",
+          "source_url": "https://www.irishstatutebook.ie/eli/2009/act/12/section/29/enacted/en/html",
+          "retrieved_at": "2026-12-30"
+        },
+        {
+          "schedule": "income-corporation-cgt",
+          "title": "Income tax, corporation tax and capital gains tax",
+          "legal_basis": "Taxes Consolidation Act 1997, s.1080 (Table to subsection (2))",
+          "kind": "late-payment",
+          "effective_from": "1971-08-01",
+          "effective_to": "1975-04-30",
+          "daily_rate": 0.000246,
+          "daily_rate_published": "0.0246%",
+          "source_title": "Finance Act 2009 (No. 12 of 2009), s.29(1)(h): Table to s.1080(2) TCA 1997 (Irish Statute Book)",
+          "source_url": "https://www.irishstatutebook.ie/eli/2009/act/12/section/29/enacted/en/html",
+          "retrieved_at": "2026-12-30"
+        },
+        {
+          "schedule": "income-corporation-cgt",
+          "title": "Income tax, corporation tax and capital gains tax",
+          "legal_basis": "Taxes Consolidation Act 1997, s.1080 (Table to subsection (2))",
+          "kind": "late-payment",
+          "effective_from": "1975-05-01",
+          "effective_to": "1978-07-31",
+          "daily_rate": 0.000492,
+          "daily_rate_published": "0.0492%",
+          "source_title": "Finance Act 2009 (No. 12 of 2009), s.29(1)(h): Table to s.1080(2) TCA 1997 (Irish Statute Book)",
+          "source_url": "https://www.irishstatutebook.ie/eli/2009/act/12/section/29/enacted/en/html",
+          "retrieved_at": "2026-12-30"
+        },
+        {
+          "schedule": "income-corporation-cgt",
+          "title": "Income tax, corporation tax and capital gains tax",
+          "legal_basis": "Taxes Consolidation Act 1997, s.1080 (Table to subsection (2))",
+          "kind": "late-payment",
+          "effective_from": "1978-08-01",
+          "effective_to": "1998-03-31",
+          "daily_rate": 0.00041,
+          "daily_rate_published": "0.0410%",
+          "source_title": "Finance Act 2009 (No. 12 of 2009), s.29(1)(h): Table to s.1080(2) TCA 1997 (Irish Statute Book)",
+          "source_url": "https://www.irishstatutebook.ie/eli/2009/act/12/section/29/enacted/en/html",
+          "retrieved_at": "2026-12-30"
+        },
+        {
+          "schedule": "income-corporation-cgt",
+          "title": "Income tax, corporation tax and capital gains tax",
+          "legal_basis": "Taxes Consolidation Act 1997, s.1080 (Table to subsection (2))",
+          "kind": "late-payment",
+          "effective_from": "1998-04-01",
+          "effective_to": "2005-03-31",
+          "daily_rate": 0.000322,
+          "daily_rate_published": "0.0322%",
+          "source_title": "Finance Act 2009 (No. 12 of 2009), s.29(1)(h): Table to s.1080(2) TCA 1997 (Irish Statute Book)",
+          "source_url": "https://www.irishstatutebook.ie/eli/2009/act/12/section/29/enacted/en/html",
+          "retrieved_at": "2026-12-30"
+        },
+        {
+          "schedule": "income-corporation-cgt",
+          "title": "Income tax, corporation tax and capital gains tax",
+          "legal_basis": "Taxes Consolidation Act 1997, s.1080 (Table to subsection (2))",
+          "kind": "late-payment",
+          "effective_from": "2005-04-01",
+          "effective_to": "2009-06-30",
+          "daily_rate": 0.000273,
+          "daily_rate_published": "0.0273%",
+          "source_title": "Finance Act 2009 (No. 12 of 2009), s.29(1)(h): Table to s.1080(2) TCA 1997 (Irish Statute Book)",
+          "source_url": "https://www.irishstatutebook.ie/eli/2009/act/12/section/29/enacted/en/html",
+          "retrieved_at": "2026-12-30"
+        },
+        {
+          "schedule": "income-corporation-cgt",
+          "title": "Income tax, corporation tax and capital gains tax",
+          "legal_basis": "Taxes Consolidation Act 1997, s.1080 (Table to subsection (2))",
+          "kind": "late-payment",
+          "effective_from": "2009-07-01",
+          "effective_to": null,
+          "daily_rate": 0.000219,
+          "daily_rate_published": "0.0219%",
+          "source_title": "Finance Act 2009 (No. 12 of 2009), s.29(1)(h): Table to s.1080(2) TCA 1997 (Irish Statute Book)",
+          "source_url": "https://www.irishstatutebook.ie/eli/2009/act/12/section/29/enacted/en/html",
+          "retrieved_at": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "id": "employer",
+      "title": "Employer income tax (PAYE), PRSI, USC and LPT deducted from pay",
+      "taxes": [
+        "Employer income tax (PAYE)",
+        "PRSI",
+        "Universal Social Charge (USC)",
+        "Local Property Tax (LPT) deducted from pay"
+      ],
+      "legal_basis": "Taxes Consolidation Act 1997, s.991",
+      "kind": "late-payment",
+      "source": {
+        "title": "Finance Act 2009 (No. 12 of 2009), s.29(1)(g): s.991(1) TCA 1997 (Irish Statute Book)",
+        "url": "https://www.irishstatutebook.ie/eli/2009/act/12/section/29/enacted/en/html",
+        "retrieved_at": "2026-12-30"
+      },
+      "current_rate": 0.000274,
+      "current_rate_published": "0.0274%",
+      "rows": [
+        {
+          "schedule": "employer",
+          "title": "Employer income tax (PAYE), PRSI, USC and LPT deducted from pay",
+          "legal_basis": "Taxes Consolidation Act 1997, s.991",
+          "kind": "late-payment",
+          "effective_from": "1978-08-01",
+          "effective_to": "1998-03-31",
+          "daily_rate": 0.00041,
+          "daily_rate_published": "0.0410%",
+          "source_title": "Finance Act 2009 (No. 12 of 2009), s.29(1)(g): s.991(1) TCA 1997 (Irish Statute Book)",
+          "source_url": "https://www.irishstatutebook.ie/eli/2009/act/12/section/29/enacted/en/html",
+          "retrieved_at": "2026-12-30"
+        },
+        {
+          "schedule": "employer",
+          "title": "Employer income tax (PAYE), PRSI, USC and LPT deducted from pay",
+          "legal_basis": "Taxes Consolidation Act 1997, s.991",
+          "kind": "late-payment",
+          "effective_from": "1998-04-01",
+          "effective_to": "2009-06-30",
+          "daily_rate": 0.000322,
+          "daily_rate_published": "0.0322%",
+          "source_title": "Finance Act 2009 (No. 12 of 2009), s.29(1)(g): s.991(1) TCA 1997 (Irish Statute Book)",
+          "source_url": "https://www.irishstatutebook.ie/eli/2009/act/12/section/29/enacted/en/html",
+          "retrieved_at": "2026-12-30"
+        },
+        {
+          "schedule": "employer",
+          "title": "Employer income tax (PAYE), PRSI, USC and LPT deducted from pay",
+          "legal_basis": "Taxes Consolidation Act 1997, s.991",
+          "kind": "late-payment",
+          "effective_from": "2009-07-01",
+          "effective_to": null,
+          "daily_rate": 0.000274,
+          "daily_rate_published": "0.0274%",
+          "source_title": "Finance Act 2009 (No. 12 of 2009), s.29(1)(g): s.991(1) TCA 1997 (Irish Statute Book)",
+          "source_url": "https://www.irishstatutebook.ie/eli/2009/act/12/section/29/enacted/en/html",
+          "retrieved_at": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "id": "vat",
+      "title": "Value-added tax (VAT)",
+      "taxes": [
+        "VAT"
+      ],
+      "legal_basis": "Value-Added Tax Consolidation Act 2010, s.114 (Value-Added Tax Act 1972, s.21, under the earlier Act)",
+      "kind": "late-payment",
+      "source": {
+        "title": "Revenue Tax and Duty Manual: Guidelines for charging interest on late payment (updated May 2025), para 4.2",
+        "url": "https://www.revenue.ie/en/tax-professionals/tdm/collection/debt-management/guidelines-for-charging-interest-on-late-payment.pdf",
+        "retrieved_at": "2026-12-30"
+      },
+      "current_rate": 0.000274,
+      "current_rate_published": "0.0274%",
+      "rows": [
+        {
+          "schedule": "vat",
+          "title": "Value-added tax (VAT)",
+          "legal_basis": "Value-Added Tax Consolidation Act 2010, s.114 (Value-Added Tax Act 1972, s.21, under the earlier Act)",
+          "kind": "late-payment",
+          "effective_from": "2005-04-01",
+          "effective_to": "2009-06-30",
+          "daily_rate": 0.000322,
+          "daily_rate_published": "0.0322%",
+          "source_title": "Revenue Tax and Duty Manual: Guidelines for charging interest on late payment (updated May 2025), para 4.2",
+          "source_url": "https://www.revenue.ie/en/tax-professionals/tdm/collection/debt-management/guidelines-for-charging-interest-on-late-payment.pdf",
+          "retrieved_at": "2026-12-30"
+        },
+        {
+          "schedule": "vat",
+          "title": "Value-added tax (VAT)",
+          "legal_basis": "Value-Added Tax Consolidation Act 2010, s.114 (Value-Added Tax Act 1972, s.21, under the earlier Act)",
+          "kind": "late-payment",
+          "effective_from": "2009-07-01",
+          "effective_to": null,
+          "daily_rate": 0.000274,
+          "daily_rate_published": "0.0274%",
+          "source_title": "Value-Added Tax Consolidation Act 2010 (No. 31 of 2010), s.114(1) (Irish Statute Book)",
+          "source_url": "https://www.irishstatutebook.ie/eli/2010/act/31/section/114/enacted/en/html",
+          "retrieved_at": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "id": "rct",
+      "title": "Relevant contracts tax (RCT)",
+      "taxes": [
+        "RCT"
+      ],
+      "legal_basis": "Taxes Consolidation Act 1997, s.530Q (s.531(9) under the earlier RCT rules)",
+      "kind": "late-payment",
+      "source": {
+        "title": "Revenue Tax and Duty Manual: Guidelines for charging interest on late payment (updated May 2025), para 4.2",
+        "url": "https://www.revenue.ie/en/tax-professionals/tdm/collection/debt-management/guidelines-for-charging-interest-on-late-payment.pdf",
+        "retrieved_at": "2026-12-30"
+      },
+      "current_rate": 0.000274,
+      "current_rate_published": "0.0274%",
+      "rows": [
+        {
+          "schedule": "rct",
+          "title": "Relevant contracts tax (RCT)",
+          "legal_basis": "Taxes Consolidation Act 1997, s.530Q (s.531(9) under the earlier RCT rules)",
+          "kind": "late-payment",
+          "effective_from": "2005-04-01",
+          "effective_to": "2009-06-30",
+          "daily_rate": 0.000322,
+          "daily_rate_published": "0.0322%",
+          "source_title": "Revenue Tax and Duty Manual: Guidelines for charging interest on late payment (updated May 2025), para 4.2",
+          "source_url": "https://www.revenue.ie/en/tax-professionals/tdm/collection/debt-management/guidelines-for-charging-interest-on-late-payment.pdf",
+          "retrieved_at": "2026-12-30"
+        },
+        {
+          "schedule": "rct",
+          "title": "Relevant contracts tax (RCT)",
+          "legal_basis": "Taxes Consolidation Act 1997, s.530Q (s.531(9) under the earlier RCT rules)",
+          "kind": "late-payment",
+          "effective_from": "2009-07-01",
+          "effective_to": null,
+          "daily_rate": 0.000274,
+          "daily_rate_published": "0.0274%",
+          "source_title": "Revenue Tax and Duty Manual: Guidelines for charging interest on late payment (updated May 2025), para 4.2",
+          "source_url": "https://www.revenue.ie/en/tax-professionals/tdm/collection/debt-management/guidelines-for-charging-interest-on-late-payment.pdf",
+          "retrieved_at": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "id": "cat",
+      "title": "Capital acquisitions tax (gift and inheritance tax)",
+      "taxes": [
+        "Capital acquisitions tax (CAT)"
+      ],
+      "legal_basis": "Capital Acquisitions Tax Consolidation Act 2003, s.51(2) (Table, Part 1)",
+      "kind": "late-payment",
+      "source": {
+        "title": "Finance Act 2009 (No. 12 of 2009), s.29(3): Table to s.51(2) CATCA 2003 (Irish Statute Book)",
+        "url": "https://www.irishstatutebook.ie/eli/2009/act/12/section/29/enacted/en/html",
+        "retrieved_at": "2026-12-30"
+      },
+      "current_rate": 0.000219,
+      "current_rate_published": "0.0219%",
+      "rows": [
+        {
+          "schedule": "cat",
+          "title": "Capital acquisitions tax (gift and inheritance tax)",
+          "legal_basis": "Capital Acquisitions Tax Consolidation Act 2003, s.51(2) (Table, Part 1)",
+          "kind": "late-payment",
+          "effective_from": "1976-03-31",
+          "effective_to": "1978-07-31",
+          "daily_rate": 0.000492,
+          "daily_rate_published": "0.0492%",
+          "source_title": "Finance Act 2009 (No. 12 of 2009), s.29(3): Table to s.51(2) CATCA 2003 (Irish Statute Book)",
+          "source_url": "https://www.irishstatutebook.ie/eli/2009/act/12/section/29/enacted/en/html",
+          "retrieved_at": "2026-12-30"
+        },
+        {
+          "schedule": "cat",
+          "title": "Capital acquisitions tax (gift and inheritance tax)",
+          "legal_basis": "Capital Acquisitions Tax Consolidation Act 2003, s.51(2) (Table, Part 1)",
+          "kind": "late-payment",
+          "effective_from": "1978-08-01",
+          "effective_to": "1998-03-31",
+          "daily_rate": 0.00041,
+          "daily_rate_published": "0.0410%",
+          "source_title": "Finance Act 2009 (No. 12 of 2009), s.29(3): Table to s.51(2) CATCA 2003 (Irish Statute Book)",
+          "source_url": "https://www.irishstatutebook.ie/eli/2009/act/12/section/29/enacted/en/html",
+          "retrieved_at": "2026-12-30"
+        },
+        {
+          "schedule": "cat",
+          "title": "Capital acquisitions tax (gift and inheritance tax)",
+          "legal_basis": "Capital Acquisitions Tax Consolidation Act 2003, s.51(2) (Table, Part 1)",
+          "kind": "late-payment",
+          "effective_from": "1998-04-01",
+          "effective_to": "2005-03-31",
+          "daily_rate": 0.000322,
+          "daily_rate_published": "0.0322%",
+          "source_title": "Finance Act 2009 (No. 12 of 2009), s.29(3): Table to s.51(2) CATCA 2003 (Irish Statute Book)",
+          "source_url": "https://www.irishstatutebook.ie/eli/2009/act/12/section/29/enacted/en/html",
+          "retrieved_at": "2026-12-30"
+        },
+        {
+          "schedule": "cat",
+          "title": "Capital acquisitions tax (gift and inheritance tax)",
+          "legal_basis": "Capital Acquisitions Tax Consolidation Act 2003, s.51(2) (Table, Part 1)",
+          "kind": "late-payment",
+          "effective_from": "2005-04-01",
+          "effective_to": "2009-06-30",
+          "daily_rate": 0.000273,
+          "daily_rate_published": "0.0273%",
+          "source_title": "Finance Act 2009 (No. 12 of 2009), s.29(3): Table to s.51(2) CATCA 2003 (Irish Statute Book)",
+          "source_url": "https://www.irishstatutebook.ie/eli/2009/act/12/section/29/enacted/en/html",
+          "retrieved_at": "2026-12-30"
+        },
+        {
+          "schedule": "cat",
+          "title": "Capital acquisitions tax (gift and inheritance tax)",
+          "legal_basis": "Capital Acquisitions Tax Consolidation Act 2003, s.51(2) (Table, Part 1)",
+          "kind": "late-payment",
+          "effective_from": "2009-07-01",
+          "effective_to": null,
+          "daily_rate": 0.000219,
+          "daily_rate_published": "0.0219%",
+          "source_title": "Finance Act 2009 (No. 12 of 2009), s.29(3): Table to s.51(2) CATCA 2003 (Irish Statute Book)",
+          "source_url": "https://www.irishstatutebook.ie/eli/2009/act/12/section/29/enacted/en/html",
+          "retrieved_at": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "id": "repayment",
+      "title": "Interest Revenue pays on repayments of income tax, corporation tax and capital gains tax",
+      "taxes": [
+        "Income tax",
+        "Corporation tax",
+        "Capital gains tax"
+      ],
+      "legal_basis": "Taxes Consolidation Act 1997, s.865A(3)(a)",
+      "kind": "repayment",
+      "source": {
+        "title": "Finance Act 2003 (No. 3 of 2003), s.17: s.865A TCA 1997 (Irish Statute Book)",
+        "url": "https://www.irishstatutebook.ie/eli/2003/act/3/section/17/enacted/en/html",
+        "retrieved_at": "2026-12-30"
+      },
+      "current_rate": 0.00011,
+      "current_rate_published": "0.011%",
+      "rows": [
+        {
+          "schedule": "repayment",
+          "title": "Interest Revenue pays on repayments of income tax, corporation tax and capital gains tax",
+          "legal_basis": "Taxes Consolidation Act 1997, s.865A(3)(a)",
+          "kind": "repayment",
+          "effective_from": "2003-11-01",
+          "effective_to": null,
+          "daily_rate": 0.00011,
+          "daily_rate_published": "0.011%",
+          "source_title": "Finance Act 2003 (No. 3 of 2003), s.17: s.865A TCA 1997 (Irish Statute Book)",
+          "source_url": "https://www.irishstatutebook.ie/eli/2003/act/3/section/17/enacted/en/html",
+          "retrieved_at": "2026-12-30"
+        }
+      ]
+    }
+  ],
+  "current": {
+    "income-corporation-cgt": 0.000219,
+    "employer": 0.000274,
+    "vat": 0.000274,
+    "rct": 0.000274,
+    "cat": 0.000219,
+    "repayment": 0.00011
+  },
+  "rules": {
+    "formula": {
+      "title": "Finance Act 2005 (No. 5 of 2005), s.145: s.1080(2)(c) TCA 1997 (Irish Statute Book)",
+      "url": "https://www.irishstatutebook.ie/eli/2005/act/5/section/145/enacted/en/html",
+      "retrieved_at": "2026-12-30",
+      "quote": "T × D × P where— T is the tax due and payable which remains unpaid, D is the number of days (including part of a day) forming the period of delay, and P is the appropriate percentage in column (2) of the Table opposite the period specified in column (1) of the Table within which the period of delay falls"
+    },
+    "split_periods": {
+      "title": "Revenue: Notes for Guidance, Taxes Consolidation Act 1997, Part 47 (Finance Act 2025 edition), s.1080",
+      "url": "https://www.revenue.ie/en/tax-professionals/documents/notes-for-guidance/tca/part47.pdf",
+      "retrieved_at": "2026-12-30",
+      "quote": "Where the tax remains unpaid for a period of time which falls into more than one of the periods set out in column (1) of the Table, then the interest is calculated separately (as per the preceding paragraph) for each such period. The resultant amounts are then aggregated to give the total amount of interest payable for the full period of delay."
+    },
+    "from_due_date": {
+      "title": "Finance Act 2005 (No. 5 of 2005), s.145: s.1080(2)(a)(ii) TCA 1997 (Irish Statute Book)",
+      "url": "https://www.irishstatutebook.ie/eli/2005/act/5/section/145/enacted/en/html",
+      "retrieved_at": "2026-12-30",
+      "quote": "as respects tax due and payable for a chargeable period beginning on or after 1 January 2005, any tax due and payable by a chargeable person for a chargeable period shall carry interest from the date when the tax becomes due and payable until payment"
+    },
+    "day_count": {
+      "title": "Revenue Tax and Duty Manual: Guidelines for charging interest on late payment (updated May 2025), para 7.4",
+      "url": "https://www.revenue.ie/en/tax-professionals/tdm/collection/debt-management/guidelines-for-charging-interest-on-late-payment.pdf",
+      "retrieved_at": "2026-12-30",
+      "quote": "a Pay and File customer files their VAT return with period ending June 30th on 18th July and makes payment on-line for the period on August 10th. Although the customer has paid and filed on-line, they did not do both by the due date and therefore do not get the benefit of the extended date for payment. Interest is charged for the period between July 20th and August 10th."
+    },
+    "not_deductible": {
+      "title": "Finance Act 2005 (No. 5 of 2005), s.145: s.1080(3)(a) TCA 1997 (Irish Statute Book)",
+      "url": "https://www.irishstatutebook.ie/eli/2005/act/5/section/145/enacted/en/html",
+      "retrieved_at": "2026-12-30",
+      "quote": "The interest payable under this section— (a) shall be payable without deduction of income tax and shall not be allowed as a deduction in computing any income, profits or losses for any of the purposes of the Tax Acts"
+    },
+    "repayment": {
+      "title": "Revenue: Notes for Guidance, Taxes Consolidation Act 1997, Part 37 (Finance Act 2025 edition), s.865A",
+      "url": "https://www.revenue.ie/en/tax-professionals/documents/notes-for-guidance/tca/part37.pdf",
+      "retrieved_at": "2026-12-30",
+      "quote": "In the case of all other repayments, including repayments of preliminary tax, interest will be paid from 93 days after a claim becomes a valid claim until the repayment is made."
+    }
+  },
+  "source": {
+    "title": "Taxes Consolidation Act 1997 s.1080 Table (Finance Act 2009, s.29) and Revenue's Guidelines for charging interest on late payment",
+    "url": "https://www.irishstatutebook.ie/eli/2009/act/12/section/29/enacted/en/html",
+    "retrieved_at": "2026-12-30"
+  },
+  "last_verified": "2026-12-30",
+  "page_url": "https://calcbloc.com/ireland/revenue-interest-rates",
+  "calculator_url": "https://calcbloc.com/ireland/ireland-preliminary-tax-interest-calculator",
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/ireland/revenue-interest-rates",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}

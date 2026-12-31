@@ -31,8 +31,8 @@
     "prepublishOnly": "npm test",
     "coverage": "node scripts/gen-coverage.mjs",
     "coverage:check": "node scripts/gen-coverage.mjs --check test/fixtures/countries.json",
-    "test:schema": "vitest run test/phase1.test.ts test/phase2.test.ts test/phase3.test.ts test/phase4.test.ts test/irs.test.ts test/interest.test.ts -t schema",
-    "test:golden": "vitest run test/phase1.test.ts test/phase2.test.ts test/phase3.test.ts test/phase4.test.ts test/irs.test.ts test/interest.test.ts -t golden"
+    "test:schema": "vitest run test/phase1.test.ts test/phase2.test.ts test/phase3.test.ts test/phase4.test.ts test/irs.test.ts test/interest.test.ts test/interest2.test.ts -t schema",
+    "test:golden": "vitest run test/phase1.test.ts test/phase2.test.ts test/phase3.test.ts test/phase4.test.ts test/irs.test.ts test/interest.test.ts test/interest2.test.ts -t golden"
   },
   "keywords": [
     "mcp",

@@ -37,7 +37,7 @@ Ask your assistant things like:
 - "I exercise 1,000 EMI options worth £12 a share with an exercise price of £3: what tax do I pay?"
 - "What is the maximum withholding tax on royalties paid from India to a UK company under the treaty?"
 
-The server provides twenty-eight read-only tools:
+The server provides forty read-only tools:
 
 | Tool | What it returns |
 | --- | --- |
@@ -68,6 +68,18 @@ The server provides twenty-eight read-only tools:
 | `calculate_cra_instalment_interest` | Canadian instalment interest, instalment penalty and balance-owing interest for 2024 to 2026 |
 | `get_ato_interest_rates` | ATO general interest charge (GIC) and shortfall interest charge (SIC) rates by quarter, annual and daily as published |
 | `calculate_ato_interest_charge` | ATO GIC on a late payment (with part-payments) or SIC on an amended assessment, by quarter |
+| `get_belastingrente_rates` | Belastingdienst belastingrente and invorderingsrente percentages since 2012 (Netherlands), as printed, with the Hoge Raad corporate tax ruling |
+| `calculate_belastingrente` | Dutch belastingrente on an income tax or corporate tax assessment for 2022 to 2025 (30/360, whole euros) |
+| `get_germany_tax_interest_rates` | German § 233a/§ 238 AO interest rates per month (0.3% from 2027), the § 240 late-payment surcharge and interest starts for 2019 to 2025 |
+| `calculate_germany_late_payment` | German interest after an assessment (2019 to 2025) or late-payment surcharge (Säumniszuschlag) |
+| `get_revenue_interest_rates` | Irish Revenue daily interest rates on late payment by tax head (since 1963) and on repayments, each with its statute |
+| `calculate_ireland_preliminary_tax_interest` | Irish preliminary tax test (90%/100%/105%) and interest on late income tax for 2023 to 2026 |
+| `get_japan_delinquency_tax_rates` | Japan delinquency tax (延滞税) rates by year since 2014, with interest tax and refund addition rates (NTA) |
+| `calculate_japan_delinquency_tax` | Japan delinquency tax on national tax paid late, with the NTA's rounding and the art. 61(1) exclusion |
+| `get_spain_interest_rates` | Spain interés de demora and interés legal del dinero by year since 2015, with the budget law in force |
+| `calculate_spain_late_filing_surcharge` | Spanish late filing surcharge (art. 27 LGT) with interest after 12 months, deadlines 2023 to 2026 |
+| `get_italy_legal_interest_rates` | Italy legal interest rate (tasso legale) by year since 2015, each with its MEF decree in the Gazzetta Ufficiale |
+| `calculate_ravvedimento_operoso` | Italian ravvedimento operoso on a late tax payment: reduced penalty and legal-rate interest by year |
 | `list_countries` | Supported countries, tax years, regions and the options each calculation accepts |
 
 Calculations run on CalcBloc's public API ([calcbloc.com/developers](https://calcbloc.com/developers?utm_source=calcbloc-mcp&utm_medium=readme&utm_campaign=itmarkerz-oss)), the same engines and data as the calculators on calcbloc.com. Every result includes:
@@ -480,6 +492,104 @@ The ATO general interest charge on an amount paid late (with part-payments) or t
 | `due_date`, `end_date` | string, required | GIC: due date and the date paid in full. SIC: the original due date and the date of the amended assessment notice. |
 | `charge` | string | `gic` (default) or `sic`. |
 | `payments` | array | GIC only: part-payments `{date, amount}`. |
+
+### Interest rates and late payment interest (API 1.16)
+
+Six more countries, two tools each, in the same form as the API 1.15 tools: the published rates with their official sources (nothing projected), and a calculator of the interest, surcharge or penalty on tax paid late. Every calculation is an estimate, not tax advice, and cites the official sources and the calcbloc.com calculator page.
+
+### `get_belastingrente_rates`
+
+The Belastingdienst's belastingrente percentages from 1 January 2012 (all taxes except corporate tax and allowances; corporate tax) and its invorderingsrente percentages charged on late payment and paid on late refunds, by effective date, with the table cells as printed on belastingdienst.nl. Corporate tax rows from 2022 also give the percentage applied before the Hoge Raad ruling of 16 January 2026. Arguments: `table` (`general`, `corporate`, `collection`, `collection-refund`; all four when omitted), `year` (2012 to 2026), `from`, `to`.
+
+### `calculate_belastingrente`
+
+Belastingrente on a Dutch income tax or corporate tax assessment for tax years 2022 to 2025: whether it applies, the period from 1 July after the tax year to 6 weeks after the assessment date (with the 19-week and 14/12-week caps), and the interest counted 30/360 and rounded down to whole euros per rate period.
+
+| Argument | Type | Notes |
+| --- | --- | --- |
+| `amount` | number, required | Tax to pay on the assessment (EUR). |
+| `assessment_date` | string, required | Date on the assessment (dagtekening). |
+| `tax` | string | `income` (default) or `corporate`. |
+| `tax_year` | integer | `2022` to `2025` (default `2023`). |
+| `assessment` | string | `final` (default), `provisional` or `additional`. |
+| `basis`, `received_date` | string | What the assessment follows: `return`, `request` or `inspector` (default); with `return` or `request`, the date it was received. |
+
+### `get_germany_tax_interest_rates`
+
+Interest on German tax arrears and refunds after an assessment (§ 233a with § 238(1a) AO) per full month (0.5% to 2018, 0.15% from 2019, 0.3% from 1 January 2027), the 0.5% a month of § 238(1), the late-payment surcharge of § 240 AO and the day interest starts for tax years 2019 to 2025. Arguments: `date` (the day for the current rate; default today), `tax_year` (only that year's interest start).
+
+### `calculate_germany_late_payment`
+
+| Argument | Type | Notes |
+| --- | --- | --- |
+| `amount` | number, required | EUR; rounded down to a multiple of 50 euros. |
+| `type` | string | `interest` (default, § 233a AO) or `surcharge` (§ 240 AO). |
+| `tax_year`, `notified_on` | integer, string | Interest: the tax year (2019 to 2025) and the day the assessment was notified (both required). |
+| `direction`, `agriculture` | string, boolean | Interest: `payable` (default) or `refund`; agricultural and forestry income (later interest start). |
+| `due_date`, `paid_on` | string | Surcharge: the due date and the day the payment counts as received (refunds: the day the refunded tax was paid). |
+| `payment_method` | string | Surcharge: `transfer` (default, three days of grace), `cash`, `cheque` or `direct_debit`. |
+
+### `get_revenue_interest_rates`
+
+The daily simple-interest rates Irish Revenue charges on late payment, as dated ranges by tax head (income, corporation and capital gains tax; employer PAYE, PRSI, USC and LPT; VAT; RCT; CAT), and the rate it pays on repayments, each with its statute or Revenue manual. Arguments: `schedule` (`income-corporation-cgt`, `employer`, `vat`, `rct`, `cat`, `repayment`), `date` (only the rate in force on that day).
+
+### `calculate_ireland_preliminary_tax_interest`
+
+The Form 11 preliminary tax test for tax years 2023 to 2026 (the least of 90% of the year's tax, 100% of last year's and, by direct debit, 105% of the year before's, paid by 31 October or Revenue's ROS date) and s.1080 interest at 0.0219% a day on late or short payments; when the test fails, all the year's tax counts as due on 31 October of the tax year.
+
+| Argument | Type | Notes |
+| --- | --- | --- |
+| `tax_payable`, `prior_year_tax_payable` | number, required | Income tax with USC and PRSI for the year and for the year before (EUR). |
+| `year` | integer | `2023` to `2026` (default `2025`). |
+| `payments` | array | Payments `{date, amount}`, preliminary tax and balance alike. |
+| `pre_preceding_year_tax_payable`, `direct_debit`, `direct_debit_amount` | number, boolean, number | The 105% test and preliminary tax paid by direct debit. |
+| `ros` | boolean | Pays and files through ROS (default true). |
+| `interest_to` | string | Date to work out interest to on tax still unpaid. |
+
+### `get_japan_delinquency_tax_rates`
+
+Japan's delinquency tax (延滞税) rates for each calendar year from 2014 to the latest year the National Tax Agency has published: the rate up to two months after the payment deadline and the rate after, with the interest tax, refund addition and average lending rates. Argument: `year`.
+
+### `calculate_japan_delinquency_tax`
+
+Delinquency tax on national tax paid after its statutory deadline, as the NTA calculates it (tax rounded down to ¥10,000 × rate × days ÷ 365 per rate, the total rounded down to ¥100, nothing under ¥1,000), for one payment.
+
+| Argument | Type | Notes |
+| --- | --- | --- |
+| `tax_amount` | number, required | The tax paid late (JPY). |
+| `statutory_deadline`, `payment_date` | string, required | Statutory payment deadline (法定納期限) and the day the tax is paid in full. |
+| `filing` | string | `on_time` (default), `late_return`, `amended_return`, `correction` or `determination`. |
+| `filing_date`, `notice_date` | string | The filing date of a late or amended return; the notice date of a correction or determination. |
+| `original_return`, `original_filing_date`, `fraud` | string, string, boolean | Amended returns and corrections: the original return `on_time` or `late` (and when), and fraud (no exclusion period). |
+
+### `get_spain_interest_rates`
+
+Spain's interés de demora (Ley 58/2003 art. 26.6) and interés legal del dinero for each calendar year from 2015, as the State budget law prints them, with the law and provision in force (also an extended budget law) and the Agencia Tributaria's statement. Argument: `year`.
+
+### `calculate_spain_late_filing_surcharge`
+
+The surcharge on a Spanish return filed late without a prior request (art. 27 LGT), deadlines in 2023 to 2026: 1% plus 1% per full month, or 15% after 12 months with interés de demora from then to the filing date; the 25% reduction applies unless `reduction` is false.
+
+| Argument | Type | Notes |
+| --- | --- | --- |
+| `amount` | number, required | Tax payable on the late return (EUR). |
+| `deadline`, `filing_date` | string, required | Last day of the filing period and the day the return is filed. |
+| `reduction` | boolean | Default true (art. 27.5). |
+
+### `get_italy_legal_interest_rates`
+
+Italy's legal interest rate (art. 1284 codice civile) for each year from 2015 to the latest year with a published MEF decree (3.4% for 2027), with the decree and its Gazzetta Ufficiale issue. Argument: `year`.
+
+### `calculate_ravvedimento_operoso`
+
+Ravvedimento operoso on an Italian tax paid late, due dates from 2023: the reduced penalty (25% base penalty for violations from 1 September 2024, 30% before; reductions 1/10 to 1/7, or 1/5, 1/6, 1/4 after an audit report or draft assessment) and interest at the legal rate, split by calendar year.
+
+| Argument | Type | Notes |
+| --- | --- | --- |
+| `amount` | number, required | Tax not paid on the due date (EUR). |
+| `due_date`, `payment_date` | string, required | When the tax was due and when tax, penalty and interest are paid. |
+| `stage` | string | `spontaneous` (default), `after_pvc`, `after_schema` or `after_pvc_schema`. |
+| `deadline_basis`, `return_deadline`, `next_return_deadline` | string | `years` (default) or `returns`, with the return deadlines. |
 
 ### `list_countries`
 

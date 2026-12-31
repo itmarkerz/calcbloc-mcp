@@ -82,6 +82,57 @@ export function route(url: URL): MockReply {
     if (q.get("end_date") === "2027-05-01") return { status: 400, body: fixture("ato-interest-charge-unpublished.json") };
     return { status: 200, body: fixture("ato-interest-charge-gic.json") };
   }
+  // API 1.16 (captured from the site's branch feat/interest-round2 with handleApiRequest and an in-memory key, before the
+  // 1.16.0 release): tax interest of the Netherlands, Germany, Ireland, Japan, Spain and Italy.
+  if (path === "/belastingrente-rates") {
+    if (q.get("year") === "2011") return { status: 400, body: fixture("belastingrente-rates-bad-year.json") };
+    return { status: 200, body: fixture("belastingrente-rates-2026.json") };
+  }
+  if (path === "/belastingrente") {
+    if (q.get("tax_year") === "2026") return { status: 400, body: fixture("belastingrente-2026.json") };
+    return { status: 200, body: fixture("belastingrente-2023.json") };
+  }
+  if (path === "/germany-tax-interest-rates") {
+    if (q.get("tax_year") === "2018") return { status: 400, body: fixture("germany-tax-interest-rates-bad-year.json") };
+    return { status: 200, body: fixture("germany-tax-interest-rates-2026-12-30.json") };
+  }
+  if (path === "/germany-late-payment") {
+    if (q.get("tax_year") === "2018") return { status: 400, body: fixture("germany-late-payment-2018.json") };
+    if (q.get("type") === "surcharge") return { status: 200, body: fixture("germany-late-payment-surcharge.json") };
+    return { status: 200, body: fixture("germany-late-payment-interest-2024.json") };
+  }
+  if (path === "/revenue-interest-rates") {
+    if (q.get("schedule") === "xyz") return { status: 400, body: fixture("revenue-interest-rates-bad-schedule.json") };
+    return { status: 200, body: fixture("revenue-interest-rates.json") };
+  }
+  if (path === "/ireland-preliminary-tax-interest") {
+    if (q.get("year") === "2022") return { status: 400, body: fixture("ireland-preliminary-tax-interest-2022.json") };
+    return { status: 200, body: fixture("ireland-preliminary-tax-interest-2025.json") };
+  }
+  if (path === "/japan-delinquency-tax-rates") {
+    if (q.get("year") === "2013") return { status: 400, body: fixture("japan-delinquency-tax-rates-bad-year.json") };
+    return { status: 200, body: fixture("japan-delinquency-tax-rates-2026.json") };
+  }
+  if (path === "/japan-delinquency-tax") {
+    if (q.get("payment_date") === "2028-01-10") return { status: 400, body: fixture("japan-delinquency-tax-unpublished.json") };
+    return { status: 200, body: fixture("japan-delinquency-tax-2026.json") };
+  }
+  if (path === "/spain-interest-rates") {
+    if (q.get("year") === "2030") return { status: 400, body: fixture("spain-interest-rates-bad-year.json") };
+    return { status: 200, body: fixture("spain-interest-rates-2026.json") };
+  }
+  if (path === "/spain-late-filing-surcharge") {
+    if (q.get("deadline") === "2022-06-30") return { status: 400, body: fixture("spain-late-filing-surcharge-2022.json") };
+    return { status: 200, body: fixture("spain-late-filing-surcharge-2025.json") };
+  }
+  if (path === "/italy-legal-interest-rates") {
+    if (q.get("year") === "2028") return { status: 400, body: fixture("italy-legal-interest-rates-bad-year.json") };
+    return { status: 200, body: fixture("italy-legal-interest-rates-2027.json") };
+  }
+  if (path === "/ravvedimento-operoso") {
+    if (q.get("due_date") === "2022-06-30") return { status: 400, body: fixture("ravvedimento-operoso-2022.json") };
+    return { status: 200, body: fixture("ravvedimento-operoso-2025.json") };
+  }
   if (path === "/tax-treaties") {
     const c = q.get("country");
     const p = q.get("partner");

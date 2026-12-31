@@ -1,0 +1,107 @@
+{
+  "years": [
+    {
+      "year": 2026,
+      "effective_from": "2026-01-01",
+      "effective_to": "2026-12-31",
+      "rate_up_to_two_months": 0.028,
+      "rate_after_two_months": 0.091,
+      "rate_up_to_two_months_published": "2.8%",
+      "rate_after_two_months_published": "9.1%",
+      "interest_tax_rate": 0.013,
+      "refund_addition_rate": 0.013,
+      "average_lending_rate": 0.008,
+      "period_label": "令和８年１月１日～令和８年12月31日",
+      "source_url": "https://www.nta.go.jp/taxes/nozei/entaizei/keisan/entai_wariai.htm",
+      "retrieved_at": "2026-12-30"
+    }
+  ],
+  "current": {
+    "year": 2026,
+    "rate_up_to_two_months": 0.028,
+    "rate_after_two_months": 0.091,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "latest_year": 2027,
+  "years_available": [
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026,
+    2027
+  ],
+  "source": {
+    "title": "National Tax Agency: 延滞税の割合 (delinquency tax rates), fetched 2026-12-30",
+    "url": "https://www.nta.go.jp/taxes/nozei/entaizei/keisan/entai_wariai.htm",
+    "retrieved_at": "2026-12-30"
+  },
+  "rules": {
+    "base_rates": {
+      "title": "Act on General Rules for National Taxes (国税通則法) art. 60(2)",
+      "url": "https://laws.e-gov.go.jp/law/337AC0000000066",
+      "retrieved_at": "2026-12-30",
+      "quote": "延滞税の額は、前項各号に規定する国税の法定納期限…の翌日からその国税を完納する日までの期間の日数に応じ、その未納の税額に年十四・六パーセントの割合を乗じて計算した額とする。ただし、納期限…までの期間又は納期限の翌日から二月を経過する日までの期間については、その未納の税額に年七・三パーセントの割合を乗じて計算した額とする。"
+    },
+    "special_rate": {
+      "title": "Act on Special Measures Concerning Taxation (租税特別措置法) art. 94(1)",
+      "url": "https://laws.e-gov.go.jp/law/332AC0000000026",
+      "retrieved_at": "2026-12-30",
+      "quote": "各年の延滞税特例基準割合（平均貸付割合に年一パーセントの割合を加算した割合をいう。…）が年七・三パーセントの割合に満たない場合には、その年中においては、年十四・六パーセントの割合にあつては当該延滞税特例基準割合に年七・三パーセントの割合を加算した割合とし、年七・三パーセントの割合にあつては当該延滞税特例基準割合に年一パーセントの割合を加算した割合（当該加算した割合が年七・三パーセントの割合を超える場合には、年七・三パーセントの割合）とする。"
+    },
+    "average_lending_rate": {
+      "title": "Act on Special Measures Concerning Taxation (租税特別措置法) art. 93(2)",
+      "url": "https://laws.e-gov.go.jp/law/332AC0000000026",
+      "retrieved_at": "2026-12-30",
+      "quote": "平均貸付割合（各年の前々年の九月から前年の八月までの各月における短期貸付けの平均利率（当該各月において銀行が新たに行つた貸付け（貸付期間が一年未満のものに限る。）に係る利率の平均をいう。）の合計を十二で除して計算した割合として各年の前年の十一月三十日までに財務大臣が告示する割合をいう。"
+    },
+    "payment_deadline": {
+      "title": "Act on General Rules for National Taxes (国税通則法) art. 35(1) and (2)",
+      "url": "https://laws.e-gov.go.jp/law/337AC0000000066",
+      "retrieved_at": "2026-12-30",
+      "quote": "期限後申告書又は修正申告書を提出した日 … 更正通知書又は決定通知書が発せられた日の翌日から起算して一月を経過する日"
+    },
+    "day_basis": {
+      "title": "Act on the Transition of the Indication of Interest Rates to Annual Rates (利率等の表示の年利建て移行に関する法律) art. 25",
+      "url": "https://laws.e-gov.go.jp/law/345AC0000000013",
+      "retrieved_at": "2026-12-30",
+      "quote": "延滞税、利子税、還付加算金…の額の計算につきこれらの法律の規定その他法令の規定に定める年当たりの割合は、閏じゆん年の日を含む期間についても、三百六十五日当たりの割合とする。"
+    },
+    "tax_base_rounding": {
+      "title": "Act on General Rules for National Taxes (国税通則法) art. 118(3)",
+      "url": "https://laws.e-gov.go.jp/law/337AC0000000066",
+      "retrieved_at": "2026-12-30",
+      "quote": "附帯税の額を計算する場合において、その計算の基礎となる税額に一万円未満の端数があるとき、又はその税額の全額が一万円未満であるときは、その端数金額又はその全額を切り捨てる。"
+    },
+    "amount_rounding": {
+      "title": "Act on General Rules for National Taxes (国税通則法) art. 119(4)",
+      "url": "https://laws.e-gov.go.jp/law/337AC0000000066",
+      "retrieved_at": "2026-12-30",
+      "quote": "附帯税の確定金額に百円未満の端数があるとき、又はその全額が千円未満（加算税に係るものについては、五千円未満）であるときは、その端数金額又はその全額を切り捨てる。"
+    },
+    "exclusion_period": {
+      "title": "Act on General Rules for National Taxes (国税通則法) art. 61(1)",
+      "url": "https://laws.e-gov.go.jp/law/337AC0000000066",
+      "retrieved_at": "2026-12-30",
+      "quote": "一その申告又は更正に係る国税について期限内申告書が提出されている場合において、その法定申告期限から一年を経過する日後に当該修正申告書が提出され、又は当該更正に係る更正通知書が発せられたとき　その法定申告期限から一年を経過する日の翌日から当該修正申告書が提出され、又は当該更正に係る更正通知書が発せられた日までの期間 二…期限後申告書…が提出されている場合において、その期限後申告書の提出があつた日の翌日から起算して一年を経過する日後に当該修正申告書が提出され、又は当該更正に係る更正通知書が発せられたとき　その期限後申告書の提出があつた日の翌日から起算して一年を経過する日の翌日から当該修正申告書が提出され、又は当該更正に係る更正通知書が発せられた日までの期間"
+    }
+  },
+  "last_verified": "2026-12-30",
+  "page_url": "https://calcbloc.com/japan/japan-delinquency-tax-rates/2026",
+  "calculator_url": "https://calcbloc.com/japan/japan-delinquency-tax-calculator",
+  "attribution": {
+    "source": "CalcBloc",
+    "url": "https://calcbloc.com/japan/japan-delinquency-tax-rates/2026",
+    "required": true,
+    "text": "Data by CalcBloc (calcbloc.com)"
+  }
+}
